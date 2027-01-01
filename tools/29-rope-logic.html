@@ -1,0 +1,443 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Rope Logic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#1f7a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:#ffd9e4;top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:#ffe9d9;top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:#dfe6ff;bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,2vw,env(safe-area-inset-left,0px));padding-right:max(16px,2vw,env(safe-area-inset-right,0px))}
+header{padding:34px 0 20px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px 34px;align-items:end}
+.eyebrow{font-size:.84rem;color:var(--soft);font-weight:500;grid-column:1/-1;margin-bottom:-8px}
+h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1;margin:0;font-weight:200;letter-spacing:-.045em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.promise{color:var(--soft);font-size:1.06rem;margin:0 0 6px}
+@media(max-width:860px){header{grid-template-columns:minmax(0,1fr);padding-top:26px}}
+.stage{border-radius:30px;overflow:hidden;background:#0b1f4b;box-shadow:0 30px 80px -30px #0b1f4b88;display:grid;grid-template-columns:minmax(0,1fr) 350px;color:#fff}
+.scene{position:relative;height:620px;background:#0b1f4b;user-select:none;-webkit-user-select:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.scene.draw canvas{touch-action:none;cursor:crosshair}
+.tip{position:absolute;left:20px;right:20px;top:15px;font-size:.92rem;color:#dfe6ff;pointer-events:none;text-shadow:0 1px 8px #071433}
+.side{border-left:1px solid #ffffff1c;background:linear-gradient(180deg,#10285e,#0b1f4b);padding:20px;display:flex;flex-direction:column;gap:12px}
+.ver{font-size:1.9rem;font-weight:300;letter-spacing:-.03em;line-height:1.1}
+.ver.up{color:#9ff0cb}.ver.dn{color:#ffb3cb}
+.side p{font-size:.94rem;color:#dfe6ff;margin:0;line-height:1.5}
+.side h3{font-size:.9rem;font-weight:500;color:#dfe6ff;margin:6px 0 0;display:flex;justify-content:space-between}
+.side h3 b{color:#fff;font-weight:600}
+.word{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:118px}
+.word span{--c:#fff;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:.95rem;font-weight:600;border:2px solid var(--c);color:var(--c);position:relative;transition:width .3s,opacity .3s,transform .3s,margin .3s,border-width .3s;overflow:hidden;white-space:nowrap}
+.word span.p{background:var(--c);color:#0b1f4b}
+.word span.pull{opacity:.16;transform:scale(.8)}
+.word span.gone{width:0;opacity:0;margin-right:-5px;border-width:0}
+.word span.hit{transform:scale(1.22);box-shadow:0 0 0 3px #fff}
+.word em{font-style:normal;font-size:.92rem;color:#ffb3cb;align-self:center}
+.side .key{font-size:.82rem}
+.side button{background:#ffffff14;color:#fff;border-color:#ffffff3a}.side button:hover{border-color:#fff}
+#pr{min-height:3em;font-size:.86rem}
+.bar{margin-top:auto;display:flex;flex-wrap:wrap;gap:7px}
+@media(max-width:940px){.stage{grid-template-columns:minmax(0,1fr);border-radius:24px}.side{border-left:0;border-top:1px solid #ffffff1c}.scene{height:540px}}
+@media(max-width:600px){.scene{height:470px}.tip{left:14px;right:14px;font-size:.86rem}.word{min-height:78px}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:20px 22px}
+@media(max-width:600px){.card{padding:18px 15px;border-radius:22px}}
+button{border:1px solid var(--line);background:#ffffffb8;color:var(--ink);border-radius:99px;padding:8px 15px;font:inherit;font-size:.88rem;line-height:1.3;cursor:pointer;transition:background .25s,color .25s;min-height:44px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible,[role=button]:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button.on,button.go{background:var(--ink);color:#fff;border-color:var(--ink)}.side button.on{background:#fff;color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.prog{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 34px;align-items:center}
+@media(max-width:900px){.prog{grid-template-columns:minmax(0,1fr)}}
+#lat{width:100%;display:block;touch-action:manipulation}
+#lat g{cursor:pointer}#lat circle{transition:fill .35s,stroke .35s}
+section{padding-top:64px}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px;text-wrap:balance}h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:70ch;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.g21{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:minmax(0,1fr)}}
+.card h3{margin:0 0 6px;font-size:1.08rem;font-weight:600}.card h3+p+h3{margin-top:16px}
+.card p{margin:0 0 10px;color:var(--soft);font-size:.96rem}.card p b,.card li b{color:var(--ink)}
+.card svg.pic{width:100%;display:block;margin-bottom:12px}
+.dark{background:radial-gradient(120% 130% at 50% 0,#1b3278,#0a1a42 70%);border-radius:28px;overflow:hidden;position:relative;color:#fff}
+.dark canvas{display:block;width:100%}
+#map{height:430px;cursor:pointer}#roc{height:470px;cursor:pointer}.g21 .dark{display:flex;flex-direction:column}.g21 #roc{flex:1 0 auto}
+@media(max-width:600px){#map{height:380px}#roc{height:360px}.dark{border-radius:22px}}
+.cap{padding:0 22px 18px;margin:0;font-size:.95rem;color:#dfe6ff;min-height:4.6em}
+.ck{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:4px 14px;align-items:center;font-size:.86rem}
+.ck span{color:var(--soft);line-height:1.3}.ck output{font-weight:600;font-variant-numeric:tabular-nums}
+.ck input[type=text]{width:100%;border:1px solid var(--line);background:#ffffffb8;border-radius:12px;font:inherit;font-size:16px;color:var(--ink);padding:8px 10px;min-height:44px}
+.lbl{font-size:.88rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;gap:8px;margin-top:12px}.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));margin:12px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+.card .win{font-size:1.5rem;font-weight:300;letter-spacing:-.02em;line-height:1.25;margin:0 0 14px;color:var(--ink)}
+.res{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:8px 12px;font-size:.9rem;align-items:center;margin:8px 0 14px}
+.res i{height:12px;border-radius:9px;background:var(--lav);display:block;transition:width .4s;min-width:3px}.res i.b{background:var(--rose)}.res b{font-variant-numeric:tabular-nums}
+.eq{background:#0b1f4b0a;border-radius:14px;padding:10px 14px;margin:8px 0 12px;overflow-x:auto;white-space:nowrap}
+ul{margin:0;padding-left:18px;color:var(--soft);font-size:.95rem}li{margin:7px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
+a{color:#4545c4}.ok{color:var(--good);font-weight:600}
+footer{padding:56px 0 40px;color:var(--soft);font-size:.88rem}
+@media(max-width:600px){.ck{grid-template-columns:repeat(2,minmax(0,1fr))}.ck>span:first-child{display:none}.ck input[type=text]{grid-column:1/-1;margin-top:8px}table{font-size:13px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){.blob{animation:none}*{transition:none!important}}
+</style>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div class="eyebrow">AI developed tools · Puzzles and logic</div>
+ <h1>The rope that <b>makes decisions</b></h1>
+ <p class="promise">One rope, four nails, one picture. Choose which nails may fail and which must not, and the rope is threaded so the picture falls exactly then. No sensor, no code: the path of the rope is the program.</p>
+</header>
+<div class="stage">
+ <div class="scene" id="scene"><canvas id="cv" tabindex="0" aria-label="A picture hanging from one rope threaded around four nails. Click a nail, or press keys 1 to 4, to pull it out. Press H to hang the picture again."></canvas><div class="tip" id="tip"></div></div>
+ <aside class="side">
+  <div class="ver up" id="ver" aria-live="polite">Hanging</div>
+  <p id="rule"></p>
+  <h3><span>The rope, written down</span><b id="wl"></b></h3>
+  <div class="word" id="word" aria-live="off"></div>
+  <p class="key">Filled: over that nail clockwise. Outlined: anticlockwise. Pull a nail and its letters vanish. Neighbours that undo each other cancel. Nothing left means it falls.</p>
+  <p id="pr"></p>
+  <div class="bar"><button id="again">Hang it again</button><button id="drawB">Draw your own rope</button><button id="prove">Prove it is the shortest</button></div>
+ </aside>
+</div>
+<div class="card prog">
+ <div>
+  <svg id="lat" viewBox="0 0 620 400" aria-label="All sixteen combinations of pulled nails. Select one to switch between falls and hangs."></svg>
+ </div>
+ <div>
+  <h3>Program the rope</h3>
+  <p>Each circle is a set of pulled nails. Rose means the picture falls, white means it still hangs. Tap any circle to flip it. The others follow, because pulling one more nail can never lift a fallen picture back up.</p>
+  <div class="pills" id="pre"></div>
+  <div class="pills"><button id="copy">Copy rule and rope</button></div>
+ </div>
+</div>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <p class="sub">We usually add supports to make things safer. Here the supports depend on each other, so the same four nails can give a picture that survives three failures or one that cannot survive any. Only the route changes.</p>
+ <div class="g3">
+  <div class="card"><svg class="pic" viewBox="0 0 300 140" aria-hidden="true"><path d="M118 132 C90 96 70 40 100 34 S138 70 150 70 S170 34 200 34 S212 96 182 132" fill="none" stroke="#5b5bd6" stroke-width="3.5"/><circle cx="104" cy="50" r="8" fill="#0b1f4b"/><circle cx="196" cy="50" r="8" fill="#0b1f4b"/><rect x="108" y="130" width="84" height="10" fill="#f0954a"/></svg><h3>The ordinary way</h3><p>Over nail 1, then over nail 2. Written down: 1 2. Pull either nail and the other letter is still there, so the picture stays up.</p></div>
+  <div class="card"><svg class="pic" viewBox="0 0 300 140" aria-hidden="true"><g font-family="Inter,Arial" font-weight="600" font-size="22" text-anchor="middle"><g fill="#e0527e"><rect x="22" y="34" width="52" height="52" rx="15"/><rect x="156" y="36" width="48" height="48" rx="14" fill="none" stroke="#e0527e" stroke-width="4"/></g><g fill="#5b5bd6" opacity=".22"><rect x="88" y="34" width="52" height="52" rx="15"/><rect x="222" y="36" width="48" height="48" rx="14" fill="none" stroke="#5b5bd6" stroke-width="4"/></g><text x="48" y="68" fill="#fff">1</text><text x="180" y="68" fill="#e0527e">1</text><text x="114" y="68" fill="#5b5bd6" opacity=".5">2</text><text x="246" y="68" fill="#5b5bd6" opacity=".5">2</text></g><path d="M48 98 C70 126 158 126 180 98" fill="none" stroke="#0b1f4b" stroke-width="2.5"/></svg><h3>The trick</h3><p>Over 1, over 2, back over 1, back over 2. Pull nail 2 and what remains is "over 1, back over 1", which is nothing at all. Pull nail 1 and the same happens to 2.</p></div>
+  <div class="card"><svg class="pic" viewBox="0 0 300 140" aria-hidden="true"><g fill="none" stroke="#0b1f4b" stroke-width="2.5"><path d="M30 40H92M30 100H92M208 70H270"/></g><rect x="92" y="22" width="116" height="96" rx="26" fill="#8a7cf033" stroke="#5b5bd6" stroke-width="3"/><path d="M112 78 C130 40 150 104 166 66 S184 56 190 70" fill="none" stroke="#e0527e" stroke-width="4"/><circle cx="26" cy="40" r="8" fill="#f0954a"/><circle cx="26" cy="100" r="8" fill="#f0954a"/><circle cx="276" cy="70" r="8" fill="#e0527e"/></svg><h3>Why that is a program</h3><p>Cancelling is logic. Nest the trick and you can build every "falls if" rule, as long as extra failures never repair it. Mathematicians proved this in 2012. Four nails give exactly 166 rules.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>All <b>166 rules</b>, by the rope they need</h2>
+ <p class="sub">Every rule four nails can express, placed by the number of turns in its shortest possible rope. Tap a dot to hang it above.</p>
+ <div class="dark"><canvas id="map" aria-label="Dot chart of all 166 rules by shortest rope length"></canvas><p class="cap" id="mc"></p></div>
+</section>
+
+<section>
+ <h2>Which rule <b>should you use?</b></h2>
+ <p class="sub">Swap nails for checks. A pulled nail is a check saying "stop", and the picture falling is the event being called off. Checks miss real danger and also cry wolf, so the rule matters as much as the checks. The tool scores all 166.</p>
+ <div class="g21">
+  <div class="dark"><canvas id="roc" aria-label="All 166 rules: share of real dangers caught against share of safe days stopped for nothing"></canvas><p class="cap" id="rc"></p></div>
+  <div class="card">
+   <p class="win" id="win"></p>
+   <p style="margin:0">Cost per 100 events, counted in needless stops:</p><div class="res" id="res"></div>
+   <div class="pills" style="margin:0 0 16px"><button class="go" id="hang">Hang the best rule</button><button id="sumB">Copy the result</button></div>
+   <div class="ck" id="ck"></div>
+   <div class="lbl"><label for="pd">Real danger on</label><b id="pdo"></b></div><input type="range" id="pd" min="0" max="100" value="46">
+   <div class="lbl"><label for="cr">Missing a danger costs as much as</label><b id="cro"></b></div><input type="range" id="cr" min="0" max="100" value="45">
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g2">
+  <div class="card"><h3>More support can mean less safety</h3><p>With the "any one" rope, each nail you add is one more way to fall. If each nail fails one time in 20, the picture on four nails falls 18.5% of the time. Route the same rope so that all four must go, and it falls 6 times in a million.</p><h3>Fragile can be the goal</h3><p>A dead-man's handle, a fuse and a launch hold all have to give way easily. Asking "what should make this fail?" is often a better design question than "how do I make it strong?"</p></div>
+  <div class="card"><h3>Two rules cost the most</h3><p>Only two of the 166 rules need the full 16 turns: "any one of four" and "any two of four". Both treat all nails alike. Lopsided rules are often cheaper: nail 1, or nails 2 and 3 together, takes six turns.</p><h3>A rule can hide in plain sight</h3><p>Nobody can read the rule by looking at the rope, yet it can be checked in seconds by pulling nails. Many approval flows are like this, so test them by removing one part at a time.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2">
+  <div class="card"><h3>Rope as algebra</h3><p>Letter i means "over nail i clockwise", and i⁻¹ the reverse. A rope is a word in the free group on four letters. Pulling nail i deletes both letters. The picture falls when the word reduces to nothing.</p><div class="eq">[1, 2] = 1 2 1⁻¹ 2⁻¹ &nbsp; falls when 1 or 2 is pulled</div>
+  <h3>Finding the shortest rope</h3><p>Any rope w of length L splits as w = u v⁻¹. For each set S that must fall, u and v have to become equal once S is deleted. The search lists all halves v, fingerprints them with 2×2 integer matrices, then looks up every u. This replaces trillions of ropes by a few million halves. Each hit is checked letter by letter, and equal halves always share a fingerprint, so nothing is missed.</p>
+  <h3>The moving rope</h3><p>Up to about 1,600 points joined by springs, sliding without friction on the nails. It knows nothing about the algebra. Whether the picture falls comes from the simulation, not from the rule.</p>
+  <h3>Best rule for imperfect checks</h3><div class="eq">cost = P(danger) · P(miss) · C + P(safe) · P(false stop)</div><p>Both probabilities are summed over the 16 outcomes, treating checks as independent.</p></div>
+  <div class="card"><h3>Verification</h3><ul><li><span class="ok">Pass.</span> Shortest ropes against published values: any 1 of 3 takes 10, any 2 of 3 takes 6, any 1 of 4 and any 2 of 4 take 16 each. Found here: 10, 6, 16, 16.</li>
+<li><span class="ok">Pass.</span> All 166 stored ropes were checked against all 16 pull combinations: 166 exact matches.</li>
+<li><span class="ok">Pass.</span> A plain listing of 3,843,200 ropes of up to 8 turns, without the fast search, agreed on every rule it could reach and confirmed the others need more.</li>
+<li><span class="ok">Pass.</span> Simulated rope against algebra: 2,224 hang-and-pull runs on two screen sizes, covering 139 rope layouts. The picture fell or held as predicted every time.</li>
+<li><span class="ok">Pass.</span> 150 random ropes of 3 to 14 turns with random pulls: 0 disagreements.</li>
+<li><span class="ok">Pass.</span> Decision scores against 8 million simulated events: caught 94.88% calculated, 94.85% simulated. Needless stops 2.00% and 1.99%.</li>
+<li><span class="ok">Pass.</span> The best of 166 rules equals the rule from Bayes’ theorem, worked out separately.</li>
+</ul>
+  <h3 style="margin-top:16px">Limits</h3><ul><li>The cord behaves like a spring-loaded dog lead: it takes up slack, so the picture stays in view. Friction is zero. A real rope with many turns may jam instead of falling, so do not use this for real loads.</li><li>"Shortest" counts turns around nails, not metres of rope.</li><li>Checks that fail together, for example on the same weather feed, break the independence assumption. Combined rules then look better here than they are.</li><li>The example names and rates are invented. Replace them with your own.</li></ul></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Data and references</h3><table class="stack"><thead><tr><th>Source</th><th>Date</th><th>Used for</th></tr></thead><tbody>
+ <tr><td>A. Spivak, Strange painting, Quantum</td><td>1997</td><td>Origin of the two-nail puzzle, as cited by Demaine et al.</td></tr>
+ <tr><td>E. Demaine, M. Demaine, Y. Minsky, J. Mitchell, R. Rivest, M. Pătraşcu, <a href="https://arxiv.org/abs/1203.3602">Picture-Hanging Puzzles</a></td><td>2012</td><td>Proof that every monotone rule can be hung, and example words</td></tr>
+ <tr><td><a href="https://arxiv.org/abs/1812.06335">A Note on a Picture-Hanging Puzzle</a></td><td>2018</td><td>Lower bounds, length 10 for three nails</td></tr>
+ <tr><td>T. Verhoeff, <a href="https://arxiv.org/abs/2605.27617">The k-out-of-n picture-hanging puzzle</a></td><td>May 2026</td><td>Published shortest lengths used as a check (preprint)</td></tr>
+ <tr><td>T. Verhoeff, <a href="https://demonstrations.wolfram.com/PictureHangingPuzzles/">Picture-Hanging Puzzle</a>, Wolfram Demonstrations</td><td>2026</td><td>An earlier interactive version of the puzzle</td></tr>
+ <tr><td>Shortest ropes for all 166 rules, names and rates of the example checks</td><td>17 Dec 2026</td><td>Computed, or invented, for this page</td></tr></tbody></table></div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+<script id="core">
+var CLS=[[32768,"1 2 -4 3"],[32896,"1 2 -3"],[34944,"1 2 3 -4 -3 4"],[34952,"1 -2"],[43136,"1 2 3 4 -2 -3 -4"],[43144,"1 2 3 4 -2 -4 -3"],[43176,"1 2 3 -2 -3"],[43688,"1 2 3 4 -3 -2 3 2 -4 -2 -3"],[43690,"1"],[59520,"1 2 3 4 -1 -2 -3 -4"],[59528,"1 2 3 4 -1 -2 -4 -3"],[59560,"1 2 3 4 -1 -4 -2 -3"],[59624,"1 2 3 -1 -2 -3"],[60072,"1 2 3 4 -1 -3 -2 3 2 -4 -2 -3"],[60074,"1 2 3 4 -1 -4 -3 -2"],[60096,"1 2 3 -1 4 -3 -2 -4"],[60104,"1 2 3 -1 -3 4 -2 -4"],[60136,"1 2 3 4 -3 -2 3 2 -4 -1 -2 -3"],[60138,"1 2 3 -1 -3 -2"],[61152,"1 2 3 4 -3 -4 -1 -2"],[61160,"1 2 3 4 -3 -4 -1 -2 4 3 -4 -3"],[61162,"1 2 3 4 -3 -1 3 1 -4 -1 -3 -2"],[61166,"1 2 -1 -2"],[65256,"1 2 3 4 -2 -1 2 1 -3 -4 -1 -2 4 3 -4 -3"],[65258,"1 2 3 4 -2 -3 -1 3 2 1 -4 -1 -3 -2"],[65262,"1 2 3 4 -2 -1 2 1 -4 -3 -1 -2"],[65278,"1 2 3 -2 -1 2 1 -3 -1 -2"],[65534,"1 2 3 4 -3 -4 -2 -1 2 1 4 3 -4 -3 -1 -2"]];
+var RC=(function(){
+ // ---- rules: 16-bit mask, bit S set when pulling nail set S makes the picture fall ----
+ function bits(S){var n=0;while(S){n+=S&1;S>>=1}return n}
+ function fall(f,S){return f>>S&1}
+ function minSets(f){var r=[];for(var S=1;S<16;S++)if(fall(f,S)){var m=true;for(var i=0;i<4;i++)if(S>>i&1&&fall(f,S^1<<i))m=false;if(m)r.push(S)}return r}
+ function maxHang(f){var r=[];for(var S=0;S<16;S++)if(!fall(f,S)){var m=true;for(var i=0;i<4;i++)if(!(S>>i&1)&&!fall(f,S|1<<i))m=false;if(m)r.push(S)}return r}
+ function toggle(f,S){var T;if(S===0||S===15)return f;if(fall(f,S)){for(T=0;T<16;T++)if((T&S)===T)f&=~(1<<T)}else for(T=0;T<16;T++)if((T&S)===S)f|=1<<T;return f}
+ // ---- free group words: letters +-1..4 ----
+ function reduce(w,S){var s=[];for(var i=0;i<w.length;i++){var l=w[i];if(S>>(Math.abs(l)-1)&1)continue;if(s.length&&s[s.length-1]===-l)s.pop();else s.push(l)}return s}
+ function ruleOf(w){var f=0;for(var S=0;S<16;S++)if(!reduce(w,S).length)f|=1<<S;return f}
+ // ---- exact shortest words for all 166 rules: 28 classes, expanded by renaming nails ----
+ var TAB={};(function(){function perms(a){return a.length<2?[a]:[].concat.apply([],a.map(function(x,i){return perms(a.slice(0,i).concat(a.slice(i+1))).map(function(p){return[x].concat(p)})}))}
+  perms([1,2,3,4]).forEach(function(p){CLS.forEach(function(c){var w=c[1].split(' ').map(function(l){l=+l;return l<0?-p[-l-1]:p[l-1]}),f=ruleOf(w);if(!TAB[f])TAB[f]=w})})})();
+ // ---- live search: meet in the middle over reduced words, 2x2 integer matrices as fingerprints ----
+ function search(f,L,onHalf){var mS=minSets(f),mH=maxHang(f),n=mS.length,used=mS.reduce(function(a,b){return a|b},0),G=[],im=Math.imul,x=987654321;function rnd(){x^=x<<13;x^=x>>>17;x^=x<<5;return x|0}
+  for(var i=0;i<4;i++){var a=rnd(),b=rnd(),c=rnd(),m=[1+im(a,b)|0,(im(1+im(a,b)|0,c)+a)|0,b,(im(b,c)+1)|0];G[i]=m;G[i+4]=[m[3],-m[1]|0,-m[2]|0,m[0]]}
+  var mx=[];for(i=0;i<n*8;i++)mx.push(rnd()|1);
+  var st=new Int32Array((L+2)*n*4),W=new Int32Array(40),cnt=0,found=null;
+  function key(d){var h=0,g=0,o=d*n*4;for(var s=0;s<n*4;s++){h=h+im(st[o+s],mx[s])|0;g=g+im(st[o+s]^st[o+s]>>>15,mx[s+n*4])|0}h^=h>>>16;return(h>>>0)*1048576+(g>>>12)}
+  function dfs(d,D,first,fn){if(d===D){fn(key(d));return}
+   for(var l=0;l<8;l++){if(!(used>>(l&3)&1)||d&&W[d-1]===(l^4)||d===0&&first&&l>3)continue;var o=d*n*4,q=o+n*4,m=G[l];
+    for(var s=0;s<n;s++,o+=4,q+=4){if(mS[s]>>(l&3)&1){st[q]=st[o];st[q+1]=st[o+1];st[q+2]=st[o+2];st[q+3]=st[o+3]}else{var A=st[o],B=st[o+1],C=st[o+2],E=st[o+3];st[q]=im(A,m[0])+im(B,m[2])|0;st[q+1]=im(A,m[1])+im(B,m[3])|0;st[q+2]=im(C,m[0])+im(E,m[2])|0;st[q+3]=im(C,m[1])+im(E,m[3])|0}}
+    W[d]=l;dfs(d+1,D,first,fn);if(found)return}}
+  for(i=0;i<n;i++){st[i*4]=1;st[i*4+3]=1}
+  var b=L>>1,a2=L-b,k=bits(used)*2,N=b?k*Math.pow(k-1,b-1):1,cap=1;while(cap<N*2)cap*=2;var K=new Float64Array(cap).fill(-1),Cd=new Int32Array(cap),M=cap-1;
+  function slot(h){return im(h%4294967296^h/1048576,-1640531535)>>>7&M}
+  function code(D){var c=0;for(var i=0;i<D;i++)c|=W[i]<<3*i;return c}
+  dfs(0,b,false,function(h){cnt++;var p=slot(h);while(K[p]>=0)p=p+1&M;K[p]=h;Cd[p]=code(b)});
+  if(onHalf)onHalf(cnt);
+  dfs(0,a2,true,function(h){cnt++;for(var p=slot(h);K[p]>=0;p=p+1&M)if(K[p]===h){var w=[],c=Cd[p];for(var i=0;i<a2;i++)w[i]=W[i];for(i=0;i<b;i++)w[L-1-i]=(c>>3*i&7)^4;if(b&&w[a2-1]===(w[a2]^4))continue;w=w.map(function(l){return l>3?-(l-3):l+1});
+    if(mH.some(function(S){return!reduce(w,S).length})||mS.some(function(S){return reduce(w,S).length}))continue;found=w;return}});
+  return{word:found,count:cnt}}
+ // ---- decision layer: independent checks with hit rate h and false-alarm rate a ----
+ function prob(f,p){var r=0;for(var S=0;S<16;S++)if(fall(f,S)){var q=1;for(var i=0;i<4;i++)q*=S>>i&1?p[i]:1-p[i];r+=q}return r}
+ function best(h,a,prior,ratio){var o=[];for(var f in TAB){f=+f;var H=prob(f,h),A=prob(f,a);o.push({f:f,H:H,A:A,cost:prior*(1-H)*ratio+(1-prior)*A})}o.sort(function(x,y){return x.cost-y.cost||TAB[x.f].length-TAB[y.f].length});return o}
+
+ // ---- rope physics: a light elastic cord, frictionless nails, a heavy picture ----
+ var R0=10,S0=5;
+ function pathOf(w,nails,bx,by){var P=[[bx,by]];w.forEach(function(l){var n=nails[Math.abs(l)-1],d=l>0?-1:1,r=R0+16;P.push([bx,by-18]);for(var k=0;k<=10;k++){var a=Math.PI*(.72-1.44*k/10);P.push([n[0]+d*r*Math.sin(a),n[1]-r*Math.cos(a)])}});P.push([bx,by-18]);P.push([bx,by]);return P}
+ function resample(P,N){var D=[0];for(var i=1;i<P.length;i++)D[i]=D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);var T=D[D.length-1],j=0,x=new Float64Array(N),y=new Float64Array(N);for(i=0;i<N;i++){var t=T*i/(N-1);while(j<P.length-2&&D[j+1]<t)j++;var u=(t-D[j])/(D[j+1]-D[j]||1);x[i]=P[j][0]+(P[j+1][0]-P[j][0])*u;y[i]=P[j][1]+(P[j+1][1]-P[j][1])*u}return{x:x,y:y,len:T}}
+ function Rope(nails,bx,by,floor){this.n=nails;this.up=[1,1,1,1];this.bx=bx;this.by=by;this.px=bx;this.py=by;this.vx=0;this.vy=0;this.an=0;this.va=0;this.floor=floor||1e9;this.room=Math.min(400,this.floor-by);this.hw=22;this.sr=S0;this.down=false;this.free=false}
+ var C2=.45;
+ Rope.prototype={
+  set:function(P){var q=resample(P,Math.max(60,Math.min(1600,Math.ceil(resample(P,2).len/S0))));this.take(q);this.lane=null;this.relax(1500);
+   q=resample(this.pts(),Math.max(60,Math.min(1600,Math.ceil(this.len()/S0))));this.take(q);this.lanes();this.relax(2500);this.sr=this.len()/(this.N-1)},
+  take:function(q){this.x=q.x;this.y=q.y;this.N=q.x.length;this.u=new Float64Array(this.N);this.v=new Float64Array(this.N)},
+  pts:function(){var r=[];for(var i=0;i<this.N;i++)r.push([this.x[i],this.y[i]]);return r},
+  len:function(){var s=0;for(var i=1;i<this.N;i++)s+=Math.hypot(this.x[i]-this.x[i-1],this.y[i]-this.y[i-1]);return s},
+  lanes:function(){var L=[];for(var k=0;k<4;k++){var n=this.n[k],g=[],inn=false,i;for(i=0;i<this.N;i++){var c=Math.hypot(this.x[i]-n[0],this.y[i]-n[1])<R0+2.5;if(c&&!inn&&!(g.length&&i-g[g.length-1][1]<9))g.push([i,i]);if(c)g[g.length-1][1]=i;inn=c}
+    var gap=Math.min(5,24/Math.max(1,g.length-1)),a=new Float64Array(this.N).fill(R0);for(i=0;i<this.N;i++){for(var j=0;j<g.length-1;j++){var m0=g[j][1],m1=g[j+1][0];if(i>m0)a[i]=R0+gap*(j+Math.min(1,(i-m0)/Math.max(1,m1-m0)))}}var sm=new Float64Array(this.N);for(i=0;i<this.N;i++){var q=0,c2=0;for(var z=Math.max(0,i-6);z<=Math.min(this.N-1,i+6);z++){q+=a[z];c2++}sm[i]=q/c2}L.push(sm)}this.lane=L},
+  hook:function(){var c=Math.cos(this.an),s=Math.sin(this.an),h=this.hw;return[this.px-h*c,this.py-h*s,this.px+h*c,this.py+h*s]},
+  step:function(damp,grav){var x=this.x,y=this.y,u=this.u,v=this.v,N=this.N,i,k,h=this.hook();x[0]=h[0];y[0]=h[1];x[N-1]=h[2];y[N-1]=h[3];
+   for(i=1;i<N-1;i++){u[i]=(u[i]+C2*(x[i-1]-2*x[i]+x[i+1]))*damp;v[i]=(v[i]+C2*(y[i-1]-2*y[i]+y[i+1])+grav)*damp}
+   // neighbouring points share a little velocity, which damps ripples but not the swing
+   var pu=u[0],pv=v[0];for(i=1;i<N-1;i++){var cu=u[i],cv=v[i];u[i]=cu+.12*(pu-2*cu+u[i+1]);v[i]=cv+.12*(pv-2*cv+v[i+1]);pu=cu;pv=cv}
+   for(i=1;i<N-1;i++){var sp=u[i]*u[i]+v[i]*v[i];if(sp>16){sp=4/Math.sqrt(sp);u[i]*=sp;v[i]*=sp}x[i]+=u[i];y[i]+=v[i]}
+   for(k=0;k<4;k++){if(!this.up[k])continue;var nx=this.n[k][0],ny=this.n[k][1],la=this.lane&&this.lane[k];for(i=1;i<N-1;i++){var dx=x[i]-nx,dy=y[i]-ny,r=la?la[i]:R0;if(dx>r||dx<-r||dy>r||dy<-r)continue;var d=Math.sqrt(dx*dx+dy*dy);if(d<r){if(d<1e-6){dy=-1;d=1}dx/=d;dy/=d;var e=Math.max(R0,Math.min(r,d+.6));x[i]=nx+dx*e;y[i]=ny+dy*e;var q=u[i]*dx+v[i]*dy;if(q<0){u[i]-=q*dx;v[i]-=q*dy}}}
+     // a segment may not cut across the nail between two nodes
+     for(i=2;i<N-1;i++){var ax=x[i-1]-nx,ay=y[i-1]-ny;if(ax>40||ax<-40||ay>40||ay<-40)continue;var ex=x[i]-nx-ax,ey=y[i]-ny-ay,ll=ex*ex+ey*ey;if(ll<36)continue;var tt=-(ax*ex+ay*ey)/ll;if(tt<=0||tt>=1)continue;var cx=ax+tt*ex,cy=ay+tt*ey,cd=Math.sqrt(cx*cx+cy*cy);if(cd<R0-1.5&&cd>1e-9){var pz=(R0-1.5-cd)/cd;x[i]+=cx*pz;y[i]+=cy*pz;x[i-1]+=cx*pz;y[i-1]+=cy*pz}}}},
+  relax:function(n){for(var i=0;i<n;i++)this.step(.9,0)},
+  // one substep of the live scene; G in px per substep^2
+  live:function(G){this.step(.988,G*.35);if(this.down)return;var N=this.N,x=this.x,y=this.y,m=Math.min(8,N>>2);
+   if(!(this.tick++&15)){this.L=this.len();if(this.L/N<2.6&&N>50){this.thin();return}}
+   var dl=Math.hypot(y[0]-y[m],x[0]-x[m])/m,dr=Math.hypot(y[N-1]-y[N-1-m],x[N-1]-x[N-1-m])/m;this.sr+=((dl+dr)/2-this.sr)*8e-4;
+   var e=Math.max(0,Math.min(1,(this.L-90)/90)),fl=Math.min(1.3,dl/this.sr),fr=Math.min(1.3,dr/this.sr);fl*=fl*fl;fr*=fr*fr;e*=e*(3-2*e);
+   var hold=e*Math.min(1.5,(fl+fr)/2),K=4e-6,d=this.py-this.by;
+   this.vy=(this.vy+G-hold*(G+K*d*(1+d*d/(.11*this.room*this.room))))*(1-.0032*e);this.vx=(this.vx-e*1.2e-6*(this.px-this.bx))*(1-.0012*e);
+   this.va=(this.va+e*(G*.0016*(fl-fr)-2e-6*this.an))*(1-.002*e);
+   this.px+=this.vx;this.py+=this.vy;this.an+=this.va;if(this.an>.45||this.an<-.45){this.an=Math.max(-.45,Math.min(.45,this.an));this.va=0}
+   if(this.py>this.floor){this.py=this.floor;if(Math.abs(this.vy)<G*120){this.vy=0;this.vx=0;this.down=true}else{this.vy*=-.28;this.vx*=.5;this.va=(this.an>=0?1:-1)*1.5e-4}}},
+  thin:function(){var N=this.N,M=Math.max(45,Math.ceil(this.L/5)),D=[0],i,j=0,I=[],F=[];for(i=1;i<N;i++)D[i]=D[i-1]+Math.hypot(this.x[i]-this.x[i-1],this.y[i]-this.y[i-1]);
+   for(i=0;i<M;i++){var t=D[N-1]*i/(M-1);while(j<N-2&&D[j+1]<t)j++;I[i]=j;F[i]=Math.min(1,(t-D[j])/(D[j+1]-D[j]||1))}
+   function h(a){var r=new Float64Array(M);for(var i=0;i<M;i++)r[i]=a[I[i]]*(1-F[i])+a[I[i]+1]*F[i];return r}
+   this.x=h(this.x);this.y=h(this.y);this.u=h(this.u);this.v=h(this.v);if(this.lane)this.lane=this.lane.map(h);this.N=M;this.sr=this.L/(M-1)},
+  settle:function(){this.L=this.len();this.tick=0},
+  word:function(){var w=[],hits;for(var i=1;i<this.N;i++){hits=[];for(var k=0;k<4;k++){if(!this.up[k])continue;var n=this.n[k],a=this.x[i-1]-n[0],b=this.x[i]-n[0];if(a<0===b<0)continue;var t=a/(a-b),yy=this.y[i-1]+(this.y[i]-this.y[i-1])*t;if(yy<n[1])hits.push([t,a<0?k+1:-k-1])}hits.sort(function(p,q){return p[0]-q[0]}).forEach(function(h){w.push(h[1])})}return reduce(w,0)}
+ };
+ return{bits:bits,fall:fall,minSets:minSets,maxHang:maxHang,toggle:toggle,reduce:reduce,ruleOf:ruleOf,TAB:TAB,search:search,prob:prob,best:best,pathOf:pathOf,resample:resample,Rope:Rope,R0:R0};
+})();
+
+if(typeof module!=='undefined')module.exports=RC;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NC=['#ff7fa3','#ffb066','#6fd8c4','#a99bff'],G=1400/(1800*1800);
+const font=(s,w)=>(w||400)+' '+s+'px Inter,"Helvetica Neue",Arial,sans-serif';
+// ---------- words for a rule ----------
+const list=(a,w)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' '+w+' '+a.at(-1);
+const idx=S=>[0,1,2,3].filter(i=>S>>i&1);
+function kofn(f){const m=RC.minSets(f),U=m.reduce((a,b)=>a|b,0),n=RC.bits(U),k=RC.bits(m[0]);if(m.some(S=>RC.bits(S)!==k))return null;let c=1;for(let i=0;i<k;i++)c=c*(n-i)/(i+1);return Math.round(c)===m.length?{k,n,U}:null}
+const NUM=['','one','two','three','four'];
+function cond(f,nm){const q=kofn(f),N=i=>nm?nm[i]:String(i+1);
+ if(q){const who=list(idx(q.U).map(N),'and');if(q.n===1)return nm?who:'nail '+who;if(q.k===q.n)return nm?who+' together':(q.n===4?'all four nails':'nails '+who+' together');return'any '+NUM[q.k]+(q.n===4?(nm?' of the four checks':' of the four nails'):' of '+(nm?'':'nails ')+who)}
+ const m=RC.minSets(f),U=m.reduce((a,b)=>a|b,0),k=RC.bits(m[0]),n=RC.bits(U);if(n>=3&&k>1&&m.every(S=>RC.bits(S)===k)){const miss=[];for(let S=1;S<16;S++)if((S&U)===S&&RC.bits(S)===k&&!m.includes(S))miss.push(S);if(miss.length<=2&&miss.length<m.length)return'any '+NUM[k]+' of '+(n===4?(nm?'the four checks':'the four nails'):(nm?'':'nails ')+list(idx(U).map(N),'and'))+', except '+list(miss.map(S=>idx(S).map(N).join(nm?' with ':'+')),'or')}
+ const s=RC.minSets(f).sort((a,b)=>RC.bits(a)-RC.bits(b)||a-b).map(S=>{const p=idx(S).map(N);return p.length<2?(nm?p[0]:'nail '+p[0]):nm?p.join(' + '):p.join('+')});return list(s,'or')}
+const sentence=f=>'Falls when you pull '+cond(f)+'.';
+
+// ---------- scene ----------
+const cv=$('cv'),g=cv.getContext('2d'),scene=$('scene');let W=1,H=1,dpr=1,wall=null,art=null,nails=[],bx,by,fl,ps=1,PH=100;
+let rule=65534,word=RC.TAB[65534],custom=false,rope=null,pulled=0,fly=[null,null,null,null],reveal=0,phase='thread',drawing=null,drawMode=false,auto=!still,autoT=0,clockT=0,hover=-1,dust=[];
+function size(){const r=scene.getBoundingClientRect();if(!r.width)return;dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ps=Math.min(1,H/560);PH=114*ps;const s=Math.min(W*.235,210),c=W/2;nails=[[c-1.5*s,H*.34],[c-.5*s,H*.2],[c+.5*s,H*.2],[c+1.5*s,H*.34]];bx=c;by=H*.56;fl=H-PH-26;paintWall();paintArt()}
+function paintWall(){wall=document.createElement('canvas');wall.width=W*dpr;wall.height=H*dpr;const c=wall.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#0b1f4b';c.fillRect(0,0,W,H);
+ let q=c.createRadialGradient(W/2,H*.2,10,W/2,H*.35,Math.max(W,H)*.62);q.addColorStop(0,'#3d56b8');q.addColorStop(.35,'#253f93');q.addColorStop(.75,'#122a66');q.addColorStop(1,'#0a1a42');c.fillStyle=q;c.fillRect(0,0,W,H);
+ const fy=H-30;// wainscot
+ c.strokeStyle='#ffffff0b';c.lineWidth=1;for(let x=W/2%46;x<W;x+=46){c.beginPath();c.moveTo(x,0);c.lineTo(x,fy);c.stroke()}
+ c.fillStyle='#081740';c.fillRect(0,fy,W,H-fy);q=c.createLinearGradient(0,fy,0,H);q.addColorStop(0,'#3a52ad');q.addColorStop(.2,'#1d3580');q.addColorStop(1,'#0a1a42');c.fillStyle=q;c.fillRect(0,fy,W,H-fy);c.fillStyle='#8fa4f055';c.fillRect(0,fy,W,1)}
+function paintArt(){const w=171*ps,h=PH,k=3;art=document.createElement('canvas');art.width=w*k;art.height=h*k;const c=art.getContext('2d');c.scale(k*ps*1.14,k*ps*1.14);let q=c.createLinearGradient(0,0,150,100);q.addColorStop(0,'#ffd39a');q.addColorStop(.5,'#e08d45');q.addColorStop(1,'#a85a2a');c.fillStyle=q;c.fillRect(0,0,150,100);c.strokeStyle='#fff1d8';c.lineWidth=1;c.strokeRect(2.5,2.5,145,95);c.fillStyle='#7c3d1e';c.fillRect(8,8,134,84);c.fillStyle='#fff7f2';c.fillRect(10,10,130,80);c.save();c.beginPath();c.rect(17,17,116,66);c.clip();
+ q=c.createLinearGradient(0,17,0,62);q.addColorStop(0,'#6f7fe0');q.addColorStop(.55,'#f2a3bd');q.addColorStop(1,'#ffd7a8');c.fillStyle=q;c.fillRect(17,17,116,66);c.fillStyle='#fff3d0';c.beginPath();c.arc(96,52,11,0,TAU);c.fill();
+ c.fillStyle='#8d86d8';c.beginPath();c.moveTo(17,56);c.bezierCurveTo(50,44,70,60,133,52);c.lineTo(133,83);c.lineTo(17,83);c.fill();// polder strips
+ [['#2f7f86',59],['#f0954a',64],['#e0527e',68.5],['#ffd27c',73],['#24508f',78]].forEach(([f,y],i)=>{c.fillStyle=f;c.beginPath();c.moveTo(17,y+i*.6);c.lineTo(133,y-2+i*.4);c.lineTo(133,84);c.lineTo(17,84);c.fill()});
+ c.strokeStyle='#fff';c.lineWidth=1.8;c.lineCap='round';c.beginPath();c.moveTo(40,33);c.lineTo(56,30);c.moveTo(47,24.5);c.lineTo(51,38);c.moveTo(40.5,30);c.lineTo(41.5,36);c.stroke();c.restore();
+ c.strokeStyle='#0000002e';c.lineWidth=2;c.strokeRect(17,17,116,66)}
+function thread(w,f,cust){word=w;rule=f;custom=!!cust;pulled=0;fly=[null,null,null,null];dust=[];const pts=cust?cust:RC.pathOf(w,nails,bx,by);rope=new RC.Rope(nails,bx,by,fl);rope.hw=22*ps;rope.set(pts);rope.settle();reveal=still?1:0;phase=still?'live':'thread';if(cust){const r=rope.word();word=r;if(r.length)rule=RC.ruleOf(r)}ui()}
+const setRule=(f)=>{thread(RC.TAB[f],f)};
+function pull(i){if(pulled>>i&1||drawMode)return;reveal=1;pulled|=1<<i;rope.up[i]=0;phase='live';fly[i]={x:nails[i][0],y:nails[i][1],vx:(i-1.5)*28,vy:-150,s:1,a:0,t:0};chipPull();lattice();say()}
+// rope colour runs along its length, so the route can be followed
+const RAMP=[[255,127,163],[255,186,120],[190,160,255],[130,175,255],[140,232,212]];
+const COLS=[...Array(61)].map((_,i)=>{const u=i/60*4,k=Math.min(3,u|0),t=u-k;return'rgb('+RAMP[k].map((v,j)=>Math.round(v+(RAMP[k+1][j]-v)*t)).join()+')'});
+function drawRope(x,y,N,upto){const lw=W<500?2.6:3.6,M=Math.floor((N-1)*upto);if(M<1)return;
+ g.lineJoin='round';g.lineCap='round';g.strokeStyle='#040d2a66';g.lineWidth=lw+2;g.beginPath();g.moveTo(x[0]+5,y[0]+9);for(let i=1;i<=M;i++)g.lineTo(x[i]+5,y[i]+9);g.stroke();
+ const st=5;for(let a=0;a<M;a+=st){const b=Math.min(M,a+st),a0=Math.max(0,a-1);g.lineCap='butt';g.beginPath();g.moveTo(x[a],y[a]);for(let i=a+1;i<=b;i++)g.lineTo(x[i],y[i]);g.strokeStyle='#0a1a42';g.lineWidth=lw+3;g.stroke();g.lineCap='round';g.beginPath();g.moveTo(x[a0],y[a0]);for(let i=a0+1;i<=b;i++)g.lineTo(x[i],y[i]);g.strokeStyle=COLS[Math.round(a/(N-1)*60)];g.lineWidth=lw;g.stroke();g.strokeStyle='#ffffff77';g.lineWidth=lw*.28;g.beginPath();g.moveTo(x[a0]-.5,y[a0]-.7);for(let i=a0+1;i<=b;i++)g.lineTo(x[i]-.5,y[i]-.7);g.stroke()}}
+function glow(x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'#fff0');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+function nail(x,y,i,s,a,alpha){g.save();g.globalAlpha=alpha;g.translate(x,y);g.rotate(a);g.scale(s,s);const used=word.some(l=>Math.abs(l)===i+1),r=9.5;g.fillStyle='#040d2a88';g.beginPath();g.ellipse(5,9,r,r*.9,0,0,TAU);g.fill();const q=g.createRadialGradient(-3,-4,1,0,0,r*1.2);q.addColorStop(0,'#fff');q.addColorStop(.35,used?NC[i]:'#9aa7cf');q.addColorStop(1,used?'#5a2f4a':'#3f4c7c');g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.strokeStyle='#ffffffaa';g.lineWidth=1;g.stroke();g.fillStyle='#0b1f4b';g.font=font(12,700);g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,0,.8);g.restore()}
+function frame(t){g.setTransform(dpr,0,0,dpr,0,0);g.drawImage(wall,0,0,W,H);
+ if(drawMode&&!drawing){g.strokeStyle='#ffffff55';g.setLineDash([3,7]);g.lineWidth=1.5;for(const n of nails){g.beginPath();g.arc(n[0],n[1],30,0,TAU);g.stroke()}g.setLineDash([])}
+ const R=rope,h=R.hook();
+ nails.forEach((n,i)=>{if(pulled>>i&1){g.fillStyle='#050f2e';g.beginPath();g.arc(n[0],n[1],3.2,0,TAU);g.fill();g.strokeStyle='#ffffff44';g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.arc(n[0],n[1],10,0,TAU);g.stroke();g.setLineDash([])}else{glow(n[0],n[1],hover===i?54:34,NC[i]+(hover===i?'66':'2e'))}});
+ // picture: shadow, then body
+ const w=171*ps,drop=10*ps;g.save();g.translate(R.px,R.py);g.rotate(R.an);g.fillStyle='#040d2a77';g.fillRect(-w/2+9,drop+13,w,PH);g.restore();
+ if(drawMode){if(drawing){const p=drawing;g.strokeStyle='#ffb3cb';g.lineWidth=3.5;g.lineJoin=g.lineCap='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();glow(...p.at(-1),22,'#ffffffcc')}}else drawRope(R.x,R.y,R.N,reveal);
+ g.save();g.translate(R.px,R.py);g.rotate(R.an);g.drawImage(art,-w/2,drop,w,PH);g.fillStyle='#ffe3bd';for(const s of[-1,1]){g.beginPath();g.arc(s*R.hw,0,3.4,0,TAU);g.fill();g.strokeStyle='#ffe3bd';g.lineWidth=2;g.beginPath();g.moveTo(s*R.hw,0);g.lineTo(s*R.hw,drop+2);g.stroke()}g.restore();
+ nails.forEach((n,i)=>{if(!(pulled>>i&1))nail(n[0],n[1],i,hover===i?1.22:1,0,1)});
+ if(!drawMode){if(reveal<1){const k=Math.floor((R.N-1)*reveal);glow(R.x[k],R.y[k],26,'#ffffffdd')}else if(!R.down&&!still)for(const o of[0,.5]){const k=Math.floor((R.N-1)*((t/5200+o)%1));glow(R.x[k],R.y[k],13,'#ffffffbb')}}
+ fly.forEach((f,i)=>{if(f&&f.t<1.6)nail(f.x,f.y,i,f.s,f.a,clamp(1.6-f.t,0,1))});
+ for(const d of dust){g.globalAlpha=clamp(1-d.t/.9,0,1)*.5;g.fillStyle='#c9d4ff';g.beginPath();g.arc(d.x,d.y,d.r*(1+d.t*2),0,TAU);g.fill()}g.globalAlpha=1}
+let last=0,vis=true,wasDown=false;
+function tick(t){requestAnimationFrame(tick);const dt=Math.min(.034,(t-last)/1000||0);last=t;if(!vis||!rope)return;
+ if(phase==='thread'){reveal=Math.min(1,reveal+dt/clamp(.5+word.length*.11,.7,2));if(reveal>=1){phase='live';say()}}
+ if(phase==='live'&&!drawMode){if(!pulled&&!still){rope.vx+=Math.sin(t/900)*G*.006*dt*1800;}const n=Math.round(dt*1800);for(let k=0;k<n&&!rope.down;k++)rope.live(G);}
+ if(rope.down&&!wasDown&&!still)for(let i=0;i<22;i++)dust.push({x:rope.px+(Math.random()-.5)*170*ps,y:H-32,vx:(Math.random()-.5)*130,vy:-Math.random()*50,r:2+Math.random()*4,t:0});
+ if(rope.down!==wasDown){wasDown=rope.down;say()}
+ dust.forEach(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt});dust=dust.filter(d=>d.t<.9);
+ fly.forEach(f=>{if(f){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=900*dt;f.s=1+f.t*1.5;f.a+=dt*5}});
+ if(auto)demo(dt);frame(t)}
+// opening sequence, until somebody touches the page
+const SHOW=[[65534,[2]],[65256,[0,2]],[65262,[2,0]],[32768,[1,3,0,2]]];let sh=0,sp=0;
+function demo(dt){if(phase==='thread')return;autoT+=dt;const[,p]=SHOW[sh];if(sp<p.length&&autoT>(sp?1.9:1.1)){pull(p[sp++]);autoT=0}else if(sp>=p.length&&autoT>(rope.down?3.6:5.5)){sh=(sh+1)%SHOW.length;sp=0;autoT=0;setRule(SHOW[sh][0])}}
+const take=()=>{auto=false};
+
+// ---------- side panel ----------
+let timers=[],proofId=0;
+function chips(){timers.forEach(clearTimeout);timers=[];const el=$('word');el.textContent='';word.forEach(l=>{const s=document.createElement('span');s.textContent=Math.abs(l);if(l>0)s.className='p';s.style.setProperty('--c',NC[Math.abs(l)-1]);s.title='Nail '+Math.abs(l)+(l>0?', clockwise':', anticlockwise');el.append(s)});$('wl').textContent=word.length+(word.length===1?' turn':' turns')}
+function chipPull(){timers.forEach(clearTimeout);timers=[];const c=[...$('word').querySelectorAll('span')];const em=$('word').querySelector('em');if(em)em.remove();const st=[],pairs=[];c.forEach(e=>e.classList.remove('gone','hit','pull'));word.forEach((l,i)=>{if(pulled>>(Math.abs(l)-1)&1){c[i].classList.add('pull');return}if(st.length&&word[st.at(-1)]===-l)pairs.push([st.pop(),i]);else st.push(i)});
+ const later=(f,ms)=>still?f():timers.push(setTimeout(f,ms));later(()=>c.forEach(e=>{if(e.classList.contains('pull'))e.classList.add('gone')}),450);
+ pairs.forEach((p,k)=>{later(()=>p.forEach(i=>c[i].classList.add('hit')),760+k*230);later(()=>p.forEach(i=>{c[i].classList.remove('hit');c[i].classList.add('gone')}),960+k*230)});
+ if(!st.length)later(()=>{const e=document.createElement('em');e.textContent='Nothing left. The rope holds on to no nail.';$('word').append(e)},1100+pairs.length*230)}
+function say(){const v=$('ver'),gone=idx(pulled).map(i=>i+1);const will=!RC.reduce(word,pulled).length;
+ if(rope.down){v.className='ver dn';v.textContent='Fallen'}else{v.className='ver '+(pulled&&will?'dn':'up');v.textContent=phase==='thread'?'Threading':pulled?(will?'Slipping':'Still hanging'):'Hanging'}
+ $('tip').textContent=drawMode?'Draw from the picture, around the nails, and back to the picture. Let go to hang it.':rope.down?(pulled?'Pulled: nail'+(gone.length>1?'s ':' ')+list(gone,'and')+'. Press "Hang it again" or tap an empty hole.':'That rope was not caught on any nail.'):pulled&&!will?'Nail'+(gone.length>1?'s ':' ')+list(gone,'and')+' gone, and it holds. Pull another.':'Tap a nail to pull it out.'}
+function ui(){wasDown=false;$('rule').textContent=word.length?sentence(rule):'This rope holds nothing, so it falls at once.';chips();lattice();say();pre();$('prove').disabled=!word.length;proofId++;if(busy){wk.terminate();wk=null;busy=false}$('prove').textContent='Prove it is the shortest';
+ const b=RC.TAB[rule].length;$('pr').textContent=custom&&word.length?(word.length>b?'Your rope takes '+word.length+' turns. The same rule needs only '+b+'.':'Your rope is as short as this rule allows.'):'';drawMap();drawRoc()}
+
+// ---------- lattice ----------
+const ROW=[[0],[1,2,4,8],[3,5,9,6,10,12],[7,11,13,14],[15]],POS={};ROW.forEach((r,j)=>r.forEach((S,i)=>POS[S]=[310+(i-(r.length-1)/2)*98,40+j*80]));
+(()=>{let s='';for(let S=0;S<16;S++)for(let i=0;i<4;i++)if(!(S>>i&1)){const a=POS[S],b=POS[S|1<<i];s+=`<line data-a="${S}" data-b="${S|1<<i}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="2"/>`}
+ for(let S=0;S<16;S++){const p=POS[S];s+=`<g role="button" tabindex="${S&&S<15?0:-1}" data-s="${S}"><circle cx="${p[0]}" cy="${p[1]}" r="31" stroke-width="2.5"/><text x="${p[0]}" y="${p[1]+1}" text-anchor="middle" dominant-baseline="middle" font-size="${S===15?16:S?21:16}" font-weight="600">${S?idx(S).map(i=>i+1).join(' '):'none'}</text></g>`}
+ $('lat').innerHTML=s;const act=e=>{const n=e.target.closest('[data-s]');if(!n)return;const S=+n.dataset.s;if(!S||S===15)return;take();stopDraw();setRule(RC.toggle(rule,S));const m=$('lat').querySelector(`[data-s="${S}"]`);if(e.type==='keydown')m.focus()};$('lat').onclick=act;$('lat').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e)}}})();
+function lattice(){$('lat').querySelectorAll('line').forEach(l=>{const a=RC.fall(rule,+l.dataset.a),b=RC.fall(rule,+l.dataset.b);l.setAttribute('stroke',a&&b?'#e0527e66':a!==b?'#f0954a':'#0b1f4b24')});
+ $('lat').querySelectorAll('[data-s]').forEach(n=>{const S=+n.dataset.s,f=RC.fall(rule,S),c=n.firstChild,t=n.lastChild;c.setAttribute('fill',f?'#e0527e':'#ffffff');c.setAttribute('stroke',S===pulled?'#0b1f4b':f?'#e0527e':'#0b1f4b55');c.setAttribute('stroke-width',S===pulled?6:2.5);t.setAttribute('fill',f?'#fff':'#0b1f4b');n.setAttribute('aria-label',(S?'Pull '+idx(S).map(i=>i+1).join(' and '):'Pull none')+': '+(f?'falls':'hangs'))})}
+const PRE=[['Any one of four',65534],['Any two of four',65256],['Any three of four',59520],['Only all four',32768],['Nail 1, or 2+3 together',60138],['1 or 2, or 3+4 together',65262],['One from each side',0]];
+(()=>{let f=0;for(let S=0;S<16;S++)if((S&3)&&(S&12))f|=1<<S;PRE.at(-1)[1]=f;$('pre').innerHTML=PRE.map(p=>`<button data-f="${p[1]}">${p[0]}</button>`).join('');$('pre').onclick=e=>{const b=e.target.closest('button');if(b){take();stopDraw();setRule(+b.dataset.f)}}})();
+function pre(){$('pre').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===rule&&!custom))}
+
+// ---------- pointer ----------
+const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const near=p=>{let b=-1,d=32;nails.forEach((n,i)=>{const q=Math.hypot(n[0]-p[0],n[1]-p[1]);if(q<d){d=q;b=i}});return b};
+function stopDraw(){if(!drawMode)return;drawMode=false;drawing=null;scene.classList.remove('draw');$('drawB').classList.remove('on');say()}
+cv.onpointerdown=e=>{take();if(!drawMode)return;e.preventDefault();cv.setPointerCapture(e.pointerId);drawing=[[bx,by],at(e)]};
+cv.onpointermove=e=>{const p=at(e);if(drawing){const q=drawing.at(-1);if(Math.hypot(q[0]-p[0],q[1]-p[1])>3&&drawing.length<3000)drawing.push(p);return}hover=drawMode?-1:near(p);cv.style.cursor=drawMode?'':hover>=0?'pointer':'default'};
+cv.onpointerleave=()=>hover=-1;
+let drawEnd=0;cv.onpointerup=()=>{if(!drawing)return;drawEnd=Date.now();const p=drawing.concat([[bx,by]]);drawing=null;let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(L<120){say();return}if(L>7600){$('tip').textContent='That rope is too long to simulate. Try fewer turns.';return}stopDraw();thread([],rule,p);if(!word.length){phase='live';reveal=1}};
+cv.onpointercancel=()=>drawing=null;
+cv.onclick=e=>{if(drawMode||Date.now()-drawEnd<300)return;const i=near(at(e));if(i<0)return;if(pulled>>i&1)rehang();else pull(i)};
+cv.onkeydown=e=>{if('1234'.includes(e.key)){take();pull(+e.key-1)}else if(e.key==='h'||e.key==='H'){take();rehang()}};
+function rehang(){take();stopDraw();if(custom&&word.length){const w=word;thread(w,rule);custom=true;ui()}else setRule(rule)}
+$('again').onclick=rehang;
+$('drawB').onclick=()=>{take();if(drawMode){stopDraw();return}rehang();phase='live';reveal=1;drawMode=true;scene.classList.add('draw');$('drawB').classList.add('on');$('rule').textContent='Your rope will show its own rule here.';say();scene.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})};
+const copy=async(b,s)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(s);b.textContent='Copied'}catch(e){b.textContent='Copy is blocked here'}setTimeout(()=>b.textContent=o,1500)};
+$('copy').onclick=()=>copy($('copy'),sentence(rule)+'\nRope ('+word.length+' turns): '+word.map(l=>Math.abs(l)+(l>0?' clockwise':' anticlockwise')).join(', ')+'\nRope Logic');
+
+// ---------- proof by live search ----------
+let wk=null,busy=false;
+$('prove').onclick=()=>{take();if(busy)return;const L=RC.TAB[rule].length,id=++proofId,used=RC.bits(RC.minSets(rule).reduce((a,b)=>a|b,0))*2;busy=true;$('prove').textContent='Searching';
+ if(!wk){wk=new Worker(URL.createObjectURL(new Blob([$('core').textContent+';onmessage=function(e){var d=e.data,c=0,t=Date.now();for(var l=1;l<=d.L;l++){postMessage({id:d.id,l:l});var r=RC.search(d.f,l);c+=r.count;if(r.word){postMessage({id:d.id,done:l,c:c,ms:Date.now()-t});return}}postMessage({id:d.id,done:0})}'],{type:'text/javascript'})))}
+ wk.onmessage=e=>{const d=e.data;if(d.id!==proofId)return;if(d.l){$('pr').textContent='Checking every rope with '+d.l+(d.l===1?' turn':' turns')+'…';return}busy=false;$('prove').textContent='Prove it is the shortest';let n=0;for(let l=1;l<d.done;l++)n+=used*Math.pow(used-1,l-1);const big=n>=1e12?(n/1e12).toFixed(1)+' trillion':n>=1e9?(n/1e9).toFixed(1)+' billion':n>=1e6?(n/1e6).toFixed(1)+' million':Math.round(n).toLocaleString('en');$('pr').textContent=d.done===1?'One turn is the least possible.':'Proved. All '+big+' shorter ropes ruled out in '+(d.ms/1000).toFixed(1)+' s, by comparing '+(d.c>1e6?(d.c/1e6).toFixed(1)+' million':d.c.toLocaleString('en'))+' half-ropes. The first that works has '+d.done+' turns.'};
+ wk.postMessage({f:rule,L,id})};
+
+// ---------- canvases below ----------
+function prep(id){const c=$(id),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return null;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return{x,w:r.width,h:r.height}}
+const ALL=Object.keys(RC.TAB).map(Number).map(f=>({f,L:RC.TAB[f].length,n:RC.bits(f)})).sort((a,b)=>a.n-b.n||a.f-b.f),LENS=[...new Set(ALL.map(a=>a.L))].sort((a,b)=>a-b);
+const heat=n=>{const t=(n-1)/14,a=[111,216,196],m=[169,155,255],b=[255,95,145],p=t<.5?a:m,q=t<.5?m:b,u=t<.5?t*2:t*2-1;return'rgb('+p.map((v,i)=>Math.round(v+(q[i]-v)*u)).join()+')'};
+let mapPts=[],mapHover=null;
+function drawMap(){const c=prep('map');if(!c)return;const{x,w,h}=c,pad=w<500?12:34,cw=(w-2*pad)/LENS.length,per=w<500?3:4,r=Math.min(cw/per/2*.86,(h-150)/14/2,11),base=h-74;mapPts=[];
+ x.textAlign='center';x.font=font(w<500?12:14,500);LENS.forEach((L,i)=>{const cx=pad+cw*(i+.5),A=ALL.filter(a=>a.L===L);x.fillStyle='#dfe6ff';x.fillText(L,cx,base+26);A.forEach((a,k)=>{const row=k/per|0,inrow=Math.min(per,A.length-row*per),px=cx+((k%per)-(inrow-1)/2)*r*2.25,py=base-r-row*r*2.25;mapPts.push({a,px,py});x.beginPath();x.arc(px,py,r,0,TAU);x.fillStyle=heat(a.n);x.fill()})});
+ x.fillStyle='#dfe6ff';x.font=font(13);x.fillText('Turns in the shortest rope',w/2,base+52);
+ const gx=w<500?16:34;x.textAlign='left';x.fillText('Hard to bring down',gx,30);const lw=x.measureText('Hard to bring down').width,G2=x.createLinearGradient(gx+lw+10,0,gx+lw+90,0);[1,8,15].forEach((n,i)=>G2.addColorStop(i/2,heat(n)));x.fillStyle=G2;x.beginPath();x.roundRect(gx+lw+10,21,80,10,5);x.fill();x.fillStyle='#dfe6ff';x.fillText('Falls easily',gx+lw+100,30);
+ const cur=mapPts.find(p=>p.a.f===(mapHover??rule));if(cur){x.beginPath();x.arc(cur.px,cur.py,r+4,0,TAU);x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke()}
+ const q=ALL.find(a=>a.f===(mapHover??rule));$('mc').textContent=sentence(q.f)+' '+q.n+' of the 15 ways to pull nails bring it down. Shortest rope: '+q.L+(q.L===1?' turn.':' turns.')}
+const pick=(pts,e,id,max)=>{const r=$(id).getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=null,d=max;pts.forEach(p=>{const q=Math.hypot(p.px-X,p.py-Y);if(q<d){d=q;b=p}});return b};
+$('map').onpointermove=e=>{const p=pick(mapPts,e,'map',22),f=p?p.a.f:null;if(f!==mapHover){mapHover=f;drawMap()}};$('map').onpointerleave=()=>{mapHover=null;drawMap()};
+const goHang=f=>{take();stopDraw();setRule(f);scene.scrollIntoView({block:'center',behavior:still?'auto':'smooth'})};
+$('map').onclick=e=>{const p=pick(mapPts,e,'map',22);if(p){mapHover=null;goHang(p.a.f)}};
+
+// ---------- decision ----------
+const CK=[['Lightning detector',90,4],['Wind gauge',75,10],['Forecast',70,20],['Steward’s call',60,6]];
+$('ck').innerHTML='<span>Check</span><span>Says stop in real danger</span><span>Says stop for nothing</span>'+CK.map((c,i)=>`<input type="text" id="cn${i}" maxlength="22" aria-label="Name of check ${i+1}"><div><output id="ho${i}"></output><input type="range" id="h${i}" min="5" max="99" value="${c[1]}" aria-label="Check ${i+1}: says stop in real danger"></div><div><output id="ao${i}"></output><input type="range" id="a${i}" min="0" max="60" value="${c[2]}" aria-label="Check ${i+1}: says stop for nothing"></div>`).join('');
+CK.forEach((c,i)=>$('cn'+i).value=c[0]);
+let rank=[],rocPts=[],rocHover=null,prior=.05,ratio=50;const names=()=>CK.map((c,i)=>$('cn'+i).value.trim()||'Check '+(i+1));
+const pc=v=>{v*=100;return(v>=10||v===0?v.toFixed(0):v>=.1?v.toFixed(1):v.toFixed(3))+'%'};
+const STD=[['Any one',65534],['Any two',65256],['Any three',59520],['All four',32768]];
+function decide(){const h=CK.map((c,i)=>+$('h'+i).value/100),a=CK.map((c,i)=>+$('a'+i).value/100);CK.forEach((c,i)=>{$('ho'+i).textContent=Math.round(h[i]*100)+'%';$('ao'+i).textContent=Math.round(a[i]*100)+'%'});
+ const n=Math.round(Math.pow(10,.3+2.7*$('pd').value/100)/1),one=n<10?n:n<100?Math.round(n/5)*5:Math.round(n/50)*50;prior=1/one;const m=Math.pow(10,3*$('cr').value/100);ratio=m<10?Math.round(m):m<100?Math.round(m/5)*5:Math.round(m/50)*50;$('pdo').textContent='1 event in '+one;$('cro').textContent=ratio+(ratio===1?' needless stop':' needless stops');
+ rank=RC.best(h,a,prior,ratio);const B=rank[0],nm=names(),cost=f=>rank.find(r=>r.f===f).cost;
+ const none=Math.min(prior*ratio,1-prior),use=B.cost<none-1e-12;
+ $('win').textContent='Best: stop on '+cond(B.f,nm)+'.';
+ const rows=[['Best rule',B.cost,1],...STD.map(s=>[s[0],cost(s[1]),0])],mx=Math.max(...rows.map(r=>r[1]));$('res').innerHTML=rows.map(r=>`<span>${r[0]}</span><i class="${r[2]?'b':''}" style="width:${Math.max(1,r[1]/mx*100)}%"></i><b>${(r[1]*100).toFixed(r[1]*100<10?1:0)}</b>`).join('');
+ $('sumB').dataset.s='Best rule: stop on '+cond(B.f,nm)+'. Catches '+pc(B.H)+' of real dangers, stops '+pc(B.A)+' of safe events for nothing. Cost per 100 events, in needless stops: best '+(B.cost*100).toFixed(1)+', any one '+(cost(65534)*100).toFixed(1)+', any two '+(cost(65256)*100).toFixed(1)+', all four '+(cost(32768)*100).toFixed(1)+'.'+(use?'':' Ignoring the checks would be at least as good.');
+ extra=use?'':' With these numbers, a fixed decision without any checks would cost no more.';drawRoc()}
+let extra='';
+function drawRoc(){if(!rank.length)return;const c=prep('roc');if(!c)return;const{x,w,h}=c,l=w<500?42:58,r=22,t=26,b=56,X=v=>l+Math.sqrt(v/mxA)*(w-l-r),mxA=Math.max(.05,...rank.map(q=>q.A)),Y=v=>t+(1-v)*(h-t-b);rocPts=[];
+ x.font=font(12);x.fillStyle='#dfe6ff';x.strokeStyle='#ffffff1f';x.lineWidth=1;x.textAlign='right';x.textBaseline='middle';[0,.25,.5,.75,1].forEach(v=>{x.beginPath();x.moveTo(l,Y(v));x.lineTo(w-r,Y(v));x.stroke();x.fillText(v*100+'%',l-8,Y(v))});x.textAlign='center';[0,.01,.05,.1,.2,.4,.8].filter(v=>v<=mxA).forEach(v=>{x.beginPath();x.moveTo(X(v),t);x.lineTo(X(v),h-b);x.stroke();x.fillText(v*100+'%',X(v),h-b+16)});
+ x.font=font(13);x.fillText(w<500?'Safe events stopped for nothing':'Safe events stopped for nothing (square-root scale)',l+(w-l-r)/2,h-14);x.textAlign='left';x.fillText('Real dangers caught',l+8,t-12);
+ const lo=rank[0].cost,hi=rank.at(-1).cost;[...rank].reverse().forEach(q=>{const px=X(q.A),py=Y(q.H),u=Math.pow((q.cost-lo)/(hi-lo||1),.35);rocPts.push({q,px,py});x.beginPath();x.arc(px,py,4.5+3*(1-u),0,TAU);x.fillStyle=`rgba(${Math.round(255-110*u)},${Math.round(127+20*u)},${Math.round(163+70*u)},${.95-.5*u})`;x.fill()});
+ const B=rank[0],lab=(q,s,c)=>{const px=X(q.A),py=Y(q.H);x.font=font(13,600);const tw=x.measureText(s).width,right=px+tw+20>w-r,tx=right?px-14-tw:px+14;let ty=py<t+14?py+16:py;x.fillStyle='#0a1a42cc';x.beginPath();x.roundRect(tx-5,ty-10,tw+10,20,8);x.fill();x.fillStyle=c;x.textAlign='left';x.fillText(s,tx,ty+1)};
+ const bp=[X(B.A),Y(B.H)],gr=x.createRadialGradient(...bp,0,...bp,44);gr.addColorStop(0,'#ff7fa3aa');gr.addColorStop(1,'#ff7fa300');x.fillStyle=gr;x.beginPath();x.arc(...bp,44,0,TAU);x.fill();
+ const marks=[];const put=(q,s,c)=>{const p=[X(q.A),Y(q.H)];if(marks.some(m=>Math.abs(m[0]-p[0])<96&&Math.abs(m[1]-p[1])<22))return;marks.push(p);lab(q,s,c)};
+ x.beginPath();x.arc(...bp,9,0,TAU);x.fillStyle='#ff5f91';x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke();put(B,'Best rule','#fff');
+ STD.forEach(s=>{const q=rank.find(r=>r.f===s[1]);if(q===B)return;x.beginPath();x.arc(X(q.A),Y(q.H),7,0,TAU);x.strokeStyle='#dfe6ff';x.lineWidth=2;x.stroke();put(q,s[0],'#dfe6ff')});
+ const q=rocHover||B;if(rocHover){x.beginPath();x.arc(X(q.A),Y(q.H),12,0,TAU);x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}
+ $('rc').textContent='Stop on '+cond(q.f,names())+': catches '+pc(q.H)+' of real dangers, stops '+pc(q.A)+' of safe events for nothing.'+(rocHover?'':extra)}
+$('roc').onpointermove=e=>{const p=pick(rocPts,e,'roc',20),q=p?p.q:null;if(q!==rocHover){rocHover=q;drawRoc()}};$('roc').onpointerleave=()=>{rocHover=null;drawRoc()};$('roc').onclick=e=>{const p=pick(rocPts,e,'roc',20);if(p){rocHover=null;goHang(p.q.f)}};
+document.querySelectorAll('#ck input,#pd,#cr').forEach(i=>i.oninput=decide);
+$('hang').onclick=()=>goHang(rank[0].f);$('sumB').onclick=()=>copy($('sumB'),$('sumB').dataset.s);
+
+// ---------- start ----------
+size();setRule(65534);decide();
+let lw=innerWidth;const ro=new ResizeObserver(()=>{const r=scene.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1){const p=pulled,a=auto;size();if(custom){const w=word;thread(w,rule);custom=true;ui()}else setRule(rule);auto=a;if(a){sp=0;autoT=0}}drawMap();drawRoc()});ro.observe(scene);ro.observe($('map'));ro.observe($('roc'));
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(scene);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawMap();drawRoc()});
+requestAnimationFrame(tick);
+}
+</script>
+
+</body></html>

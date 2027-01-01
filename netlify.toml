@@ -1,0 +1,9 @@
+# Merge these lines into the netlify.toml of anupam.eu (or keep this file if the site has none).
+[functions]
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/vfr-public-trainer/*"
+  [headers.values]
+    Permissions-Policy = "microphone=(self)"
+    X-Content-Type-Options = "nosniff"

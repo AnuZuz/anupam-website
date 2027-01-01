@@ -1,0 +1,509 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Alibi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#1f7a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:#ffd9e4;top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:#ffe9d9;top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:#dfe6ff;bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,2vw,env(safe-area-inset-left,0px));padding-right:max(16px,2vw,env(safe-area-inset-right,0px))}
+header{padding:36px 0 20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 34px;align-items:end}
+.eyebrow{font-size:.84rem;color:var(--soft);font-weight:500;grid-column:1/-1;margin-bottom:-8px}
+h1{font-size:clamp(2.5rem,6vw,4.7rem);line-height:1;margin:0;font-weight:200;letter-spacing:-.045em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.promise{color:var(--soft);font-size:1.06rem;margin:0 0 6px}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:26px}}
+.stage{border-radius:30px;overflow:hidden;background:#0b1f4b;box-shadow:0 30px 80px -30px #0b1f4b88;display:grid;grid-template-columns:minmax(0,1fr) 350px;color:#fff}
+.scene{position:relative;background:#071433;height:620px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene #ov{pointer-events:none}
+.now{position:absolute;left:20px;top:16px;pointer-events:none;line-height:1.1;text-shadow:0 1px 10px #071433}
+.now strong{display:block;font-size:2.5rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.now span{font-size:.88rem;color:#dfe6ff}
+.key{position:absolute;left:20px;bottom:14px;right:20px;display:flex;gap:4px 18px;flex-wrap:wrap;font-size:.82rem;color:#dfe6ff;pointer-events:none}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.side{border-left:1px solid #ffffff1c;background:linear-gradient(180deg,#10285e,#0b1f4b);padding:20px;display:flex;flex-direction:column;gap:13px}
+.ver{font-size:1.75rem;font-weight:300;letter-spacing:-.03em;line-height:1.1;min-height:1.1em}
+.ver.no{color:#9ff0cb}.ver.yes{color:#ffb3cb}.ver.bad{color:#ffd9a8}
+.why{font-size:.92rem;color:#dfe6ff;margin:0;line-height:1.5;min-height:5.9em}
+.gauge{position:relative;height:60px;margin-top:2px}
+.gauge .bar{position:absolute;left:0;right:0;top:27px;height:10px;border-radius:9px;background:linear-gradient(90deg,#ff5c8d 0 48%,#6fe0b0 52%)}
+.gauge .one{position:absolute;left:50%;top:20px;height:24px;width:2px;background:#fff}
+.gauge .kn{position:absolute;top:21px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:3px solid #0b1f4b;box-shadow:0 0 0 2px #fff;transition:left .35s cubic-bezier(.2,.8,.2,1)}
+.gauge span{position:absolute;top:0;font-size:.8rem;color:#dfe6ff}.gauge span:nth-of-type(2){right:0}
+.sml{font-size:.84rem;color:#dfe6ff;display:flex;justify-content:space-between;gap:8px}.sml b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#kc{width:100%;height:150px;flex:1 1 150px;min-height:150px;display:block;border-radius:14px;background:#081738;cursor:ew-resize;touch-action:pan-y}
+@media(max-width:940px){.stage{grid-template-columns:1fr;border-radius:24px}.side{border-left:0;border-top:1px solid #ffffff1c}.why{min-height:0}.scene{height:500px}}
+@media(max-width:600px){.scene{height:430px}.now strong{font-size:1.9rem}.now{left:14px;top:12px}.key{left:14px;font-size:.78rem}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:20px 22px}
+@media(max-width:600px){.card{padding:18px 16px;border-radius:22px}}
+.controls{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 30px}
+@media(max-width:900px){.controls{grid-template-columns:1fr}}
+.lbl{font-size:.88rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+button{border:1px solid var(--line);background:#ffffffb8;color:var(--ink);border-radius:99px;padding:8px 15px;font:inherit;font-size:.88rem;cursor:pointer;transition:background .25s,color .25s;min-height:44px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button.on,button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));margin:17px 0 12px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input:disabled{opacity:.4}
+.hint,.card p.hint{font-size:.88rem;color:var(--soft);margin:10px 0 0;line-height:1.5}
+section{padding-top:64px}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px;text-wrap:balance}h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:70ch;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.g21{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+h3{margin:0 0 6px;font-size:1.08rem;font-weight:600}
+.card p{margin:0 0 10px;color:var(--soft);font-size:.96rem}.card p b,.card li b{color:var(--ink)}
+.card svg{width:100%;display:block;margin-bottom:12px}
+.dark{background:#0a1a42;border-radius:28px;overflow:hidden;position:relative;color:#fff}
+.dark canvas{display:block;width:100%;touch-action:pan-y}
+#am{height:400px}#qc{height:130px;cursor:ew-resize}#lb{height:430px}
+@media(max-width:600px){#am{height:310px}#lb{height:340px}.dark{border-radius:22px}}
+.big{font-size:3rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.row2 .big{font-size:1.9rem}.row2 small{display:block;font-size:.84rem;color:var(--soft);line-height:1.35}
+.eq{background:#0b1f4b0a;border-radius:14px;padding:10px 14px;margin:8px 0 12px;overflow-x:auto;white-space:nowrap}
+ul{margin:0;padding-left:18px;color:var(--soft);font-size:.95rem}li{margin:7px 0}
+.g21>.card{display:flex;flex-direction:column;justify-content:center}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
+a{color:#4545c4}.ok{color:var(--good);font-weight:600}
+footer{padding:56px 0 40px;color:var(--soft);font-size:.88rem}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}}
+</style>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div class="eyebrow">AI developed tools · Geometry and logic</div>
+ <h1>Could they have <b>met?</b></h1>
+ <p class="promise">Two suspects, a handful of sightings, and gaps in between. Each glowing body holds every place a person could have been, at every moment. If the bodies never touch, no story can bring the two together.</p>
+</header>
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="gl" aria-label="3D view. The map is the floor and time runs upward. Glowing bodies show where each track could have been between its sightings."></canvas><canvas id="ov"></canvas>
+  <div class="now"><strong id="nT">20:00</strong><span id="nS"></span></div>
+  <div class="key"><span><i style="background:#93a0ff"></i><span id="kA"></span></span><span><i style="background:#ffa75e"></i><span id="kB"></span></span><span><i style="background:#ff4f86"></i>both could be here</span></div>
+ </div>
+ <aside class="side">
+  <div class="ver" id="ver" aria-live="polite"></div>
+  <p class="why" id="why"></p>
+  <div class="gauge" aria-hidden="true"><span>could have met</span><span>proven apart</span><div class="bar"></div><div class="one"></div><div class="kn" id="kn"></div></div>
+  <div class="sml"><span>Speed needed, of top speed</span><b id="kv"></b></div>
+  <canvas id="kc" aria-label="Speed needed to meet at each moment. Below the line a meeting is possible. Drag to move through time."></canvas>
+  <div class="sml"><span id="wn"></span></div>
+ </aside>
+</div>
+<div class="card controls">
+ <div><div class="lbl">Case</div><div class="pills" id="pre"></div><p class="hint" id="ph"></p></div>
+ <div>
+  <div class="lbl"><label for="vA" id="lA"></label><b id="oA"></b></div><input type="range" id="vA" min="0.5" max="2" step="0.01" value="1">
+  <div class="lbl"><label for="vB" id="lB"></label><b id="oB"></b></div><input type="range" id="vB" min="0.5" max="2" step="0.01" value="1">
+  <p class="hint">Top speed is the only assumption. Raise it until the alibi breaks.</p>
+ </div>
+ <div>
+  <div class="lbl"><label for="pt" id="pl">Selected sighting</label><b id="po"></b></div><input type="range" id="pt" min="0" max="1" step="0.001" value="0.5">
+  <div class="pills"><button id="play">Pause time</button><button id="del">Remove sighting</button><button id="cp">Copy verdict</button></div>
+  <p class="hint">Drag any dot in the scene to move that sighting. It stops where the neighbours make it physically impossible. Drag the background to turn the view.</p>
+ </div>
+</div>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <p class="sub">Most questions about a gap in the record ask what probably happened. This one asks what can be ruled out. It needs no probabilities and no guesses about motive, only a limit on how fast things can change.</p>
+ <div class="g3">
+  <div class="card"><svg viewBox="0 0 300 130" aria-hidden="true"><path d="M150 118 L30 16 H270Z" fill="#8a7cf033" stroke="#5b5bd6" stroke-width="2"/><path d="M150 118 C120 92 190 70 160 44 S140 30 150 16" fill="none" stroke="#e0527e" stroke-width="2.5"/><circle cx="150" cy="118" r="6" fill="#0b1f4b"/><text x="164" y="123" font-size="13" fill="#42537e">seen here</text></svg><h3>One sighting makes a cone</h3><p>After a sighting, the reachable area grows at top speed. Stack those circles in time and you get a cone. Every real path stays inside it.</p></div>
+  <div class="card"><svg viewBox="0 0 300 130" aria-hidden="true"><path d="M130 120 L60 54 L170 10 L240 76Z" fill="#8a7cf033" stroke="#5b5bd6" stroke-width="2"/><circle cx="130" cy="120" r="6" fill="#0b1f4b"/><circle cx="170" cy="10" r="6" fill="#0b1f4b"/><text x="144" y="126" font-size="13" fill="#42537e">first</text><text x="184" y="17" font-size="13" fill="#42537e">next</text></svg><h3>Two sightings close it</h3><p>The next sighting sends a cone back into the past, because the person still had to get there. What survives both is a closed body, widest in the middle of the gap.</p></div>
+  <div class="card"><svg viewBox="0 0 300 130" aria-hidden="true"><path d="M105 122 L38 60 L110 8 L176 70Z" fill="#8a7cf033" stroke="#5b5bd6" stroke-width="2"/><path d="M205 122 L142 52 L196 8 L262 70Z" fill="#f0954a33" stroke="#f0954a" stroke-width="2"/><path d="M142 52 L147.500 43 L176 70 L167 80Z" fill="#e0527e"/><text x="184" y="66" font-size="13" fill="#42537e"></text></svg><h3>Two bodies decide it</h3><p>A meeting needs one point of space and time inside both. Overlap means nobody can exclude it. No overlap is a proof, on any streets or sea, because a straight line is the shortest way.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The one question <b>worth asking</b></h2>
+ <p class="sub">You may ask one of them, "Where were you at this moment?" and check the answer. The map splits every place they could name: green answers close the case, rose answers leave it open. Move the time and watch the green grow and shrink.</p>
+ <div class="g21">
+  <div class="dark"><canvas id="am" aria-label="Map of possible answers, green if the answer would clear them"></canvas><canvas id="qc" tabindex="0" aria-label="Chance that one answer settles the case, by time of the question. Drag to choose the time."></canvas></div>
+  <div class="card">
+   <div class="big" id="qs">–</div><p id="qt"></p>
+   <div class="lbl">Who do you ask?</div><div class="pills" id="who"><button data-w="0"></button><button data-w="1"></button></div>
+   <div class="pills"><button class="go" id="askB">Ask, and get an answer</button><button id="bestB">Go to the best question</button></div>
+   <p class="hint" id="qh"></p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>The same shape in <b>your logbook</b></h2>
+ <p class="sub">Replace the map with one number that cannot jump. Here it is the temperature of a vaccine fridge, read by hand. Every reading looks fine, yet the gaps have bodies too, and some of them poke through the limit. Drag the readings.</p>
+ <div class="g21">
+  <div class="dark"><canvas id="lb" aria-label="Fridge readings with the envelope of every temperature path consistent with them, and the part above the 8 degree limit"></canvas></div>
+  <div class="card">
+   <div class="big" id="lh">–</div><p id="lt"></p>
+   <div class="lbl"><label for="lr">Fastest it can drift</label><b id="lro"></b></div><input type="range" id="lr" min="0.3" max="5" step="0.1" value="2">
+   <div class="lbl"><label for="lg">Read every</label><b id="lgo"></b></div><input type="range" id="lg" min="0" max="5" step="1" value="1">
+   <div class="row2"><div><div class="big" id="lp"></div><small>hottest it could have been, unseen</small></div><div><div class="big" id="li"></div><small>read at least this often to prove it never got too warm, if readings stay like these</small></div></div>
+   <p class="hint">Illustrative readings. The usual fridge range is 2 to 8 °C; the CDC asks for a logger that records at least every 30 minutes.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g2">
+  <div class="card"><h3>"No" is a proof, "yes" is only an opening</h3><p>If the bodies stay apart, the two did not meet, provided the sightings and speed limits are right. If they touch, it means only that the record cannot exclude it. The tool never says a meeting happened.</p><h3>The margin matters more than the verdict</h3><p>An alibi that survives at 2% above top speed is weak. One that needs three times top speed is strong. The gauge gives every case that number, so you can see what the conclusion rests on.</p></div>
+  <div class="card"><h3>Waiting doubles as hiding</h3><p>The hidden body grows with the length of the gap. When its ends are close together, doubling a gap doubles its width and gives eight times the volume of space and time nobody can vouch for.</p><h3>A good question is about the edge, not the middle</h3><p>In the cases here, the most useful moment to ask about sits near the start or end of a meeting window rather than in its middle. There, the largest share of possible answers would close the case.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2">
+  <div class="card"><h3>Space-time prism</h3><p>Between sightings (p₁, t₁) and (p₂, t₂) with top speed v, a place x is reachable at time t when</p><div class="eq">|x − p₁| ≤ v (t − t₁)  and  |x − p₂| ≤ v (t₂ − t)</div>
+  <h3>Speed margin</h3><p>For two tracks, four such circles apply at each moment. The tool finds the smallest factor k on both top speeds that gives them a common point, then the best moment:</p><div class="eq">k* = min<sub>t, x</sub> max<sub>i</sub> |x − pᵢ| / (vᵢ |t − tᵢ|)</div><p>k* ≤ 1 means a meeting is possible. Each body is convex, so k(t) has a single valley inside a pair of gaps and a golden-section search finds its floor. At a fixed moment, bisection on k with exact circle crossings is enough.</p>
+  <h3>Value of a question</h3><p>For each time and person, the reachable area is cut into a grid. Every cell is treated as the answer, inserted as a new sighting, and the case is solved again. The score is the share of area that closes the case, which treats all reachable places as equally likely.</p>
+  <h3>Logbook</h3><div class="eq">peak = (y₁ + y₂ + r Δt) / 2,   longest safe gap = (2L − y₁ − y₂) / r</div></div>
+  <div class="card"><h3>Verification</h3><ul>
+   <li><span class="ok">Pass.</span> Two people standing still, 10 apart for 2 h, speeds 3 and 5: needed factor 1.25, solver 1.250000.</li>
+   <li><span class="ok">Pass.</span> Same pair at speeds 6 and 14: meeting window 0.5 to 1.5 h, solver 0.500000 to 1.500000.</li>
+   <li><span class="ok">Pass.</span> Reachable area in mid-gap: 6.19496 from the lens formula, 6.1965 from the grid.</li>
+   <li><span class="ok">Pass.</span> 150 random cases against an independent brute-force search: median difference 1 in 10 million. The brute force never beat the solver; its worst miss was 0.37%.</li>
+   <li><span class="ok">Pass.</span> 20,000 simulated pairs who really met: 0 were declared proven apart.</li>
+   <li><span class="ok">Pass.</span> <span id="vq">3,293</span> possible answers re-solved from scratch: 0 disagreements with the question map.</li>
+   <li><span class="ok">Pass.</span> Logbook peak within 0.003 °C and time above the limit within 0.001 h of a finely stepped simulation.</li></ul>
+   <h3 style="margin-top:16px">Limits</h3><ul><li>Straight-line travel. Streets and coasts only shrink the bodies, so "proven apart" still holds, but "could have met" may be too generous. With wind or current, enter the top speed over the ground.</li><li>Sightings are taken as exact. A position error can be covered by a slightly higher top speed.</li><li>"Met" means the same point at the same moment, with no minimum duration.</li><li>All cases and readings are invented. This is a thinking tool, not forensic evidence.</li></ul></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Data and references</h3><table class="stack"><thead><tr><th>Source</th><th>Date</th><th>Used for</th></tr></thead><tbody>
+  <tr><td>T. Hägerstrand, What about people in regional science?</td><td>1970</td><td>Origin of time geography and the prism</td></tr>
+  <tr><td>B. Kuijpers, R. Grimson, W. Othman, <a href="https://documentserver.uhasselt.be/handle/1942/10633">An analytic solution to the alibi query</a></td><td>2011</td><td>The yes/no meeting question for two prisms</td></tr>
+  <tr><td>A. Jansen, B. Kuijpers, <a href="https://drops.dagstuhl.de/storage/00lipics/lipics-vol355-time2025/html/LIPIcs.TIME.2025.16/LIPIcs.TIME.2025.16.html">Solutions to the generalised alibi query</a></td><td>2025</td><td>Convexity and fixed-moment approach for many objects</td></tr>
+  <tr><td>Thoms, Cook, Prochaska, Jorgensen, Trajcevski, Visualizing range and alibi queries, IEEE MDM</td><td>2025</td><td>Earlier research prototype that draws prisms</td></tr>
+  <tr><td>CDC, <a href="https://cdc.gov/vaccines/hcp/storage-handling/monitoring-equipment.html">Temperature monitoring equipment</a></td><td>read 17 Dec 2026</td><td>30-minute logging interval</td></tr>
+  <tr><td>Cases, names, sightings and fridge readings</td><td>17 Dec 2026</td><td>Invented for this page</td></tr></tbody></table></div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+<script id="core">
+/* Alibi core: space-time prisms, speed margin, value of the next question, 1-D logbook.
+   ping = {x,y,t}; a track is {p:[pings sorted by t], v:top speed}. Units are up to the caller. */
+var AC = (function () {
+  var EPS = 1e-9;
+  // constraints at time t for two bracketing pings: centre + reach at full speed
+  function cons(p1, p2, v, t) { return [{ x: p1.x, y: p1.y, w: Math.max(EPS, v * (t - p1.t)) }, { x: p2.x, y: p2.y, w: Math.max(EPS, v * (p2.t - t)) }]; }
+  // do discs (c, k*w) share a point? By convexity it is enough to test centres and pairwise circle crossings.
+  function common(c, k) {
+    var n = c.length, i, j, m, tol = 1e-9;
+    function ok(x, y, a, b) { for (var q = 0; q < n; q++) { if (q === a || q === b) continue; var r = k * c[q].w; if (Math.hypot(x - c[q].x, y - c[q].y) > r + tol) return false; } return true; }
+    for (i = 0; i < n; i++) if (ok(c[i].x, c[i].y, i, -1)) return { x: c[i].x, y: c[i].y };
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) {
+      var dx = c[j].x - c[i].x, dy = c[j].y - c[i].y, d = Math.hypot(dx, dy), a = k * c[i].w, b = k * c[j].w;
+      if (d > a + b + tol) return null;
+      if (d < Math.abs(a - b) || d < 1e-12) continue;
+      var s = (d * d + a * a - b * b) / (2 * d), h = Math.sqrt(Math.max(0, a * a - s * s)), ux = dx / d, uy = dy / d;
+      for (m = -1; m <= 1; m += 2) { var x = c[i].x + ux * s - uy * h * m, y = c[i].y + uy * s + ux * h * m; if (ok(x, y, i, j)) return { x: x, y: y }; }
+    }
+    return null;
+  }
+  // smallest multiple k of the top speeds that lets everybody be at one place at this instant
+  function kAt(c, iters) {
+    var lo = 0, n = c.length, i, j;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) lo = Math.max(lo, Math.hypot(c[i].x - c[j].x, c[i].y - c[j].y) / (c[i].w + c[j].w));
+    var q = common(c, lo * (1 + 1e-10)); if (q) return { k: lo, x: q.x, y: q.y };
+    var hi = Math.max(lo * 1.2, 1e-9); for (i = 0; i < 200 && !(q = common(c, hi)); i++) { lo = hi; hi *= 1.5; } if (!q) return { k: Infinity, x: c[0].x, y: c[0].y };
+    for (i = 0; i < (iters || 40); i++) { var m = (lo + hi) / 2, r = common(c, m); if (r) { hi = m; q = r; } else lo = m; }
+    return { k: hi, x: q.x, y: q.y };
+  }
+  function seg(tr, t) { var p = tr.p; for (var i = 0; i < p.length - 1; i++) if (t >= p[i].t && t <= p[i + 1].t) return i; return -1; }
+  function pairCons(A, i, B, j, t) { return cons(A.p[i], A.p[i + 1], A.v, t).concat(cons(B.p[j], B.p[j + 1], B.v, t)); }
+  function kTime(A, B, t, it) { var i = seg(A, t), j = seg(B, t); return i < 0 || j < 0 ? null : kAt(pairCons(A, i, B, j, t), it); }
+  // k(t) is quasi-convex inside one pair of gaps (its sublevel sets are sections of convex cones), so golden section is safe
+  function pairBest(A, i, B, j, it) {
+    var a = Math.max(A.p[i].t, B.p[j].t), b = Math.min(A.p[i + 1].t, B.p[j + 1].t); if (b - a < 1e-9) return null;
+    var f = function (t) { return kAt(pairCons(A, i, B, j, t), it || 40); }, g = (Math.sqrt(5) - 1) / 2, lo = a, hi = b, t1 = hi - g * (hi - lo), t2 = lo + g * (hi - lo), f1 = f(t1), f2 = f(t2);
+    for (var n = 0; n < (it || 46); n++) { if (f1.k <= f2.k) { hi = t2; t2 = t1; f2 = f1; t1 = hi - g * (hi - lo); f1 = f(t1); } else { lo = t1; t1 = t2; f1 = f2; t2 = lo + g * (hi - lo); f2 = f(t2); } }
+    var t = (lo + hi) / 2, r = f(t), e = [a, b]; for (n = 0; n < 2; n++) { var q = f(e[n]); if (q.k < r.k) { r = q; t = e[n]; } }
+    return { k: r.k, x: r.x, y: r.y, t: t, a: a, b: b, i: i, j: j };
+  }
+  function selfK(A) { var k = 0; for (var i = 0; i < A.p.length - 1; i++) k = Math.max(k, Math.hypot(A.p[i + 1].x - A.p[i].x, A.p[i + 1].y - A.p[i].y) / (A.v * (A.p[i + 1].t - A.p[i].t))); return k; }
+  function analyse(A, B) {
+    var pairs = [], best = null, win = [];
+    for (var i = 0; i < A.p.length - 1; i++) for (var j = 0; j < B.p.length - 1; j++) {
+      var r = pairBest(A, i, B, j); if (!r) continue; pairs.push(r); if (!best || r.k < best.k) best = r;
+      if (r.k <= 1) { // meeting window: interval where k(t) <= 1
+        var f = function (t) { return kAt(pairCons(A, i, B, j, t)).k <= 1 + 1e-9; }, lo, hi, n, m;
+        lo = r.a; hi = r.t; if (!f(lo)) { for (n = 0; n < 40; n++) { m = (lo + hi) / 2; if (f(m)) hi = m; else lo = m; } } else hi = lo; r.w0 = hi;
+        lo = r.t; hi = r.b; if (!f(hi)) { for (n = 0; n < 40; n++) { m = (lo + hi) / 2; if (f(m)) lo = m; else hi = m; } } else lo = hi; r.w1 = lo;
+        win.push([r.w0, r.w1]);
+      }
+    }
+    win.sort(function (a, b) { return a[0] - b[0]; }); var mw = [];
+    win.forEach(function (w) { var l = mw[mw.length - 1]; if (l && w[0] - l[1] < 1e-6) l[1] = Math.max(l[1], w[1]); else mw.push(w.slice()); });
+    return { pairs: pairs, best: best, windows: mw, self: Math.max(selfK(A), selfK(B)) };
+  }
+  function insert(tr, q) { var p = tr.p.concat([q]).sort(function (a, b) { return a.t - b.t; }); return { p: p, v: tr.v }; }
+  // Suppose track P is asked where it was at t and answers (x,y): is a meeting still possible?
+  function stillOpen(P, Q, open, s, t, x, y, PisA) {
+    for (var n = 0; n < open.length; n++) {
+      var r = open[n], ps = PisA ? r.i : r.j, qs = PisA ? r.j : r.i; if (ps !== s) return true; // another open window is untouched
+      var p1 = P.p[s], p2 = P.p[s + 1], a = { x: x, y: y, t: t }, q1 = Q.p[qs], q2 = Q.p[qs + 1];
+      for (var h = 0; h < 2; h++) {
+        var lo = Math.max(r.w0, h ? t : p1.t), hi = Math.min(r.w1, h ? p2.t : t); if (hi < lo) continue;
+        var e1 = h ? a : p1, e2 = h ? p2 : a, f = function (u) { return cons(e1, e2, P.v, u).concat(cons(q1, q2, Q.v, u)); };
+        for (var g = 0; g <= 8; g++) if (common(f(lo + (hi - lo) * g / 8), 1)) return true;
+        var G = 0.6180339887, L = lo, H = hi; // refine: golden section on k(t)
+        for (var m = 0; m < 16; m++) { var u1 = H - G * (H - L), u2 = L + G * (H - L), k1 = kAt(f(u1), 22).k, k2 = kAt(f(u2), 22).k; if (k1 <= 1 || k2 <= 1) return true; if (k1 < k2) H = u2; else L = u1; }
+      }
+    }
+    return false;
+  }
+  // share of the reachable area at time t whose answer would prove the two apart (uniform over reachable area)
+  function ask(A, B, open, who, t, N, keep) {
+    var P = who ? B : A, Q = who ? A : B, s = seg(P, t); if (s < 0) return null;
+    var c = cons(P.p[s], P.p[s + 1], P.v, t), x0 = Math.max(c[0].x - c[0].w, c[1].x - c[1].w), x1 = Math.min(c[0].x + c[0].w, c[1].x + c[1].w), y0 = Math.max(c[0].y - c[0].w, c[1].y - c[1].w), y1 = Math.min(c[0].y + c[0].w, c[1].y + c[1].w);
+    var tot = 0, clr = 0, cells = [], hx = (x1 - x0) / N, hy = (y1 - y0) / N;
+    if (!(hx > 0 && hy > 0)) return null;
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var x = x0 + (i + .5) * hx, y = y0 + (j + .5) * hy;
+      if (Math.hypot(x - c[0].x, y - c[0].y) > c[0].w || Math.hypot(x - c[1].x, y - c[1].y) > c[1].w) continue;
+      tot++; var o = stillOpen(P, Q, open, s, t, x, y, !who); if (!o) clr++; if (keep) cells.push([x, y, o ? 1 : 0]);
+    }
+    return { t: t, who: who, share: tot ? clr / tot : 0, cells: cells, hx: hx, hy: hy, box: [x0, y0, x1, y1] };
+  }
+  // closed-form logbook: readings y1,y2 a gap dt apart, rate limit r
+  function peak(y1, y2, dt, r) { return (y1 + y2 + r * dt) / 2; }
+  function above(y1, y2, dt, r, L) { return Math.min(dt, Math.max(0, dt - Math.max(0, L - y1) / r - Math.max(0, L - y2) / r)); }
+  return { cons: cons, common: common, kAt: kAt, kTime: kTime, seg: seg, pairBest: pairBest, analyse: analyse, insert: insert, ask: ask, stillOpen: stillOpen, selfK: selfK, peak: peak, above: above };
+})();
+if (typeof module !== 'undefined') module.exports = AC;
+</script><script>
+var SCN = {
+  museum: { name: 'The museum', u: 'km', su: 'km/h', S: 3.3, floor: 'city', names: ['Ada, on foot', 'Bo, by bike'], A: { v: 5, p: [[-2.6, -1.7, 20], [-1.9, -.5, 20.4], [-.5, .5, 21.6], [-1.7, 1.9, 22.3], [-2.3, 2.4, 22.6]] }, B: { v: 9, p: [[2.7, -2.1, 20], [2.4, -.9, 20.25], [1.5, .9, 21.05], [2.5, 1.5, 21.35], [2, 2.6, 21.65], [2.7, 1.7, 22], [2.5, 2.6, 22.6]] } },
+  ships: { name: 'Two ships go dark', u: 'NM', su: 'kn', S: 75, floor: 'sea', names: ['Tanker', 'Trawler'], A: { v: 14, p: [[-62, -30, 0], [-38, -18, 2], [34, 22, 10], [58, 34, 12]] }, B: { v: 11, p: [[50, -50, 0], [34, -38, 2], [6, 36, 10.5], [0, 45, 12]] } },
+  storks: { name: 'Two tagged storks', u: 'km', su: 'km/h', S: 260, floor: 'land', names: ['Stork 1', 'Stork 2'], A: { v: 48, p: [[-200, 120, 6], [-60, 60, 10.5], [40, -40, 14], [180, -150, 19]] }, B: { v: 48, p: [[-170, -170, 6], [-70, -90, 9.5], [110, 30, 15], [190, 160, 19]] } }
+};
+SCN.thin = { name: 'The razor-thin alibi', u: 'km', su: 'km/h', S: 3.8, floor: 'city', names: SCN.museum.names, A: { v: 5, p: SCN.museum.A.p.map(function (q) { return [q[0] - .5, q[1], q[2]]; }) }, B: { v: 9, p: SCN.museum.B.p.map(function (q) { return [q[0] + .65, q[1], q[2]]; }) } };
+for (var _k in SCN) ['A', 'B'].forEach(function (w) { SCN[_k][w].p = SCN[_k][w].p.map(function (q) { return { x: q[0], y: q[1], t: q[2] }; }); });
+if (typeof module !== 'undefined') module.exports = SCN;
+</script><script>
+{
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CA=[.45,.5,1],CB=[1,.52,.2],HA='#93a0ff',HB='#ffa75e',HM='#ff4f86',GR='#6fe0b0';
+const clock=t=>{let m=Math.round(t*60);m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dur=h=>{const m=Math.round(h*60);if(h>0&&m<1)return'under a minute';return m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60+' min':'')};
+const cssFont=(s,w)=>(w||400)+' '+s+'px Inter,"Helvetica Neue",Arial,sans-serif';
+const HINT={museum:'A painting is handed over between 20:00 and 22:36. Ada and Bo say they never met that night.',ships:'Both transponders fell silent for about eight hours. Could cargo have changed decks?',thin:'The same evening with the two tracks about a kilometre further apart. Nudge either speed up.',storks:'Four position fixes each in one day. Could the two birds have shared a roost or a meal?'};
+
+// ---------- state ----------
+let key,sc,A,B,an,t0,t1,now,play=!still,sel={w:0,i:1},dirty=true,q={who:0,t:0,res:null,curve:null,busy:false},flash='';
+const track=w=>w?B:A;
+function load(k){key=k;sc=SCN[k];const c=w=>({v:sc[w].v,p:sc[w].p.map(p=>({...p}))});A=c('A');B=c('B');t0=Math.min(A.p[0].t,B.p[0].t);t1=Math.max(A.p.at(-1).t,B.p.at(-1).t);sel={w:0,i:1};flash='';$('vA').value=$('vB').value=1;
+ [...$('pre').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('ph').textContent=HINT[k];$('kA').textContent=sc.names[0];$('kB').textContent=sc.names[1];
+ [...$('who').children].forEach((b,i)=>b.textContent=sc.names[i]);$('lA').textContent='Top speed, '+sc.names[0];$('lB').textContent='Top speed, '+sc.names[1];
+ now=t0+(t1-t0)*.3;q.res=q.curve=null;makeFloor();change(true);}
+function change(fresh){
+ an=AC.analyse(A,B);const open=an.pairs.filter(p=>p.k<=1),k=an.best?an.best.k:Infinity,bad=an.self>1+1e-6,n=an.windows.length;
+ const v=$('ver'),w=$('why');
+ if(bad){v.className='ver bad';v.textContent='Impossible record';w.textContent='These sightings cannot all be right: somebody would have had to travel at '+an.self.toFixed(2)+' times their top speed between two of them.';}
+ else if(k<=1){v.className='ver yes';v.textContent='They could have met';w.textContent=flash||('Nothing in the record excludes it. '+(n===1?'The window runs from '+clock(an.windows[0][0])+' to '+clock(an.windows[0][1])+'.':'There are '+n+' windows, the first from '+clock(an.windows[0][0])+' to '+clock(an.windows[0][1])+'.')+' They would need at least '+Math.round(k*100)+'% of their top speeds.');}
+ else{v.className='ver no';v.textContent='Proven apart';w.textContent=flash||('No route brings them together. Even at the closest moment, '+clock(an.best.t)+', both would need to move '+((k-1)*100<10?((k-1)*100).toFixed(1):Math.round((k-1)*100))+'% faster than their top speed.');}
+ flash='';
+ $('kv').textContent=Math.round(k*100)+'%';$('kn').style.left=clamp(50+50*Math.log(k)/Math.log(2.2),2,98)+'%';
+ $('wn').textContent=k<=1?'Possible for '+dur(an.windows.reduce((s,x)=>s+x[1]-x[0],0))+' in total':'Possible for 0 min';
+ $('oA').textContent=A.v.toFixed(sc.A.v<20?1:0)+' '+sc.su;$('oB').textContent=B.v.toFixed(sc.B.v<20?1:0)+' '+sc.su;
+ kcurve=[];for(let i=0;i<=110;i++){const t=t0+(t1-t0)*i/110,r=AC.kTime(A,B,t,24);kcurve.push([t,r?r.k:null])}
+ q.openAll=open;q.bad=bad;q.target=open;q.all=true;selUI();build();askWorker(fresh);drawK();
+}
+let kcurve=[];
+function selUI(){const P=track(sel.w).p,p=P[sel.i],lo=sel.i?P[sel.i-1].t:null,hi=sel.i<P.length-1?P[sel.i+1].t:null,end=lo===null||hi===null;$('pl').textContent='Time of '+sc.names[sel.w].split(',')[0]+"'s selected sighting";$('po').textContent=clock(p.t);$('pt').disabled=end;$('del').disabled=end||P.length<3;if(!end)$('pt').value=(p.t-lo)/(hi-lo);}
+// may p_i sit here, given its neighbours and the top speed?
+function legal(w,i,x,y,t){const T=track(w),P=T.p;for(const j of[i-1,i+1]){const n=P[j];if(!n)continue;if(Math.hypot(n.x-x,n.y-y)>T.v*Math.abs(n.t-t)*.9999)return false}return Math.abs(x)<sc.S&&Math.abs(y)<sc.S;}
+
+// ---------- tiny WebGL renderer ----------
+const cv=$('gl'),ov=$('ov'),ox=ov.getContext('2d'),scene=$('scene');let gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:false})}catch(e){}
+const H=8.2,R=5;let yaw=.62,pit=.42,touched=0,W=1,Hh=1,dpr=1,MVP=null,eye=[0,0,0],vis=true;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const ty=t=>(t-t0)/(t1-t0)*H,wx=x=>x/sc.S*R;
+let cam;
+function camera(){const asp=W/Hh,D=asp<1?23:asp<1.25?19:17.6,c=[0,asp<1?3.5:3.5,0];eye=[c[0]+D*Math.sin(yaw)*Math.cos(pit),c[1]+D*Math.sin(pit),c[2]+D*Math.cos(yaw)*Math.cos(pit)];
+ const z=nrm(sub(eye,c)),x=nrm(cross([0,1,0],z)),y=cross(z,x),f=1/Math.tan((asp<1?.5:.46)/1),n=.5,r=80;cam={x,y,z,f,asp};
+ const V=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1],P=[f/asp,0,0,0,0,f,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0],o=new Float32Array(16);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+j]*V[i*4+k];o[i*4+j]=s}MVP=o;}
+const proj=(x,y,z)=>{const m=MVP,w=m[3]*x+m[7]*y+m[11]*z+m[15];return[(m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5*W+W/2,Hh/2-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5*Hh]};
+const P3=(x,y,t)=>proj(wx(x),ty(t),-wx(y));
+function unproj(sx,sy,t){const u=(sx/W*2-1)*cam.asp/cam.f,v=(1-sy/Hh*2)/cam.f,d=[0,1,2].map(i=>cam.x[i]*u+cam.y[i]*v-cam.z[i]),h=ty(t);if(Math.abs(d[1])<1e-4)return null;const s=(h-eye[1])/d[1];if(s<0)return null;return{x:(eye[0]+d[0]*s)/R*sc.S,y:-(eye[2]+d[2]*s)/R*sc.S}}
+let pB,pL,pF,bufs={},ftex;
+function prog(vs,fs){const p=gl.createProgram();[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([k,s])=>{const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)});gl.linkProgram(p);return p}
+if(gl){
+ pB=prog('attribute vec3 p;uniform mat4 M;varying vec3 Q;void main(){Q=p;gl_Position=M*vec4(p,1.);}','precision highp float;varying vec3 Q;uniform vec3 C,E;uniform vec4 K[4];uniform float T,G,U;void main(){vec3 v=normalize(E-Q);float f1=-1e9,f2=-1e9;vec3 N=vec3(0.,1.,0.);for(int i=0;i<4;i++){vec2 d=Q.xz-K[i].xz;float L=max(length(d),1e-5),y=Q.y-K[i].y,f=L-K[i].w*abs(y);if(f>f1){f2=f1;f1=f;N=vec3(d.x/L,-K[i].w*sign(y),d.y/L);}else if(f>f2)f2=f;}float q=1.-abs(dot(normalize(N),v)),b=exp(-abs(Q.y-T)*5.),e=exp(-(f1-f2)*16.);vec3 c=C*(.11+.55*pow(q,2.2)+.3*e+b*.2)+mix(C,vec3(1.),.5)*pow(q,8.)*.25;if(G>.5){c=C*(.5+.45*pow(q,1.6)+U*.12)+vec3(1.,.8,.88)*(.5*e+.45*pow(q,5.));gl_FragColor=vec4(c*.84,.84);}else gl_FragColor=vec4(c,1.);}');
+ pL=prog('attribute vec3 p;attribute vec4 c;uniform mat4 M;varying vec4 K;void main(){K=c;gl_Position=M*vec4(p,1.);}','precision mediump float;varying vec4 K;void main(){gl_FragColor=vec4(K.rgb*K.a,1.);}');
+ pF=prog('attribute vec3 p;attribute vec2 u;uniform mat4 M;varying vec2 U;void main(){U=u;gl_Position=M*vec4(p,1.);}','precision mediump float;varying vec2 U;uniform sampler2D S;void main(){gl_FragColor=texture2D(S,U);}');
+ ftex=gl.createTexture();
+}
+const setBuf=(n,a)=>{if(!gl)return;const b=bufs[n]||(bufs[n]={b:gl.createBuffer()});gl.bindBuffer(gl.ARRAY_BUFFER,b.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);b.n=a.length};
+// boundary of an intersection of discs, as rays from an interior point
+function outline(c,o,n){const r=[];for(let a=0;a<n;a++){const ux=Math.cos(a/n*TAU),uy=Math.sin(a/n*TAU);let d=1e9;for(const k of c){const fx=o.x-k.x,fy=o.y-k.y,b=fx*ux+fy*uy,q=b*b-fx*fx-fy*fy+k.w*k.w;d=Math.min(d,Math.max(0,-b+Math.sqrt(Math.max(0,q))))}r.push([o.x+ux*d,o.y+uy*d])}return r}
+const NA=96;
+function body(slices,out,lines,col){const V=slices.map(s=>s.ring.map(p=>[wx(p[0]),ty(s.t),-wx(p[1])])),n=V.length,push=(i,a)=>out.push(...V[i][a]);
+ for(let i=0;i<n-1;i++)for(let a=0;a<NA;a++){const b=(a+1)%NA;push(i,a);push(i+1,a);push(i+1,b);push(i,a);push(i+1,b);push(i,b)}
+ for(let i=0;i<n;i+=n>50?12:4)for(let a=0;a<NA;a++)lines.push(...V[i][a],...col,...V[i][(a+1)%NA],...col)}
+// exact surface: cone generators from each sighting up to the rim where the two cones cross
+function spindle(a,b,v,out){const T=b.t-a.t,dx=b.x-a.x,dy=b.y-a.y,D=Math.hypot(dx,dy),th=Math.atan2(dy,dx),n=200,rim=[];for(let i=0;i<n;i++){const u=i/n*TAU,s=(v*v*T*T-D*D)/(2*v*Math.max(1e-9,v*T-D*Math.cos(u-th)));rim.push([wx(a.x+v*s*Math.cos(u)),ty(a.t+s),-wx(a.y+v*s*Math.sin(u))])}for(const p of[a,b]){const A=[wx(p.x),ty(p.t),-wx(p.y)];for(let i=0;i<n;i++){const P=rim[i],Q=rim[(i+1)%n],k=10,L=(X,f)=>[0,1,2].map(j=>A[j]+(X[j]-A[j])*f);for(let m=0;m<k;m++){const f=m/k,g=(m+1)/k;out.push(...L(P,f),...L(P,g),...L(Q,g),...L(P,f),...L(Q,g),...L(Q,f))}}}}
+let segs=[];const cone=(p,v)=>[wx(p.x),ty(p.t),-wx(p.y),v*R/sc.S*(t1-t0)/H];
+const mid=(P,i,t)=>{const a=P.p[i],b=P.p[i+1],f=(t-a.t)/(b.t-a.t);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}};
+function build(){
+ const mb=[],ln=[];segs=[];const add=(sl,K,w,col,ends)=>{const s=mb.length/3;if(w===2)body(sl,mb,ln,col);else{body(sl,[],ln,col);spindle(ends[0],ends[1],ends[2],mb)}segs.push({s,n:mb.length/3-s,K,w})};[A,B].forEach((P,w)=>{for(let i=0;i<P.p.length-1;i++){const a=P.p[i],b=P.p[i+1];if(Math.hypot(a.x-b.x,a.y-b.y)>P.v*(b.t-a.t))continue;const sl=[];for(let s=0;s<=40;s++){const f=.5-.5*Math.cos(s/40*Math.PI),t=a.t+(b.t-a.t)*f;sl.push({t,ring:outline(AC.cons(a,b,P.v,t),mid(P,i,t),NA)})}const K=[...cone(a,P.v),...cone(b,P.v)];add(sl,[...K,...K.slice(0,3),99,...K.slice(0,3),99],w,[...(w?CB:CA),.17],[a,b,P.v])}});
+ an.pairs.forEach(r=>{if(r.k>1)return;const sl=[];for(let s=0;s<=64;s++){const t=r.w0+(r.w1-r.w0)*(.5-.5*Math.cos(s/64*Math.PI)),c=AC.cons(A.p[r.i],A.p[r.i+1],A.v,t).concat(AC.cons(B.p[r.j],B.p[r.j+1],B.v,t)),o=AC.kAt(c,24);sl.push({t,ring:outline(c,o,NA)})}add(sl,[...cone(A.p[r.i],A.v),...cone(A.p[r.i+1],A.v),...cone(B.p[r.j],B.v),...cone(B.p[r.j+1],B.v)],2,[1,.35,.5,.12])});
+ setBuf('V',mb);setBuf('L',ln);
+}
+// floor textures (invented places)
+function makeFloor(){const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;g.translate(N/2,N/2);
+ const noise=(x,y)=>Math.sin(x*1.7+y*.6)+.7*Math.sin(x*.9-y*2.1+1.3)+.5*Math.sin(x*3.1+y*2.4+.5)+.35*Math.sin(-x*4.2+y*3.3);
+ const contour=(L,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();const n=150,h=N/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const X=-N/2+i*h,Y=-N/2+j*h,f=(x,y)=>noise(x/N*5.5,y/N*5.5)-L,v=[f(X,Y),f(X+h,Y),f(X+h,Y+h),f(X,Y+h)],P=[[X,Y],[X+h,Y],[X+h,Y+h],[X,Y+h]],o=[];for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if(a*b<0){const u=a/(a-b);o.push([P[e][0]+(P[(e+1)%4][0]-P[e][0])*u,P[e][1]+(P[(e+1)%4][1]-P[e][1])*u])}}for(let e=0;e+1<o.length;e+=2){g.moveTo(...o[e]);g.lineTo(...o[e+1])}}g.stroke()};
+ g.fillStyle='#0e2560';g.fillRect(-N/2,-N/2,N,N);
+ if(sc.floor==='city'){
+  g.lineCap='round';for(let ring=0;ring<9;ring++)for(let a=0;a<46;a++){const r0=40+ring*58,a0=a/46*TAU+ring*.05,da=TAU/46*.82,h=34+rnd()*12;if(rnd()<.1)continue;g.fillStyle=`rgba(120,150,235,${.1+rnd()*.17})`;g.beginPath();g.arc(0,0,r0+6,a0,a0+da);g.arc(0,0,r0+6+h,a0+da,a0,true);g.fill()}
+  g.strokeStyle='#0e2560';g.lineWidth=13;for(let a=0;a<12;a++){g.beginPath();g.moveTo(0,0);g.lineTo(700*Math.cos(a/12*TAU+.1),700*Math.sin(a/12*TAU+.1));g.stroke()}
+  g.strokeStyle='#06112e';g.lineWidth=46;g.beginPath();g.moveTo(-560,210);g.bezierCurveTo(-220,120,-130,330,90,170);g.bezierCurveTo(270,40,310,-130,580,-150);g.stroke();g.strokeStyle='#4b6fd255';g.lineWidth=2;g.stroke();
+  g.strokeStyle='#0e2560';g.lineWidth=11;[[-250,120,-220,280],[130,60,210,190],[330,-190,370,-20]].forEach(b=>{g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[2],b[3]);g.stroke()});
+ }else{const land=sc.floor==='land';for(let L=-2;L<=2.2;L+=land?.28:.4)contour(L,land?'rgba(130,160,240,.34)':'rgba(90,130,230,.3)',1.6);if(!land){g.fillStyle='#1c3a86';g.strokeStyle='#8ea4ee88';g.lineWidth=2;g.beginPath();g.moveTo(-512,512);g.lineTo(-512,170);g.bezierCurveTo(-400,230,-380,330,-250,360);g.bezierCurveTo(-180,380,-190,460,-90,512);g.fill();g.stroke()}
+  g.strokeStyle='rgba(150,175,245,.16)';g.lineWidth=1.5;for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(i*128,-N);g.lineTo(i*128,N);g.moveTo(-N,i*128);g.lineTo(N,i*128);g.stroke()}}
+ g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(0,0,N*.34,0,0,N*.5);gr.addColorStop(0,'#000');gr.addColorStop(1,'#0000');g.fillStyle=gr;g.fillRect(-N/2,-N/2,N,N);
+ floorImg=c;if(gl){gl.bindTexture(gl.TEXTURE_2D,ftex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const an_=gl.getExtension('EXT_texture_filter_anisotropic');if(an_)gl.texParameterf(gl.TEXTURE_2D,an_.TEXTURE_MAX_ANISOTROPY_EXT,8);}
+ const e=R*1.12;setBuf('F',[-e,0,-e,0,0,e,0,-e,1,0,e,0,e,1,1,-e,0,-e,0,0,e,0,e,1,1,-e,0,e,0,1]);}
+let floorImg=null;
+function attr(p,n,s,st,o){const l=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,st*4,o*4)}
+function size(){const r=scene.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;Hh=r.height;for(const c of[cv,ov]){c.width=W*dpr;c.height=Hh*dpr}}
+function render(pulse){
+ camera();if(gl){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.027,.078,.2,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);
+  const M=p=>gl.uniformMatrix4fv(gl.getUniformLocation(p,'M'),false,MVP);
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pF);M(pF);gl.bindBuffer(gl.ARRAY_BUFFER,bufs.F.b);attr(pF,'p',3,5,0);attr(pF,'u',2,5,3);gl.bindTexture(gl.TEXTURE_2D,ftex);gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(pL);M(pL);gl.bindBuffer(gl.ARRAY_BUFFER,bufs.L.b);attr(pL,'p',3,7,0);attr(pL,'c',4,7,3);gl.drawArrays(gl.LINES,0,bufs.L.n/7);
+  gl.useProgram(pB);M(pB);const u=n=>gl.getUniformLocation(pB,n);gl.uniform3fv(u('E'),eye);gl.uniform1f(u('T'),ty(now));
+  gl.uniform1f(u('U'),pulse);gl.bindBuffer(gl.ARRAY_BUFFER,bufs.V.b);attr(pB,'p',3,3,0);for(const s of segs){const m=s.w===2;if(m)gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u('G'),m?1:0);gl.uniform3fv(u('C'),m?[1,.2,.45]:s.w?[.95,.48,.17]:CA);gl.uniform4fv(u('K[0]'),s.K);gl.drawArrays(gl.TRIANGLES,s.s,s.n)}}
+ overlay(pulse);
+}
+const path=(g,pts)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath()};
+let hits=[];
+function overlay(pulse){const g=ox;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,Hh);const S=sc.S;
+ // time plane
+ path(g,[[-S,-S],[S,-S],[S,S],[-S,S]].map(p=>P3(p[0],p[1],now)));g.strokeStyle='#ffffff40';g.lineWidth=1;g.stroke();g.fillStyle='#ffffff08';g.fill();
+ const at=[A,B].map((P,w)=>{const i=AC.seg(P,now);if(i<0)return null;const a=P.p[i],b=P.p[i+1];if(Math.hypot(a.x-b.x,a.y-b.y)>P.v*(b.t-a.t))return null;const c=AC.cons(a,b,P.v,now);path(g,outline(c,mid(P,i,now),NA).map(p=>P3(p[0],p[1],now)));g.fillStyle=w?'#ffa75e30':'#93a0ff3c';g.fill();g.strokeStyle=w?HB:HA;g.lineWidth=2;g.stroke();return c});
+ let possible=false;if(at[0]&&at[1]){const c=at[0].concat(at[1]),o=AC.common(c,1);if(o){possible=true;const k=AC.kAt(c,20);path(g,outline(c,k,NA).map(p=>P3(p[0],p[1],now)));g.fillStyle='#ff4f86cc';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5+pulse;g.stroke()}}
+ $('nT').textContent=clock(now);$('nS').textContent=possible?'A meeting is possible right now':'They cannot be together right now';$('nS').style.color=possible?'#ffb3cb':'#dfe6ff';
+ // time ruler on the edge nearest the left of the view
+ let cr=null;for(const c of[[-S,-S],[S,-S],[S,S],[-S,S]]){const p=P3(c[0],c[1],t0);if(!cr||p[0]<cr.p[0])cr={c,p}}
+ const a=P3(...cr.c,t0),b=P3(...cr.c,t1);g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.font=cssFont(12);g.textAlign='left';g.textBaseline='middle';const st=(t1-t0)>6?2:.5;for(let t=Math.ceil(t0/st)*st;t<=t1+1e-9;t+=st){const p=P3(...cr.c,t);g.fillStyle='#ffffff88';g.fillRect(p[0]-3,p[1]-.5,6,1);if(W>500||Math.abs(t/st%2)<.01){g.fillStyle='#dfe6ff';g.fillText(clock(t),p[0]+8,p[1])}}
+ hits=[];[A,B].forEach((P,w)=>{const pp=P.p.map(p=>P3(p.x,p.y,p.t));g.strokeStyle=w?'#ffcfa6':'#cfd5ff';g.lineWidth=1.3;g.setLineDash([2,5]);g.beginPath();pp.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.setLineDash([]);
+  pp.forEach((p,i)=>{hits.push({w,i,x:p[0],y:p[1]});const on=sel.w===w&&sel.i===i;if(on){g.beginPath();g.arc(p[0],p[1],13,0,TAU);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke()}g.beginPath();g.arc(p[0],p[1],on?7.500:5.5,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle=w?HB:HA;g.stroke();
+   if(on){g.font=cssFont(13,600);g.fillStyle='#fff';g.textAlign='center';g.shadowColor='#071433';g.shadowBlur=8;g.fillText(clock(P.p[i].t),p[0],p[1]-25);g.shadowBlur=0}})});
+}
+
+// ---------- speed-needed curve ----------
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return[g,r.width,r.height]}
+const KY=k=>clamp(Math.log(k/.4)/Math.log(8/.4),0,1);
+function drawK(){const[g,w,h]=fit($('kc')),X=t=>10+(t-t0)/(t1-t0)*(w-20),Y=k=>h-20-KY(k)*(h-32),y1=Y(1);
+ an.windows.forEach(v=>{g.fillStyle='#ff4f8633';g.fillRect(X(v[0]),8,Math.max(2,X(v[1])-X(v[0])),h-28)});
+ const line=(c,lo,hi)=>{g.save();g.beginPath();g.rect(0,lo,w,hi-lo);g.clip();g.beginPath();let o=false;kcurve.forEach(([t,k])=>{if(k===null){o=false;return}const p=[X(t),Y(k)];o?g.lineTo(...p):g.moveTo(...p);o=true});g.strokeStyle=c;g.lineWidth=2.5;g.lineJoin='round';g.stroke();g.restore()};
+ line('#6fe0b0',0,y1);line('#ff7ba5',y1,h);
+ g.strokeStyle='#ffffff77';g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.moveTo(10,y1);g.lineTo(w-10,y1);g.stroke();g.setLineDash([]);
+ g.font=cssFont(12);g.fillStyle='#dfe6ff';g.textBaseline='alphabetic';g.textAlign='right';g.fillText('top speed',w-10,y1-5);g.textAlign='left';g.fillText(clock(t0),10,h-5);g.textAlign='right';g.fillText(clock(t1),w-10,h-5);
+ g.fillStyle='#ffffff';g.fillRect(X(now)-.75,8,1.5,h-28);const r=AC.kTime(A,B,now,20);if(r){g.beginPath();g.arc(X(now),Y(r.k),4.5,0,TAU);g.fill()}}
+
+// ---------- question worker ----------
+let wk=null,job=0,pend=null;
+try{wk=new Worker(URL.createObjectURL(new Blob([$('core').textContent+`
+onmessage=function(e){var d=e.data;
+ if(d.cmd==='curve'){var out=[[],[]],n=56;for(var w=0;w<2;w++){var P=w?d.B:d.A,a=P.p[0].t,b=P.p[P.p.length-1].t;for(var i=0;i<n;i++){var t=a+(b-a)*(i+.5)/n,r=AC.ask(d.A,d.B,d.open,w,t,15);out[w].push([t,r?r.share:0])}}postMessage({id:d.id,curve:out})}
+ else postMessage({id:d.id,map:AC.ask(d.A,d.B,d.open,d.who,d.t,52,true)});}`],{type:'text/javascript'})));
+ wk.onmessage=e=>{const d=e.data;if(d.id!==job)return;if(d.curve){q.curve=d.curve;const mx=Math.max(...d.curve.flat().map(c=>c[1]));if(mx<.02&&q.all&&q.openAll.length>1){q.all=false;q.target=[q.openAll.reduce((a,b)=>b.w1-b.w0>a.w1-a.w0?b:a)];send('curve');return}q.busy=false;if(q.fresh)best();else{q.t=clampT(q.who,q.t);send('map')}drawQ()}else{q.res=d.map;drawQ()}}}catch(e){wk=null}
+const clampT=(w,t)=>{const P=track(w).p;return clamp(t,P[0].t+.001,P.at(-1).t-.001)};
+const send=cmd=>wk&&wk.postMessage({cmd,id:job,A,B,open:q.target.map(p=>({i:p.i,j:p.j,w0:p.w0,w1:p.w1})),who:q.who,t:q.t});
+let deb=0;function askWorker(fresh){job++;if(fresh)q.res=q.curve=null;q.fresh=fresh||q.fresh;q.busy=true;clearTimeout(deb);deb=setTimeout(()=>{if(!q.target.length||q.bad){q.curve=q.res=null;q.busy=false;drawQ();return}send('curve')},fresh?0:160);drawQ()}
+function best(){q.fresh=false;if(!q.curve)return;let b=null;q.curve.forEach((c,w)=>c.forEach(p=>{if(!b||p[1]>b.s)b={s:p[1],t:p[0],w}}));q.who=b.w;q.t=b.t;send('map');drawQ()}
+function drawQ(){
+ [...$('who').children].forEach((b,i)=>b.classList.toggle('on',i===q.who));
+ const nm=sc.names[q.who].split(',')[0],has=q.target&&q.target.length&&!q.bad;$('askB').disabled=$('bestB').disabled=!has||!q.res;
+ if(has&&!q.res)$('qs').textContent='…';if(!has){$('qs').textContent=q.bad?'–':'Closed';$('qt').textContent=q.bad?'Fix the impossible record first.':'The two are already proven apart, so no question is needed. Raise a speed or pick another case to reopen it.';$('qh').textContent=''}
+ else if(q.res){$('qs').textContent=Math.round(q.res.share*100)+'%';$('qt').textContent='of the places '+nm+' could name for '+clock(q.t)+' would '+(q.all?'prove the two never met.':'close the longest meeting window, '+clock(q.target[0].w0)+' to '+clock(q.target[0].w1)+'.');
+  let s='';if(q.curve){const m=q.curve.map(c=>c.reduce((a,b)=>b[1]>a[1]?b:a)),w=m[0][1]>=m[1][1]?0:1;s='Best single question: ask '+sc.names[w].split(',')[0]+' about '+clock(m[w][0])+' ('+Math.round(m[w][1]*100)+'%). The best one for '+sc.names[1-w].split(',')[0]+' settles it only '+Math.round(m[1-w][1]*100)+'% of the time.'+(q.all?'':' No single answer can settle the whole case, so the windows are closed one at a time.')}$('qh').textContent=s}
+ // answer map
+ {const[g,w,h]=fit($('am'));const cx=w/2,cy=h/2+8;if(has&&q.res&&q.res.cells.length&&AC.seg(track(q.res.who),q.res.t)>=0&&q.res.t>track(q.res.who).p[0].t){const r=q.res,P=track(q.who),Q=track(1-q.who),bw=r.box[2]-r.box[0],bh=r.box[3]-r.box[1],sc_=Math.min((w-60)/bw,(h-120)/bh,h*.28/(sc.S*.12)),mx=(r.box[0]+r.box[2])/2,my=(r.box[1]+r.box[3])/2,X=x=>cx+(x-mx)*sc_,Y=y=>cy-(y-my)*sc_;
+   if(floorImg){g.globalAlpha=.75;const s=sc.S*1.12*2*sc_;g.drawImage(floorImg,X(-sc.S*1.12),Y(sc.S*1.12),s,s);g.globalAlpha=1}
+   const i=AC.seg(P,r.t),O=outline(AC.cons(P.p[i],P.p[i+1],P.v,r.t),mid(P,i,r.t),120).map(p=>[X(p[0]),Y(p[1])]),cw=r.hx*sc_,ch=r.hy*sc_;g.save();path(g,O);g.clip();for(const c of r.cells){g.fillStyle=c[2]?'#ff4f86':'#6fe0b0';g.globalAlpha=.78;g.fillRect(X(c[0])-cw/2,Y(c[1])-ch/2,cw-.8,ch-.8)}g.restore();
+   path(g,O);g.strokeStyle=q.who?HB:HA;g.lineWidth=2;g.stroke();
+   for(const[T,o]of[[P,q.who],[Q,1-q.who]])T.p.forEach(p=>{g.beginPath();g.arc(X(p.x),Y(p.y),5,0,TAU);g.fillStyle='#fff';g.fill();g.strokeStyle=o?HB:HA;g.lineWidth=3;g.stroke()});
+  }
+  const bar=g.createLinearGradient(0,0,0,56);bar.addColorStop(0,'#0a1a42');bar.addColorStop(1,'#0a1a4200');g.fillStyle=bar;g.fillRect(0,0,w,60);
+  g.font=cssFont(13,500);g.textBaseline='middle';g.textAlign='left';let x=18;const lg=(c,t)=>{g.fillStyle=c;g.beginPath();g.arc(x+5,22,5,0,TAU);g.fill();g.fillStyle='#fff';g.fillText(t,x+16,22);x+=g.measureText(t).width+36};if(has){lg(GR,w<420?(q.all?'clears them':'closes the window'):(q.all?'this answer clears them':'this answer closes the window'));lg(HM,w<420?'leaves it open':'this answer leaves it open')}else{g.fillStyle='#9ff0cb';g.textAlign='center';g.font=cssFont(20,300);g.fillText(q.bad?'The record contradicts itself':'Nothing left to ask',w/2,h/2)}}
+ {const[g,w,h]=fit($('qc')),X=t=>18+(t-t0)/(t1-t0)*(w-36),Y=s=>h-24-s*(h-46);g.fillStyle='#0d2152';g.fillRect(0,0,w,h);g.font=cssFont(12);g.fillStyle='#dfe6ff';g.textBaseline='alphabetic';g.textAlign='left';g.fillText('Chance the answer settles it, by time asked about',18,16);g.fillText(clock(t0),18,h-7);g.textAlign='right';g.fillText(clock(t1),w-18,h-7);
+  if(has&&q.curve){q.curve.forEach((c,o)=>{const col=o?HB:HA,on=o===q.who;g.beginPath();c.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.strokeStyle=col;g.globalAlpha=on?1:.5;g.lineWidth=on?3:1.5;g.lineJoin='round';g.stroke();if(on){g.lineTo(X(c.at(-1)[0]),Y(0));g.lineTo(X(c[0][0]),Y(0));g.globalAlpha=.16;g.fillStyle=col;g.fill()}g.globalAlpha=1});g.fillStyle='#fff';g.fillRect(X(q.t)-.75,24,1.5,h-46);if(q.res){g.beginPath();g.arc(X(q.t),Y(q.res.share),5,0,TAU);g.fill()}}}
+}
+let seed=20261217;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+$('askB').onclick=()=>{if(!q.res||!q.res.cells.length||q.busy)return;const c=q.res.cells[Math.floor(rnd()*q.res.cells.length)],nm=sc.names[q.who].split(',')[0],who=q.who,gap=(t1-t0)/500,near=track(who).p.find(p=>Math.abs(p.t-q.t)<gap),t=near?near.t+(near===track(who).p[0]?gap:q.t<near.t?-gap:gap):q.t,before=an.windows.reduce((s,w)=>s+w[1]-w[0],0);
+ const T=AC.insert(track(who),{x:c[0],y:c[1],t});if(who)B=T;else A=T;const a2=AC.analyse(A,B),af=a2.windows.reduce((s,w)=>s+w[1]-w[0],0);
+ flash=a2.best.k>1?nm+' was placed on the map at '+clock(t)+'. That answer closes the case: meeting would now take '+Math.round(a2.best.k*100)+'% of top speed.':nm+' was placed on the map at '+clock(t)+'. A meeting stays possible, for '+dur(af)+' instead of '+dur(before)+'.';
+ sel={w:who,i:T.p.findIndex(p=>p.t===t)};now=t;play=false;$('play').textContent='Play time';change(true);$('qh').textContent=flash||$('why').textContent;scene.scrollIntoView({behavior:still?'auto':'smooth',block:'center'})};
+$('bestB').onclick=best;[...$('who').children].forEach((b,i)=>b.onclick=()=>{q.who=i;q.t=clampT(i,q.t);send('map');drawQ()});
+function scrub(c,fn,pad){const go=e=>{const r=c.getBoundingClientRect();fn(t0+clamp((e.clientX-r.left-pad)/(r.width-2*pad),0,1)*(t1-t0))};c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);c._d=1;go(e)});c.addEventListener('pointermove',e=>{if(c._d)go(e)});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>c._d=0)}
+scrub($('kc'),t=>{now=t;play=false;$('play').textContent='Play time'},10);scrub($('qc'),t=>{q.t=clampT(q.who,t);send('map');drawQ()},18);
+$('qc').onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();q.t=clampT(q.who,q.t+s*(t1-t0)/100);send('map')}};
+
+// ---------- scene input ----------
+let drag=null;const hit=(e,r)=>{const x=e.clientX-r.left,y=e.clientY-r.top;let b=null,d=e.pointerType==='touch'?26:18;for(const h of hits){const k=Math.hypot(h.x-x,h.y-y);if(k<d){d=k;b=h}}return b};
+scene.addEventListener('touchstart',e=>{const r=scene.getBoundingClientRect(),t=e.touches[0];if(hit({clientX:t.clientX,clientY:t.clientY,pointerType:'touch'},r))e.preventDefault()},{passive:false});
+scene.addEventListener('pointerdown',e=>{const r=scene.getBoundingClientRect(),h=hit(e,r);scene.setPointerCapture(e.pointerId);touched=1e9;if(h){sel={w:h.w,i:h.i};drag={p:track(h.w).p[h.i],w:h.w,i:h.i};now=drag.p.t;play=false;$('play').textContent='Play time';selUI()}else drag={x:e.clientX,y:e.clientY,yaw,pit};scene.style.cursor='grabbing'});
+scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();if(!drag){if(e.pointerType==='mouse')scene.style.cursor=hit(e,r)?'move':'grab';return}
+ if(drag.p){const u=unproj(e.clientX-r.left,e.clientY-r.top,drag.p.t);if(!u)return;const p=drag.p;let f=1;if(!legal(drag.w,drag.i,u.x,u.y,p.t)){if(!legal(drag.w,drag.i,p.x,p.y,p.t))return;let a=0,b=1;for(let n=0;n<24;n++){const m=(a+b)/2;legal(drag.w,drag.i,p.x+(u.x-p.x)*m,p.y+(u.y-p.y)*m,p.t)?a=m:b=m}f=a}p.x+=(u.x-p.x)*f;p.y+=(u.y-p.y)*f;dirty=true}
+ else{yaw=drag.yaw-(e.clientX-drag.x)*.008;pit=clamp(drag.pit+(e.clientY-drag.y)*.005,.06,1.45)}});
+for(const n of['pointerup','pointercancel'])scene.addEventListener(n,()=>{drag=null;scene.style.cursor='grab';touched=performance.now()});
+
+// ---------- controls ----------
+$('pre').innerHTML=['museum','thin','ships','storks'].map(k=>`<button data-k="${k}">${SCN[k].name}</button>`).join('');[...$('pre').children].forEach(b=>b.onclick=()=>load(b.dataset.k));
+for(const w of['A','B'])$('v'+w).oninput=e=>{(w==='A'?A:B).v=sc[w].v*e.target.value;dirty=true};
+$('pt').oninput=e=>{const P=track(sel.w).p,i=sel.i,a=P[i-1].t,b=P[i+1].t,t=a+(b-a)*clamp(+e.target.value,.01,.99);if(legal(sel.w,i,P[i].x,P[i].y,t)){P[i].t=t;now=t;play=false;$('play').textContent='Play time';dirty=true}else selUI()};
+$('del').onclick=()=>{track(sel.w).p.splice(sel.i,1);sel.i=Math.max(1,sel.i-1);if(sel.i>=track(sel.w).p.length-1)sel.i=track(sel.w).p.length-2;sel.i=Math.max(0,sel.i);change()};
+$('play').onclick=()=>{play=!play;$('play').textContent=play?'Pause time':'Play time'};
+$('cp').onclick=async()=>{const s=sc.name+': '+$('ver').textContent+'. '+$('why').textContent;try{await navigator.clipboard.writeText(s);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Copy is blocked here'}setTimeout(()=>$('cp').textContent='Copy verdict',1600)};
+
+// ---------- logbook ----------
+const GAPS=[.5,1,2,3,4,6],truth=t=>5.4+1.15*Math.sin(t*.55+.4)+.55*Math.sin(t*1.45);let lg=2,rd=[],ld=-1,LMX=13;
+function reads(){rd=[];for(let t=0;t<=12+1e-9;t+=lg)rd.push({t,y:+truth(t).toFixed(1)})}
+function log(){const r=+$('lr').value,L=8,[g,w,h]=fit($('lb'));let pk=-1e9,ab=0,ga=1e9,low=1e9;const X=t=>44+t/12*(w-64),Y=y=>h-34-(y+1)/(LMX+1)*(h-60);
+ g.fillStyle='#ff4f8614';g.fillRect(44,Y(LMX),w-64,Y(L)-Y(LMX));g.fillStyle='#6fe0b012';g.fillRect(44,Y(8),w-64,Y(2)-Y(8));
+ const poly=[];for(let i=0;i<rd.length-1;i++){const a=rd[i],b=rd[i+1],d=b.t-a.t;if(Math.abs(a.y-b.y)>r*d)continue;const top=AC.peak(a.y,b.y,d,r),tt=a.t+(top-a.y)/r,bot=(a.y+b.y-r*d)/2,tb=a.t+(a.y-bot)/r;pk=Math.max(pk,top);low=Math.min(low,bot);ab+=AC.above(a.y,b.y,d,r,L);ga=Math.min(ga,(2*L-a.y-b.y)/r);poly.push([[a.t,a.y],[tt,top],[b.t,b.y],[tb,bot]])}
+ const sh=(c,y0,y1)=>{g.save();g.beginPath();g.rect(44,y0,w-64,y1-y0);g.clip();poly.forEach(p=>{path(g,p.map(q=>[X(q[0]),Y(q[1])]));g.fillStyle=c;g.fill()});g.restore()};
+ sh('#8a7cf066',Y(L),Y(-1));sh('#ff4f86d8',Y(LMX),Y(L));poly.forEach(p=>{path(g,p.map(q=>[X(q[0]),Y(q[1])]));g.save();g.strokeStyle='#cfd5ff';g.lineWidth=1.3;g.stroke();g.restore()});
+ g.setLineDash([5,5]);g.lineWidth=1.5;for(const[y,c]of[[8,'#ffb3cb'],[2,'#9ff0cb']]){g.strokeStyle=c;g.beginPath();g.moveTo(44,Y(y));g.lineTo(w-20,Y(y));g.stroke()}g.setLineDash([]);
+ g.font=cssFont(12);g.fillStyle='#dfe6ff';g.textBaseline='middle';g.textAlign='right';for(const y of[0,2,4,6,8,10,12])g.fillText(y+' °C',38,Y(y));g.textAlign='center';for(let t=0;t<=12;t+=w<420?4:2)g.fillText(clock(20+t),clamp(X(t),44,w-24),h-14);
+ g.textAlign='left';g.font=cssFont(13,500);g.fillStyle='#fff';g.fillText('Rose: too warm, and nobody would know',54,22);
+ g.strokeStyle='#ffffffaa';g.lineWidth=1.5;g.beginPath();rd.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.y)):g.moveTo(X(p.t),Y(p.y)));g.stroke();rd.forEach((p,i)=>{g.beginPath();g.arc(X(p.t),Y(p.y),i===ld?8:rd.length>14?4:6,0,TAU);g.fillStyle='#fff';g.fill();g.strokeStyle=p.y>L?HM:HA;g.lineWidth=3;g.stroke()});
+ $('lb')._m={X,Y,h};const broke=rd.some((p,i)=>i&&Math.abs(p.y-rd[i-1].y)>r*(p.t-rd[i-1].t)),over=rd.some(p=>p.y>L);
+ $('lh').textContent=ab>.004?dur(ab):'0 min';$('lt').textContent=broke?'Some readings jump faster than the drift limit you set, so those gaps are skipped. Raise the limit.':over?'of this 12-hour night could have been above 8 °C, and at least one reading already is.':ab>.004?'of this 12-hour night could have been above 8 °C, although every reading was below it.':'above 8 °C: these readings prove it never got too warm.';
+ $('lp').textContent=pk>-1e8?pk.toFixed(1)+' °C':'–';$('li').textContent=ga>1e8?'–':ga<=0?'none':dur(ga);$('lro').textContent=r.toFixed(1)+' °C per hour';$('lgo').textContent=lg<1?'30 min':lg+' h';}
+$('lr').oninput=log;$('lg').oninput=e=>{lg=GAPS[+e.target.value];reads();log()};
+{const c=$('lb'),near=e=>{const r=c.getBoundingClientRect(),m=c._m;let b=-1,d=30;rd.forEach((p,i)=>{const k=Math.hypot(m.X(p.t)-e.clientX+r.left,m.Y(p.y)-e.clientY+r.top);if(k<d){d=k;b=i}});return b};
+ c.addEventListener('touchstart',e=>{if(near(e.touches[0])>=0)e.preventDefault()},{passive:false});
+ c.addEventListener('pointerdown',e=>{ld=near(e);if(ld>=0)c.setPointerCapture(e.pointerId);log()});c.addEventListener('pointermove',e=>{if(ld<0){c.style.cursor=near(e)>=0?'ns-resize':'default';return}const r=c.getBoundingClientRect(),m=c._m,y0=m.Y(0),y1=m.Y(1);rd[ld].y=clamp((e.clientY-r.top-y0)/(y1-y0),0,11.9);log()});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{ld=-1;log()})}
+$('lg').value=2;reads();
+
+// ---------- run ----------
+new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(scene);
+const ro=new ResizeObserver(()=>{size();if(an){render(0);drawK();drawQ();log()}});ro.observe(scene);ro.observe($('am'));ro.observe($('lb'));
+size();load('museum');log();document.fonts&&document.fonts.ready.then(()=>{drawK();drawQ();log()});
+let last=performance.now(),acc=0;
+function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(dirty){dirty=false;change()}
+ if(vis){if(play){now+=dt*(t1-t0)/16;if(now>t1)now=t0}if(!still&&!drag&&n-touched>4000)yaw+=dt*.09;now=clamp(now,t0,t1);render(still?0:.5+.5*Math.sin(n/350));drawK()}requestAnimationFrame(frame)}
+dirty=false;requestAnimationFrame(frame);
+window.__alibi={set:(n,y,p)=>{now=n;if(y!=null)yaw=y;if(p!=null)pit=p;play=false;touched=1e9},get hits(){return hits},get an(){return an}};
+}
+</script>
+
+</body></html>

@@ -1,0 +1,1088 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Forking Paths</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: navy stage = the garden of 810 processing pipelines (paths flow from one raw chromatogram through six forks onto a result axis), the sample chromatogram strip above it, live verdicts at right. Frosted cards carry the story; navy panels hold the deeper charts. Single light look from the author's website. */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b;--ok:#2f8f63;--pink:#ffc9da;--mist:#c9d3f5;--warn:#c0392b;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.bl1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.bl2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.bl3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1300px;margin:0 auto;padding-block:0;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+header{padding:46px 0 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:34px;gap:18px}}
+.eyebrow{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.9rem,8.5vw,6.2rem);line-height:.95;margin:.18em 0 .16em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:660px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.95rem;max-width:470px;justify-self:end}
+.quote b{display:block;font-size:1.15rem;font-weight:300;color:var(--ink);margin-bottom:4px}
+@media(max-width:860px){.quote{justify-self:start}}
+@media(max-width:600px){header{padding:26px 0 18px;gap:12px}.promise{font-size:.98rem}.quote{font-size:.85rem}.quote b{font-size:1rem}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+@media(max-width:1000px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0;aspect-ratio:16/11;user-select:none;-webkit-user-select:none}
+@media(max-width:1000px){.scene{aspect-ratio:4/3.6}}
+@media(max-width:600px){.scene{aspect-ratio:1/1.55}}
+#cG{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.hud{position:absolute;left:18px;top:14px;right:18px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);white-space:nowrap}
+.hud em{font-style:normal;font-size:.74rem;color:var(--mist);text-align:right;white-space:nowrap}
+@media(max-width:600px){.hud em{display:none}}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);background:linear-gradient(120deg,#ffe2b8,#ffc9da);color:#3a1530;border-radius:99px;padding:8px 18px;font-size:.84rem;font-weight:600;opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100% - 24px);text-align:center;box-shadow:0 10px 30px -8px #e0527e88}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.panel{padding:18px 18px 16px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:1000px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}.panel .full{grid-column:1/-1}}
+.plbl{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:9px 13px;min-width:0}
+.stat strong{display:block;font-size:1.55rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--mist);font-size:.72rem;line-height:1.3;display:block}
+.stat.hi{background:linear-gradient(120deg,#e0527e33,#5b5bd633);border-color:#ffc9da55}
+.stat .big{font-size:2.3rem}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end;margin-top:4px}
+.vs div strong{font-size:1.35rem}
+.vs .x{font-size:.8rem;color:var(--mist);padding-bottom:6px}
+.bar2{height:7px;border-radius:5px;background:#ffffff14;margin-top:6px;overflow:hidden}
+.bar2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--lav),var(--rose));width:0;transition:width .8s cubic-bezier(.3,.7,.2,1)}
+.uni{background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:10px 12px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.chips span{font-size:.7rem;border-radius:99px;padding:2px 8px;background:#ffffff14;color:#fff;white-space:nowrap}
+.uni .res{font-size:1.3rem;font-weight:300;font-variant-numeric:tabular-nums}
+.uni .err{font-size:.78rem;margin-left:6px}
+.uni small{font-size:.7rem;color:var(--mist)}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1000px){.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.controls .wide{grid-column:1/-1}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{white-space:nowrap;font-size:1.08rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.74rem;color:var(--soft);margin-top:6px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.go{background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-color:transparent}
+.pill.off{text-decoration:line-through;opacity:.55}
+.forkrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;margin-top:6px}
+@media(max-width:900px){.forkrows{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.forkrows{grid-template-columns:1fr}}
+.forkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.forkrow>span{font-size:.78rem;color:var(--soft);width:84px;flex:none}
+.forkrow .pills{margin-top:4px;gap:4px}
+.forkrow .pill{padding:4px 10px;font-size:.76rem}
+
+section{padding-top:64px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 18px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:780px;margin:-6px 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot small{color:var(--pink);letter-spacing:.18em;text-transform:uppercase;font-size:.64rem}
+.story{font-size:1.05rem;color:var(--ink);line-height:1.7;margin:0}
+.story b{font-weight:600}
+.eqbig{font-size:1.25rem;font-weight:300;line-height:1.5;margin:10px 0 6px;color:#fff}
+.navy{background:radial-gradient(120% 140% at 10% 0%,#1a3576 0%,#0b1f4b 50%,#071433 100%);color:#fff;border-radius:28px;padding:16px;min-width:0}
+.navy h3{margin:2px 4px 2px;font-size:1.02rem;font-weight:600}
+.navy p{color:var(--mist);font-size:.86rem;margin:0 4px 10px}
+canvas.ch{display:block;width:100%;border-radius:18px;background:#050d24}
+#cSpec{height:440px}
+#cTr{height:360px;cursor:pointer}
+@media(max-width:560px){#cSpec{height:400px}#cTr{height:300px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.74rem;color:var(--mist);margin:10px 4px 2px}
+.legend i{display:inline-block;width:16px;height:8px;border-radius:3px;margin-right:6px;vertical-align:0}
+.shares{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.sh{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.84rem}
+.sh .tr{height:14px;border-radius:8px;background:var(--chip);overflow:hidden}
+.sh .tr i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--lav),var(--rose));transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.sh.inter .tr i{background:repeating-linear-gradient(135deg,#8a7cf0aa 0 6px,#8a7cf055 6px 12px)}
+.sh b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:#ffffff90;border-radius:16px;padding:8px 12px}
+.steps .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.76rem;font-weight:600}
+.steps .w{font-size:.9rem}.steps .w small{display:block;color:var(--soft);font-size:.74rem}
+.steps .m{text-align:right;font-variant-numeric:tabular-nums;font-size:.84rem;white-space:nowrap}
+.steps .mb{height:5px;border-radius:4px;background:var(--chip);margin-top:4px;overflow:hidden;width:110px}
+.steps .mb i{display:block;height:100%;background:linear-gradient(90deg,var(--lav),var(--rose))}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.okc{color:var(--ok);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:500}
+td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+a{color:var(--indigo)}
+.copy{margin-top:10px}
+footer{text-align:center;color:var(--soft);font-size:.78rem;padding:56px 0 40px}
+</style>
+<div class="bg" aria-hidden="true"><div class="blob bl1"></div><div class="blob bl2"></div><div class="blob bl3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Data analysis</div>
+  <h1>Forking <b>Paths</b></h1>
+  <p class="promise">One chromatogram, six ordinary processing choices, 810 defensible answers. Every pipeline an honest analyst could pick runs at once on the same data. See how wide the answers spread, which choice actually moves the number, and which SOP closes the gap.</p>
+ </div>
+ <div class="quote"><b>Your uncertainty budget counts the injections. It does not count the analyst.</b>Repeat injections agree to 0.2 %. The analysts don't.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cG" aria-label="The garden of forking paths: 810 processing pipelines flow from one raw chromatogram through six choices onto a result axis. Hover a path to see that pipeline's integration; click a choice to prune it; drag the neighbouring peak in the chromatogram to change the resolution."></canvas>
+  <div class="hud"><span id="hudT">One sample · 810 pipelines</span><em>hover a path · click a choice to prune it · drag the neighbour peak</em></div>
+  <div class="toast" id="toast"></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="plbl full">The reported concentration</div>
+  <div class="stat hi full"><small>Middle 90 % of the pipelines' answers, µg/mL (true value <span id="sTrue">3.00</span>, synthetic)</small><strong class="big" id="sRange">—</strong><small id="sMed">median —</small></div>
+  <div class="stat full"><small>Spread between pipelines vs between repeat injections (RSD)</small>
+   <div class="vs"><div><strong id="sMv">—</strong><small>pipelines</small></div><div class="x">vs</div><div><strong id="sRep">—</strong><small>injections</small></div></div>
+   <small id="sX" style="margin-top:6px;color:#fff">—</small></div>
+  <div class="stat full"><small>The choice that moves the number most</small><strong id="sTop">—</strong><div class="bar2"><i id="sTopBar"></i></div></div>
+  <div class="uni full"><small id="uLbl">Selected pipeline</small><div class="chips" id="uChips"></div><span class="res" id="uRes">—</span><span class="err" id="uErr"></span></div>
+ </aside>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl">Resolution R<sub>s</sub> <b id="vRs">1.00</b></div><input type="range" id="rRs" min="0.7" max="3" step="0.05" value="1" aria-label="Chromatographic resolution between the neighbour and the analyte"><div class="hint">Between the analyte and its earlier neighbour. Bicking recommends 2.0 where integration error matters.</div></div>
+ <div class="card"><div class="lbl">Neighbour size <b id="vRa">4 ×</b></div><input type="range" id="rRa" min="1" max="12" step="0.5" value="4" aria-label="Neighbour peak area relative to the analyte"><div class="hint">Area of the neighbour relative to the analyte in the sample.</div></div>
+ <div class="card"><div class="lbl">Sample content <b id="vC">3.0 µg/mL</b></div><input type="range" id="rC" min="0.3" max="15" step="0.1" value="3" aria-label="True concentration of the analyte in the sample"><div class="hint">Standards run at 0.5, 1, 2, 5, 10 and 20 µg/mL.</div></div>
+ <div class="card"><div class="lbl">Noise <b id="vN">0.04</b></div><input type="range" id="rN" min="0.01" max="0.2" step="0.01" value="0.04" aria-label="Detector noise"><div class="hint">Detector noise, in signal units. Peak height at 3 µg/mL is about 11.</div></div>
+ <div class="card wide"><div class="lbl">Try</div>
+  <div class="pills" id="presets"><button class="pill on" data-k="shoulder">A shoulder, Rs 1.0</button><button class="pill" data-k="resolved">Baseline resolved, Rs 2.2</button><button class="pill" data-k="rider">Small rider on a big neighbour</button><button class="pill" data-k="trace">Trace level near the LOQ</button><button class="pill" data-k="drift">Strong baseline drift</button><button class="pill" id="bNoise">New noise</button><button class="pill go" id="bSop">Lock the three choices that matter</button></div>
+  <div class="hint">Prune choices below or click their labels in the garden. Pruned paths fade, and the spread and verdicts update live.</div>
+  <div class="forkrows" id="forkRows"></div>
+ </div>
+</div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g21">
+  <div class="card"><p class="story" id="story">The garden is growing.</p></div>
+  <div class="card spot"><small>The size of the garden</small><div class="eqbig">3 × 3 × 3 × 3 × 2 × 5 = 810</div><p>Smoothing, baseline, start and stop threshold, how to split the shoulder, area or height, and calibration model. Each option is in a vendor data system's menu, and an auditor would sign off on any of them. The standards go through the same pipeline as the sample, as they would in the lab.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">A result is a population</span><h3>Run every pipeline, not one</h3><p>A multiverse analysis (Steegen, Tuerlinckx, Gelman and Vanpaemel, 2016) runs a study under every reasonable set of processing choices and reports the whole set. One number becomes a distribution, and you can see how much of it comes from the choices.</p></div>
+  <div class="card"><span class="tag">The garden of forking paths</span><h3>The choices are made after the data</h3><p>Gelman and Loken coined the phrase for choices that depend on what the data look like. In a chromatogram that is every manual reintegration: the shoulder looks odd, so the analyst tries a skim. Each choice is honest. Together they become a hidden source of error.</p></div>
+  <div class="card"><span class="tag">The wrong ruler</span><h3>Repeatability doesn't see it</h3><p>Repeat injections put the same choices through new noise, so their spread misses the choices completely. Software disagrees too: across five peak-picking algorithms, 74 % of non-target features were found by only one (Schulze et al., 2023).</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The specification <b>curve</b></h2>
+ <p class="sub">All 810 answers sorted from low to high, with the choices behind each one in the grid below. Bands of colour that line up with a jump in the curve show which choice causes the jump. The method is from Simonsohn, Simmons and Nelson (2020).</p>
+ <div class="navy"><canvas class="ch" id="cSpec" aria-label="Specification curve: sorted results with the choice grid underneath"></canvas>
+  <div class="legend"><span><i style="background:#ffc9da"></i>truth (synthetic)</span><span><i style="background:linear-gradient(90deg,#5b5bd6,#fff,#e0527e)"></i>colour = error against the truth</span><span>Faded = pruned</span></div></div>
+</section>
+
+<section>
+ <h2>Which choice <b>matters</b></h2>
+ <div class="g2">
+  <div class="card"><h3>Share of the spread explained by each choice</h3><p>The design is a full factorial, so the main effects are orthogonal. Each bar is that choice's sum of squares over the total. Hatched is the part that only shows up in combinations.</p><div class="shares" id="shares"></div></div>
+  <div class="card"><h3>Write the SOP: lock the choices in order</h3><p>Analyse one spiked sample of known content and use it to pick the option at each step that cuts the error the most. The error is the root of spread² + bias². Usually two locks close most of the gap.</p><ol class="steps" id="steps"></ol><button class="pill go copy" id="bSop2">Lock these choices in the garden</button> <button class="pill copy" id="bCopy">Copy SOP text</button></div>
+ </div>
+</section>
+
+<section>
+ <h2>The resolution <b>trumpet</b></h2>
+ <p class="sub">The same multiverse at 13 resolutions. The pale band is the middle 90 % of the pipelines, the brighter band the middle half, and the thin rose ribbon is repeat-injection scatter under the SOP. Click the chart to jump to a resolution.</p>
+ <div class="navy"><canvas class="ch" id="cTr" aria-label="Spread of the 810 answers versus resolution"></canvas>
+  <div class="legend"><span><i style="background:#8a7cf055"></i>P5–P95 pipelines</span><span><i style="background:#8a7cf0bb"></i>P25–P75</span><span><i style="background:#e0527e"></i>repeat injections ± 2 s</span><span><i style="background:#ffc9da"></i>truth</span><span id="trNote"></span></div></div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2">
+  <div class="card about">
+   <h3>The model</h3>
+   <p>The data are synthetic. There are 600 points at 10 Hz. The analyte is an exponentially modified Gaussian (σ 0.9 s, τ 0.7 s) at 36 s, with an earlier neighbour of the same shape. The baseline is quadratic plus a slow sine, and the noise is white Gaussian. The response is mildly non-linear, so a calibration choice matters.</p>
+   <div class="eq">f(t) = A/(2τ) · exp(σ²/2τ² − (t−μ)/τ) · erfc((σ/τ − (t−μ)/σ)/√2)</div>
+   <div class="eq">Rs = Δt / (4·√(σ² + τ²)) · area = 10·c·(1 − 0.004·c)</div>
+   <ul>
+    <li><b>Smooth:</b> none, or Savitzky–Golay quadratic with 7 or 15 points.</li>
+    <li><b>Baseline:</b> a straight line between the detected start and end, a quadratic through peak-free points, or asymmetric least squares (Eilers–Boelens).</li>
+   </ul>
+   <div class="eq">ALS: (W + λDᵀD) z = W y, w = p if y &gt; z else 1 − p, λ = 10⁶, p = 0.001</div>
+   <ul>
+    <li><b>Start and stop:</b> the signal falls below 0.5, 2 or 5 % of the apex height, within peak-width limits.</li>
+    <li><b>Split:</b> a perpendicular drop at the valley; a tangent skim, which is the lowest straight line from the valley that stays under the trace; or a Levenberg–Marquardt fit of two EMGs with shared σ and τ.</li>
+    <li><b>Measure:</b> area by the trapezoid rule, or height.</li>
+    <li><b>Calibrate:</b> ordinary least squares, 1/x or 1/x² weighted, quadratic, or a line through the origin.</li>
+   </ul>
+   <div class="eq">share_k = Σ_levels n_l (ȳ_l − ȳ)² / Σ (y − ȳ)²</div>
+   <p>All 810 pipelines run in a Web Worker in about 0.4 s. The 81 sample and standard integrations are cached and shared across the measure and calibration choices.</p>
+  </div>
+  <div class="card about">
+   <h3>Verified in node before publishing</h3>
+   <ul id="verif">
+    <li><span class="okc">✓</span> erfc against tabulated values at x = −1…3: relative error under 2·10⁻⁷.</li>
+    <li><span class="okc">✓</span> EMG area, mean and variance for three shapes: 1.000000, μ + τ and σ² + τ², exact to 4 decimals.</li>
+    <li><span class="okc">✓</span> Savitzky–Golay coefficients match the 1964 tables (5 points: −3, 12, 17, 12, −3 /35; 7 points: −2, 3, 6, 7, 6, 3, −2 /21). A parabola passes through unchanged (error 1·10⁻¹⁴).</li>
+    <li><span class="okc">✓</span> The banded Cholesky ALS solver equals a dense solve (7·10⁻¹⁵). A straight line passes through unchanged. Under a 5 µg/mL peak the baseline is off by at most 0.09 of an 18.2-high peak.</li>
+    <li><span class="okc">✓</span> OLS and 1/x WLS match closed-form estimates to 10⁻¹⁰. Quadratic calibration inverts the exact response: 3.000000.</li>
+    <li><span class="okc">✓</span> A clean peak with the polynomial baseline gives an area of 48.78 against a true 49.00. The EMG fit returns σ 0.902 and τ 0.692 against 0.9 and 0.7.</li>
+    <li><span class="okc">✓</span> Published behaviour (Bicking, LCGC 2006). The drop error at Rs 2.0 is negligible (−0.2 %). Skim-type cuts give negative errors (−24 % at Rs 1). The error grows as Rs falls (3.8 → 0.8 → −0.1 % at Rs 1, 1.5 and 2). Deconvolution of noise-free data is exact (−0.03 %).</li>
+    <li><span class="okc">✓</span> A brute-force run of pipeline 437 without the cache gives the cached result to 10⁻⁹. The variance shares plus interactions sum to 1.000000000000.</li>
+   </ul>
+   <h3 style="margin-top:14px">Limitations</h3>
+   <ul>
+    <li>One synthetic sample with one analyte. Real chromatograms add tailing changes, retention shifts and matrix effects.</li>
+    <li>The options are a defensible set, not every one in the menu. Each data system implements a skim a little differently.</li>
+    <li>The SOP writer uses a sample of known content. Without a spike or a CRM you can still measure the spread, but not the bias.</li>
+    <li>Choices are weighted equally. A real multiverse might weight them by how often analysts actually pick each one.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Data and references</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>Date</th><th>Source</th><th>Used for</th></tr></thead>
+   <tbody>
+    <tr><td>1964</td><td>Savitzky &amp; Golay, Anal. Chem. 36, 1627</td><td>Smoothing coefficients (checked against the tables)</td></tr>
+    <tr><td>1972</td><td>Grushka, Anal. Chem. 44, 1733</td><td>Exponentially modified Gaussian peak model</td></tr>
+    <tr><td>2005</td><td>Eilers &amp; Boelens, Leiden University Medical Centre report</td><td>Asymmetric least-squares baseline</td></tr>
+    <tr><td>Apr 2006</td><td><a href="https://chromatographyonline.com/view/integration-errors-chromatographic-analysis-part-i-peaks-approximately-equal-size" target="_blank" rel="noopener">Bicking, LCGC N. Am. 24(4): integration errors, part I</a></td><td>Drop vs valley behaviour, the Rs ≥ 2 advice</td></tr>
+    <tr><td>2008</td><td>JCGM 100:2008 (GUM)</td><td>Context: what an uncertainty budget usually contains</td></tr>
+    <tr><td>2013–14</td><td>Gelman &amp; Loken, "The garden of forking paths"</td><td>The idea of data-dependent analysis choices</td></tr>
+    <tr><td>Sep 2016</td><td><a href="https://www.psychologicalscience.org/journals/perspectives/1745691616658637/" target="_blank" rel="noopener">Steegen et al., Perspect. Psychol. Sci. 11(5), 702</a></td><td>Multiverse analysis</td></tr>
+    <tr><td>2020</td><td>Simonsohn, Simmons &amp; Nelson, Nat. Hum. Behav. 4, 1208</td><td>Specification curve</td></tr>
+    <tr><td>19 Dec 2023</td><td><a href="https://dare.uva.nl/id/a4acaff8-9a55-4d05-bd12-0ec4b632d57b" target="_blank" rel="noopener">Schulze et al., Anal. Chem. 95, 18361</a></td><td>Disagreement between peak-picking algorithms (74 % single-algorithm features)</td></tr>
+    <tr><td>22 Nov 2026</td><td>This page: all chromatograms synthetic, seeded</td><td>Nothing here is real sample data</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script id="core">
+/* Forking Paths – numerical core. One synthetic chromatogram, 810 defensible processing pipelines. */
+var FP = (function () {
+  'use strict';
+  // ---------- random ----------
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0; var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // ---------- special functions ----------
+  // erfcx(x) = exp(x^2) erfc(x) for x >= 0 (Numerical Recipes erfcc form, |rel err| < 1.2e-7)
+  function erfcxPos(x) {
+    var t = 1 / (1 + 0.5 * x);
+    return t * Math.exp(-1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 +
+      t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+  }
+  function erfc(x) { return x >= 0 ? Math.exp(-x * x) * erfcxPos(x) : 2 - Math.exp(-x * x) * erfcxPos(-x); }
+  // area-normalised exponentially modified Gaussian (Grushka 1972), numerically stable
+  function emg(t, mu, s, tau) {
+    if (tau < 1e-6) { var g = (t - mu) / s; return Math.exp(-0.5 * g * g) / (s * Math.sqrt(2 * Math.PI)); }
+    var u = (t - mu) / s, z = s / tau - u;
+    if (z >= 0) return Math.exp(-0.5 * u * u) * erfcxPos(z / Math.SQRT2) / (2 * tau);
+    return Math.exp(s * s / (2 * tau * tau) - (t - mu) / tau) * erfc(z / Math.SQRT2) / (2 * tau);
+  }
+
+  // ---------- scenario ----------
+  var DT = 0.1, N = 600, T0 = 0;          // 10 Hz, 0–60 s
+  var SIG = 0.9, TAU = 0.7, MU_A = 36;    // analyte peak shape (s)
+  var LEVELS = [0.5, 1, 2, 5, 10, 20];    // calibration standards, µg/mL
+  var K = 10, BNL = 0.004;
+  var MAXR = 90, MAXL = 60; // peak-width limits: 9 s after, 6 s before the apex
+  var ALS_LAM = 1e6, ALS_P = 0.001;                // area response k·c·(1 − b·c): mild detector saturation
+  function sdPeak() { return Math.sqrt(SIG * SIG + TAU * TAU); }
+  function deltaForRs(rs) { return 4 * sdPeak() * rs; }   // Rs = Δt / (4 σ_total) for equal widths
+  function defaults() {
+    return { rs: 1.0, ratio: 4, conc: 3.0, noise: 0.04, drift: 1.0, curve: 1.2, seed: 7 };
+  }
+  function signalArea(c) { return K * c * (1 - BNL * c); }
+  function makeTrace(sc, conc, withInterferent, seed) {
+    var r = rng(seed), y = new Float64Array(N), Aa = signalArea(conc);
+    var Ai = sc.ratio * signalArea(sc.conc), mui = MU_A - deltaForRs(sc.rs);
+    for (var i = 0; i < N; i++) {
+      var t = T0 + i * DT, x = (t - 30) / 30;
+      var b = 2 + sc.drift * 1.5 * x + sc.curve * x * x + 0.25 * sc.drift * Math.sin(t / 9);
+      var v = b + Aa * emg(t, MU_A, SIG, TAU);
+      if (withInterferent) v += Ai * emg(t, mui, SIG, TAU);
+      y[i] = v + sc.noise * gauss(r);
+    }
+    return y;
+  }
+
+  // ---------- smoothing: Savitzky–Golay, quadratic ----------
+  function sgCoeffs(w) {
+    var m = (w - 1) / 2, c = [], den = (2 * m + 3) * (2 * m + 1) * (2 * m - 1);
+    for (var i = -m; i <= m; i++) c.push(3 * (3 * m * m + 3 * m - 1 - 5 * i * i) / den);
+    return c;
+  }
+  function smooth(y, w) {
+    if (w <= 1) return Float64Array.from(y);
+    var c = sgCoeffs(w), m = (w - 1) / 2, out = Float64Array.from(y);
+    for (var i = m; i < y.length - m; i++) { var s = 0; for (var k = -m; k <= m; k++) s += c[k + m] * y[i + k]; out[i] = s; }
+    return out;
+  }
+
+  // ---------- baselines ----------
+  // asymmetric least squares (Eilers & Boelens 2005): (W + λ DᵀD) z = W y, banded Cholesky
+  function als(y, lam, p, iters) {
+    var n = y.length, w = new Float64Array(n).fill(1), z = new Float64Array(n);
+    var a0 = new Float64Array(n), a1 = new Float64Array(n), a2 = new Float64Array(n);
+    var l0 = new Float64Array(n), l1 = new Float64Array(n), l2 = new Float64Array(n), q = new Float64Array(n);
+    for (var it = 0; it < iters; it++) {
+      for (var i = 0; i < n; i++) {
+        var d = (i === 0 || i === n - 1) ? 1 : (i === 1 || i === n - 2) ? 5 : 6;
+        a0[i] = w[i] + lam * d;
+        a1[i] = i >= 1 ? lam * ((i === 1 || i === n - 1) ? -2 : -4) : 0;
+        a2[i] = i >= 2 ? lam : 0;
+      }
+      for (i = 0; i < n; i++) {
+        l2[i] = i >= 2 ? a2[i] / l0[i - 2] : 0;
+        l1[i] = i >= 1 ? (a1[i] - (i >= 2 ? l2[i] * l1[i - 1] : 0)) / l0[i - 1] : 0;
+        l0[i] = Math.sqrt(a0[i] - l1[i] * l1[i] - l2[i] * l2[i]);
+      }
+      for (i = 0; i < n; i++) q[i] = (w[i] * y[i] - (i >= 1 ? l1[i] * q[i - 1] : 0) - (i >= 2 ? l2[i] * q[i - 2] : 0)) / l0[i];
+      for (i = n - 1; i >= 0; i--) z[i] = (q[i] - (i + 1 < n ? l1[i + 1] * z[i + 1] : 0) - (i + 2 < n ? l2[i + 2] * z[i + 2] : 0)) / l0[i];
+      for (i = 0; i < n; i++) w[i] = y[i] > z[i] ? p : 1 - p;
+    }
+    return z;
+  }
+  function polyfit(xs, ys, ws, deg) {
+    var m = deg + 1, A = [], b = [];
+    for (var r = 0; r < m; r++) { A.push(new Array(m).fill(0)); b.push(0); }
+    for (var k = 0; k < xs.length; k++) {
+      var w = ws ? ws[k] : 1, pw = [];
+      for (var j = 0; j < 2 * m; j++) pw.push(Math.pow(xs[k], j));
+      for (r = 0; r < m; r++) { b[r] += w * pw[r] * ys[k]; for (var c = 0; c < m; c++) A[r][c] += w * pw[r + c]; }
+    }
+    return solve(A, b);
+  }
+  function solve(A, b) {
+    var n = b.length, M = A.map(function (r, i) { return r.slice().concat([b[i]]); });
+    for (var c = 0; c < n; c++) {
+      var p = c; for (var r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      var tmp = M[c]; M[c] = M[p]; M[p] = tmp;
+      if (Math.abs(M[c][c]) < 1e-300) return null;
+      for (r = c + 1; r < n; r++) { var f = M[r][c] / M[c][c]; for (var k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    var x = new Array(n).fill(0);
+    for (r = n - 1; r >= 0; r--) { var s = M[r][n]; for (k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
+    return x;
+  }
+  function median(a) { var s = Array.from(a).sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+  // ---------- peak finding with a threshold ----------
+  function findPeaks(r, frac, withInterferent) {
+    var ia = Math.round((MU_A - T0) / DT), lo = ia - 15, hi = ia + 25, apexA = lo;
+    for (var i = lo; i <= hi; i++) if (r[i] > r[apexA]) apexA = i;
+    var ha = r[apexA], thr = frac * ha, g = { apexA: apexA, resolved: true };
+    var j = apexA; while (j < N - 2 && j < apexA + MAXR && r[j] > thr) j++; g.end = j;
+    if (withInterferent) {
+      // nearest larger local maximum to the left (the interferent), and the valley between
+      var apexI = -1, best = -Infinity;
+      for (i = Math.max(2, apexA - 180); i < apexA - 3; i++) if (r[i] > best && r[i] >= r[i - 1] && r[i] >= r[i + 1]) { best = r[i]; apexI = i; }
+      if (apexI > 0 && best > 3 * thr) {
+        var v = apexI; for (i = apexI; i <= apexA; i++) if (r[i] < r[v]) v = i;
+        g.apexI = apexI; g.valley = v;
+        var s = apexI, thrI = frac * r[apexI]; while (s > 2 && s > apexI - MAXL && r[s] > thrI) s--; g.startI = s;
+        if (r[v] > thr) { g.resolved = false; g.start = v; }
+      }
+    }
+    if (g.resolved) { j = apexA; while (j > 2 && j > apexA - MAXL && r[j] > thr) j--; g.start = j; }
+    return g;
+  }
+
+  function baseline(ys, method, frac, withInterferent) {
+    var n = ys.length, bl = new Float64Array(n), i, g;
+    // every method first finds the peak window on a robust preliminary baseline (ALS, λ = 1e6, p = 0.001)
+    var pre = als(ys, ALS_LAM, ALS_P, 12);
+    if (method === 'als') return als(ys, ALS_LAM, ALS_P, 12);
+    var r = new Float64Array(n);
+    for (i = 0; i < n; i++) r[i] = ys[i] - pre[i];
+    g = findPeaks(r, frac, withInterferent);
+    var s0 = g.resolved ? g.start : g.startI, sAll = g.startI != null ? Math.min(g.startI, g.start) : g.start;
+    if (method === 'two') {
+      // straight line between the detected start and end of the peak (cluster)
+      var a = s0, b = g.end, ya = avg(ys, a, 2), yb = avg(ys, b, 2);
+      for (i = 0; i < n; i++) bl[i] = ya + (yb - ya) * (i - a) / (b - a);
+      return bl;
+    }
+    // 'poly': quadratic through the peak-free points within ±12 s of the cluster
+    var xs = [], yv = [], m0 = sAll - 10, m1 = g.end + 10, w0 = Math.max(0, sAll - 120), w1 = Math.min(n - 1, g.end + 120);
+    for (i = w0; i <= w1; i++) if (i < m0 || i > m1) { xs.push((i - n / 2) / n); yv.push(ys[i]); }
+    var c = polyfit(xs, yv, null, 2);
+    for (i = 0; i < n; i++) { var x = (i - n / 2) / n; bl[i] = c[0] + c[1] * x + c[2] * x * x; }
+    return bl;
+  }
+  function avg(a, i, h) { var s = 0, c = 0; for (var k = i - h; k <= i + h; k++) if (k >= 0 && k < a.length) { s += a[k]; c++; } return s / c; }
+  function trap(r, a, b, f) { var s = 0; for (var i = a; i < b; i++) s += 0.5 * ((f ? f(i) : r[i]) + (f ? f(i + 1) : r[i + 1])); return s * DT; }
+
+  // ---------- EMG deconvolution (Levenberg–Marquardt) ----------
+  function emgPeakHeight(A, mu, s, tau) { var h = 0; for (var k = 0; k <= 300; k++) { var t = mu - s + k * (3 * s + 2 * tau) / 300; var v = emg(t, mu, s, tau); if (v > h) h = v; } return A * h; }
+  function lmFit(r, i0, i1, p0, model) {
+    var p = p0.slice(), np = p.length, lam = 1e-2, idx = [];
+    for (var i = i0; i <= i1; i++) idx.push(i);
+    function res(pp) { var out = new Float64Array(idx.length); for (var k = 0; k < idx.length; k++) out[k] = r[idx[k]] - model(T0 + idx[k] * DT, pp); return out; }
+    function ss(v) { var s = 0; for (var k = 0; k < v.length; k++) s += v[k] * v[k]; return s; }
+    var cur = res(p), sc = ss(cur);
+    for (var it = 0; it < 60; it++) {
+      var J = [];
+      for (var j = 0; j < np; j++) {
+        var h = 1e-5 * Math.max(1, Math.abs(p[j])), pp = p.slice(); pp[j] += h; var rr = res(pp), col = new Float64Array(idx.length);
+        for (var k = 0; k < idx.length; k++) col[k] = (cur[k] - rr[k]) / h; J.push(col);
+      }
+      var A = [], g = [];
+      for (j = 0; j < np; j++) { A.push(new Array(np).fill(0)); var sg = 0; for (k = 0; k < idx.length; k++) sg += J[j][k] * cur[k]; g.push(sg);
+        for (var l = 0; l <= j; l++) { var sa = 0; for (k = 0; k < idx.length; k++) sa += J[j][k] * J[l][k]; A[j][l] = sa; A[l][j] = sa; } }
+      var improved = false;
+      for (var tries = 0; tries < 8; tries++) {
+        var B = A.map(function (row, a) { return row.map(function (v, b) { return a === b ? v * (1 + lam) + 1e-12 : v; }); });
+        var d = solve(B, g); if (!d) { lam *= 10; continue; }
+        var pn = p.map(function (v, q) { return v + d[q]; });
+        pn = model.clamp(pn);
+        var rn = res(pn), sn = ss(rn);
+        if (sn < sc) { p = pn; cur = rn; var rel = (sc - sn) / sc; sc = sn; lam = Math.max(lam / 3, 1e-7); improved = true; if (rel < 1e-10) it = 999; break; }
+        lam *= 4;
+      }
+      if (!improved) break;
+    }
+    return { p: p, ss: sc };
+  }
+  function model2(t, p) { return p[0] * emg(t, p[1], p[4], p[5]) + p[2] * emg(t, p[3], p[4], p[5]); }
+  model2.clamp = function (p) { p[0] = Math.max(p[0], 0); p[2] = Math.max(p[2], 0); p[4] = Math.min(Math.max(p[4], 0.15), 4); p[5] = Math.min(Math.max(p[5], 0.02), 4); return p; };
+  function model1(t, p) { return p[0] * emg(t, p[1], p[2], p[3]); }
+  model1.clamp = function (p) { p[0] = Math.max(p[0], 0); p[2] = Math.min(Math.max(p[2], 0.15), 4); p[3] = Math.min(Math.max(p[3], 0.02), 4); return p; };
+
+  // ---------- one processing pipeline on one trace ----------
+  var FORKS = [
+    { key: 'smooth', name: 'Smooth', opts: [{ id: 1, label: 'Raw' }, { id: 7, label: 'SG 7' }, { id: 15, label: 'SG 15' }] },
+    { key: 'base', name: 'Baseline', opts: [{ id: 'two', label: 'Two-point' }, { id: 'poly', label: 'Polynomial' }, { id: 'als', label: 'ALS' }] },
+    { key: 'thr', name: 'Start / stop', opts: [{ id: 0.005, label: '0.5 %' }, { id: 0.02, label: '2 %' }, { id: 0.05, label: '5 %' }] },
+    { key: 'split', name: 'Split', opts: [{ id: 'drop', label: 'Drop' }, { id: 'skim', label: 'Skim' }, { id: 'fit', label: 'EMG fit' }] },
+    { key: 'meas', name: 'Measure', opts: [{ id: 'area', label: 'Area' }, { id: 'height', label: 'Height' }] },
+    { key: 'cal', name: 'Calibrate', opts: [{ id: 'ols', label: 'Linear' }, { id: 'w1x', label: '1/x' }, { id: 'w1x2', label: '1/x²' }, { id: 'quad', label: 'Quadratic' }, { id: 'zero', label: 'Through 0' }] }
+  ];
+  var SOP = [1, 2, 1, 0, 0, 1]; // SG 7 · ALS · 2 % · drop · area · 1/x
+
+  function measure(y, sm, bm, frac, split, withInterferent) {
+    var ys = smooth(y, sm), bl = baseline(ys, bm, frac, withInterferent), n = ys.length, r = new Float64Array(n);
+    for (var i = 0; i < n; i++) r[i] = ys[i] - bl[i];
+    var g = findPeaks(r, frac, withInterferent), out = { g: g, bl: bl, ys: ys, r: r };
+    var a = g.start, b = g.end;
+    if (split === 'fit') {
+      var f;
+      if (!g.resolved) {
+        var i0 = g.startI, i1 = b;
+        var tI = T0 + g.apexI * DT, tA = T0 + g.apexA * DT;
+        var p0 = [Math.max(r[g.apexI], 1e-6) / 0.33, tI - 0.4, Math.max(r[g.apexA] - r[g.valley] * 0.5, 1e-6) / 0.33, tA - 0.4, 0.8, 0.5];
+        f = lmFit(r, i0, i1, p0, model2);
+        out.fit = { two: true, p: f.p, i0: i0, i1: i1 };
+        out.area = f.p[2]; out.height = emgPeakHeight(f.p[2], f.p[3], f.p[4], f.p[5]);
+      } else {
+        var tA2 = T0 + g.apexA * DT;
+        f = lmFit(r, a, b, [Math.max(r[g.apexA], 1e-6) / 0.33, tA2 - 0.4, 0.8, 0.5], model1);
+        out.fit = { two: false, p: f.p, i0: a, i1: b };
+        out.area = f.p[0]; out.height = emgPeakHeight(f.p[0], f.p[1], f.p[2], f.p[3]);
+      }
+      return out;
+    }
+    if (split === 'skim' && !g.resolved) {
+      var v = g.valley, best = Infinity, jb = b;
+      for (var j = g.apexA + 1; j <= b; j++) { var m = (r[j] - r[v]) / (j - v); if (m < best) { best = m; jb = j; } }
+      out.skim = { v: v, j: jb, m: best };
+      var line = function (k) { return r[v] + best * (k - v); };
+      out.area = trap(r, v, jb, function (k) { return r[k] - line(k); });
+      var h = 0; for (j = v; j <= jb; j++) h = Math.max(h, r[j] - line(j)); out.height = h;
+      return out;
+    }
+    // drop (perpendicular from valley) or plain integration when resolved
+    out.area = trap(r, a, b);
+    var hh = 0; for (j = a; j <= b; j++) hh = Math.max(hh, r[j]); out.height = hh;
+    return out;
+  }
+
+  // ---------- calibration ----------
+  function calib(xs, ys, model) {
+    var n = xs.length, i;
+    if (model === 'zero') { var sxy = 0, sxx = 0; for (i = 0; i < n; i++) { sxy += xs[i] * ys[i]; sxx += xs[i] * xs[i]; } var b0 = sxy / sxx; return { c: [0, b0], inv: function (y) { return y / b0; } }; }
+    if (model === 'quad') { var c = polyfit(xs, ys, null, 2); return { c: c, inv: function (y) {
+      if (Math.abs(c[2]) < 1e-12) return (y - c[0]) / c[1];
+      var D = c[1] * c[1] - 4 * c[2] * (c[0] - y); if (D < 0) return NaN;
+      var r1 = (-c[1] + Math.sqrt(D)) / (2 * c[2]), r2 = (-c[1] - Math.sqrt(D)) / (2 * c[2]);
+      var ok = function (x) { return x > -1 && x < 60; }; return ok(r1) && (!ok(r2) || Math.abs(r1 - 10) < Math.abs(r2 - 10)) ? r1 : r2; } }; }
+    var w = xs.map(function (x) { return model === 'w1x' ? 1 / x : model === 'w1x2' ? 1 / (x * x) : 1; });
+    var c1 = polyfit(xs, ys, w, 1); return { c: c1, inv: function (y) { return (y - c1[0]) / c1[1]; } };
+  }
+
+  // ---------- the multiverse ----------
+  function combos() { var out = []; (function rec(pre, k) { if (k === FORKS.length) { out.push(pre.slice()); return; } for (var i = 0; i < FORKS[k].opts.length; i++) { pre.push(i); rec(pre, k + 1); pre.pop(); } })([], 0); return out; }
+  var ALL = combos();
+  function standards(sc) { return LEVELS.map(function (c, i) { return makeTrace(sc, c, false, 1000 + 17 * i + sc.seed * 131); }); }
+  function measureAll(y, withI) {
+    // cache over the first four forks (smooth, baseline, threshold, split)
+    var M = {};
+    for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) for (var c = 0; c < 3; c++) for (var d = 0; d < 3; d++) {
+      var m = measure(y, FORKS[0].opts[a].id, FORKS[1].opts[b].id, FORKS[2].opts[c].id, FORKS[3].opts[d].id, withI);
+      M[a + '' + b + c + d] = { area: m.area, height: m.height, resolved: m.g.resolved };
+    }
+    return M;
+  }
+  function run(sc, stdCache) {
+    var std = stdCache || standards(sc).map(function (y) { return measureAll(y, false); });
+    var smp = measureAll(makeTrace(sc, sc.conc, true, sc.seed), true);
+    var res = new Float64Array(ALL.length);
+    for (var u = 0; u < ALL.length; u++) {
+      var k = ALL[u], key = k[0] + '' + k[1] + k[2] + k[3], meas = FORKS[4].opts[k[4]].id;
+      var ys = std.map(function (S) { return S[key][meas]; });
+      var cal = calib(LEVELS, ys, FORKS[5].opts[k[5]].id);
+      res[u] = cal.inv(smp[key][meas]);
+    }
+    return { res: res, std: std, resolved: smp['0000'].resolved };
+  }
+  function sopIndex() { for (var u = 0; u < ALL.length; u++) if (ALL[u].every(function (v, i) { return v === SOP[i]; })) return u; return -1; }
+  function repeatability(sc, std, nrep) {
+    var vals = [], k = SOP, key = k[0] + '' + k[1] + k[2] + k[3], meas = FORKS[4].opts[k[4]].id;
+    var ys = std.map(function (S) { return S[key][meas]; }), cal = calib(LEVELS, ys, FORKS[5].opts[k[5]].id);
+    for (var i = 0; i < nrep; i++) {
+      var m = measure(makeTrace(sc, sc.conc, true, 50000 + i * 7919 + sc.seed), FORKS[0].opts[k[0]].id, FORKS[1].opts[k[1]].id, FORKS[2].opts[k[2]].id, FORKS[3].opts[k[3]].id, true);
+      vals.push(cal.inv(m[meas]));
+    }
+    return stats(vals);
+  }
+  function stats(v) {
+    var a = Array.from(v).filter(isFinite).sort(function (x, y) { return x - y; }), n = a.length;
+    var mean = a.reduce(function (s, x) { return s + x; }, 0) / n, sd = Math.sqrt(a.reduce(function (s, x) { return s + (x - mean) * (x - mean); }, 0) / (n - 1));
+    var q = function (p) { var h = (n - 1) * p, lo = Math.floor(h); return a[lo] + (h - lo) * ((a[Math.min(lo + 1, n - 1)]) - a[lo]); };
+    return { n: n, mean: mean, sd: sd, rsd: sd / mean, p5: q(0.05), p25: q(0.25), p50: q(0.5), p75: q(0.75), p95: q(0.95), min: a[0], max: a[n - 1] };
+  }
+  // share of variance explained by each fork (main effects; balanced design ⇒ orthogonal)
+  function decompose(res, alive) {
+    var idx = []; for (var u = 0; u < ALL.length; u++) if ((!alive || alive[u]) && isFinite(res[u])) idx.push(u);
+    var g = idx.reduce(function (s, u) { return s + res[u]; }, 0) / idx.length, sst = idx.reduce(function (s, u) { return s + (res[u] - g) * (res[u] - g); }, 0);
+    var shares = FORKS.map(function (F, f) {
+      var ss = 0; for (var l = 0; l < F.opts.length; l++) { var m = 0, c = 0; idx.forEach(function (u) { if (ALL[u][f] === l) { m += res[u]; c++; } }); if (c) { m /= c; ss += c * (m - g) * (m - g); } }
+      return sst > 0 ? ss / sst : 0;
+    });
+    var main = shares.reduce(function (s, x) { return s + x; }, 0);
+    return { shares: shares, inter: Math.max(0, 1 - main), sst: sst, n: idx.length };
+  }
+  // greedy SOP writer: lock the fork (and option) that removes the most variance, repeat
+  function lockPlan(res, truth) {
+    var alive = ALL.map(function () { return true; }), steps = [], locked = {};
+    var s0 = stats(Array.from(res)), cur = s0.sd;
+    for (var step = 0; step < FORKS.length; step++) {
+      var best = null;
+      FORKS.forEach(function (F, f) {
+        if (locked[f] != null) return;
+        F.opts.forEach(function (o, l) {
+          var v = []; for (var u = 0; u < ALL.length; u++) if (alive[u] && ALL[u][f] === l && isFinite(res[u])) v.push(res[u]);
+          if (v.length < 2) return;
+          var st = stats(v), score = Math.sqrt(st.sd * st.sd + (st.p50 - truth) * (st.p50 - truth));
+          if (!best || score < best.score - 1e-12) best = { f: f, l: l, st: st, score: score };
+        });
+      });
+      if (!best) break;
+      locked[best.f] = best.l; for (var u = 0; u < ALL.length; u++) if (ALL[u][best.f] !== best.l) alive[u] = false;
+      steps.push({ fork: FORKS[best.f].name, option: FORKS[best.f].opts[best.l].label, f: best.f, l: best.l, sd: best.st.sd, p50: best.st.p50, p5: best.st.p5, p95: best.st.p95, n: best.st.n });
+    }
+    return { start: s0, steps: steps };
+  }
+  function sweep(sc, rsList, nrep) {
+    var std = standards(sc).map(function (y) { return measureAll(y, false); });
+    return rsList.map(function (rs) {
+      var s2 = Object.assign({}, sc, { rs: rs }), R = run(s2, std), st = stats(R.res), rp = repeatability(s2, std, nrep);
+      return { rs: rs, mv: st, rep: rp };
+    });
+  }
+
+  return { rng: rng, gauss: gauss, erfc: erfc, emg: emg, sgCoeffs: sgCoeffs, smooth: smooth, als: als, polyfit: polyfit, calib: calib,
+    makeTrace: makeTrace, measure: measure, run: run, standards: standards, measureAll: measureAll, repeatability: repeatability,
+    stats: stats, decompose: decompose, lockPlan: lockPlan, sweep: sweep, defaults: defaults, deltaForRs: deltaForRs, signalArea: signalArea,
+    FORKS: FORKS, ALL: ALL, SOP: SOP, sopIndex: sopIndex, LEVELS: LEVELS, consts: { DT: DT, N: N, T0: T0, SIG: SIG, TAU: TAU, MU_A: MU_A, K: K, BNL: BNL }, trap: trap, emgPeakHeight: emgPeakHeight };
+})();
+if (typeof module !== 'undefined') module.exports = FP;
+
+</script>
+<script>
+(function(){
+'use strict';
+var F = FP.FORKS, ALL = FP.ALL, NU = ALL.length, C = FP.consts;
+var $ = function(id){ return document.getElementById(id); };
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------- state ----------------
+var sc = FP.defaults();
+var pruned = F.map(function(f){ return f.opts.map(function(){ return false; }); });
+var res = new Float64Array(NU).fill(NaN), shown = new Float64Array(NU).fill(NaN), from = new Float64Array(NU), tAnim = 1;
+var rep = null, dec = null, plan = null, sweepData = null, sel = FP.sopIndex(), pinned = false, lastUser = 0, hover = -1;
+var sample = null, sampleKey = '';
+
+// ---------------- worker ----------------
+var src = $('core').textContent + '\n;onmessage=function(e){var d=e.data;if(d.type==="run"){var R=FP.run(d.sc);var rp=FP.repeatability(d.sc,R.std,30);postMessage({type:"run",id:d.id,res:Array.from(R.res),rep:rp});}else if(d.type==="sweep"){var rs=[];for(var x=0.6;x<=3.0001;x+=0.2)rs.push(Math.round(x*100)/100);postMessage({type:"sweep",id:d.id,data:FP.sweep(d.sc,rs,10)});}};';
+var worker = null;
+try { worker = new Worker(URL.createObjectURL(new Blob([src], {type:'application/javascript'}))); } catch(e) { worker = null; }
+var runId = 0, sweepId = 0, sweepTimer = null, busy = false, queued = false;
+function request(){
+  if (busy) { queued = true; return; }
+  busy = true; runId++;
+  var s = Object.assign({}, sc);
+  if (worker) worker.postMessage({type:'run', id:runId, sc:s});
+  else setTimeout(function(){ var R = FP.run(s); onRun({id:runId, res:Array.from(R.res), rep:FP.repeatability(s,R.std,30)}); }, 0);
+  clearTimeout(sweepTimer);
+  sweepTimer = setTimeout(function(){ sweepId++; var s2 = Object.assign({}, sc);
+    if (worker) worker.postMessage({type:'sweep', id:sweepId, sc:s2}); else { var rs=[]; for (var x=0.6;x<=3.0001;x+=0.2) rs.push(Math.round(x*100)/100); onSweep({id:sweepId, data:FP.sweep(s2, rs, 10)}); } }, 450);
+}
+if (worker) worker.onmessage = function(e){ if (e.data.type === 'run') onRun(e.data); else onSweep(e.data); };
+function onRun(d){
+  busy = false;
+  for (var u=0; u<NU; u++){ from[u] = isFinite(shown[u]) ? shown[u] : d.res[u]; res[u] = d.res[u]; }
+  rep = d.rep; tAnim = 0; analyse(); dirty = true;
+  if (queued) { queued = false; request(); }
+}
+function onSweep(d){ if (d.id !== sweepId) return; sweepData = d.data; drawTrumpet(); }
+
+function alive(u){ var k = ALL[u]; for (var f=0; f<k.length; f++) if (pruned[f][k[f]]) return false; return true; }
+function aliveArr(){ var a = []; for (var u=0; u<NU; u++) a.push(alive(u)); return a; }
+
+// ---------------- analysis + panel ----------------
+var stA = null;
+function analyse(){
+  var al = aliveArr(), v = []; for (var u=0; u<NU; u++) if (al[u] && isFinite(res[u])) v.push(res[u]);
+  if (v.length < 2) { stA = null; return; }
+  stA = FP.stats(v); dec = FP.decompose(res, al); plan = FP.lockPlan(res, sc.conc);
+  var lo = stA.p5, hi = stA.p95;
+  tween('sRange', lo, hi, function(a,b){ return a.toFixed(2) + ' – ' + b.toFixed(2); });
+  $('sMed').textContent = 'median ' + stA.p50.toFixed(2) + ' µg/mL · ' + v.length + ' of 810 pipelines alive · full range ' + stA.min.toFixed(2) + ' to ' + stA.max.toFixed(2);
+  $('sTrue').textContent = sc.conc.toFixed(2);
+  var mvR = Math.abs(stA.sd / sc.conc), rpR = rep ? Math.abs(rep.rsd) : NaN;
+  tween('sMv', 0, mvR*100, function(a,b){ return b.toFixed(1) + ' %'; });
+  tween('sRep', 0, rpR*100, function(a,b){ return b.toFixed(2) + ' %'; });
+  var ratio = mvR / rpR;
+  $('sX').textContent = isFinite(ratio) ? ('The choices spread the answer ' + (ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)) + '× wider than the injections do.') : '';
+  var bi = 0; dec.shares.forEach(function(s,i){ if (s > dec.shares[bi]) bi = i; });
+  var top = dec.inter > dec.shares[bi] ? {n:'Combinations', s:dec.inter} : {n:F[bi].name, s:dec.shares[bi]};
+  $('sTop').textContent = top.n + ' · ' + Math.round(top.s*100) + ' %';
+  $('sTopBar').style.width = (top.s*100).toFixed(1) + '%';
+  renderShares(); renderSteps(); renderStory(); updateUni(); drawSpec(); drawTrumpet();
+}
+var tw = {};
+function tween(id, a, b, fmt){
+  var el = $(id), o = tw[id] || {a:a, b:b}; var a0 = o.a, b0 = o.b, t0 = performance.now(), D = reduce ? 1 : 700;
+  tw[id] = {a:a, b:b};
+  (function step(now){ var t = Math.min(1, (now - t0)/D), e = 1 - Math.pow(1-t, 3);
+    el.textContent = fmt(a0 + (a-a0)*e, b0 + (b-b0)*e); if (t < 1) requestAnimationFrame(step); })(t0);
+}
+function errColor(e, alpha){
+  // e = relative error; indigo (low) → white (right) → rose → peach (high)
+  var x = Math.max(-1, Math.min(1, e / 0.25)), c;
+  var lo = [91,91,214], lv = [138,124,240], w = [255,240,246], ro = [224,82,126], pe = [240,149,74];
+  function mix(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+  if (x < 0) c = x < -0.5 ? mix(lo, lv, (x+1)/0.5) : mix(lv, w, (x+0.5)/0.5);
+  else c = x < 0.5 ? mix(w, ro, x/0.5) : mix(ro, pe, (x-0.5)/0.5);
+  return 'rgba(' + (c[0]|0) + ',' + (c[1]|0) + ',' + (c[2]|0) + ',' + alpha + ')';
+}
+function updateUni(){
+  var u = sel; if (u < 0) return; var k = ALL[u];
+  $('uLbl').textContent = (u === FP.sopIndex() ? 'The lab SOP pipeline' : (pinned ? 'Pinned pipeline' : 'Pipeline')) + ' #' + (u+1);
+  $('uChips').innerHTML = k.map(function(v,f){ return '<span>' + F[f].opts[v].label + '</span>'; }).join('');
+  var r = res[u]; if (!isFinite(r)) { $('uRes').textContent = 'no result'; $('uErr').textContent = ''; return; }
+  $('uRes').textContent = r.toFixed(3) + ' µg/mL';
+  var e = (r/sc.conc - 1)*100; $('uErr').textContent = (e >= 0 ? '+' : '') + e.toFixed(1) + ' % vs truth'; $('uErr').style.color = Math.abs(e) < 2 ? '#9fe3c1' : (e < 0 ? '#b9b3ff' : '#ff9fbc');
+}
+function renderShares(){
+  var h = '';
+  F.forEach(function(f,i){ h += '<div class="sh"><span>' + f.name + '</span><div class="tr"><i style="width:' + (dec.shares[i]*100).toFixed(1) + '%"></i></div><b>' + (dec.shares[i]*100).toFixed(1) + ' %</b></div>'; });
+  h += '<div class="sh inter"><span>Combinations</span><div class="tr"><i style="width:' + (dec.inter*100).toFixed(1) + '%"></i></div><b>' + (dec.inter*100).toFixed(1) + ' %</b></div>';
+  var el = $('shares'); var first = !el.children.length; el.innerHTML = h;
+  if (first) { var is = el.querySelectorAll('i'); is.forEach(function(i){ var w = i.style.width; i.style.width = '0'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ i.style.width = w; }); }); }); }
+}
+function rmse(st){ return Math.sqrt(st.sd*st.sd + Math.pow(st.p50 - sc.conc, 2)); }
+function renderSteps(){
+  if (!plan) return; var s0 = FP.stats(Array.from(res).filter(isFinite)), e0 = rmse(s0), h = '';
+  h += '<li><span class="n">0</span><span class="w">All 810 pipelines<small>median ' + s0.p50.toFixed(2) + ', P5–P95 ' + s0.p5.toFixed(2) + '–' + s0.p95.toFixed(2) + '</small></span><span class="m">error ' + e0.toFixed(3) + '<div class="mb"><i style="width:100%"></i></div></span></li>';
+  plan.steps.slice(0, 4).forEach(function(s, i){ var e = Math.sqrt(s.sd*s.sd + Math.pow(s.p50 - sc.conc, 2));
+    h += '<li><span class="n">' + (i+1) + '</span><span class="w">Lock ' + s.fork.toLowerCase() + ': ' + s.option + '<small>' + s.n + ' pipelines left · median ' + s.p50.toFixed(3) + ' · P5–P95 ' + s.p5.toFixed(2) + '–' + s.p95.toFixed(2) + '</small></span><span class="m">error ' + e.toFixed(3) + '<div class="mb"><i style="width:' + Math.max(1.5, 100*e/e0).toFixed(1) + '%"></i></div></span></li>'; });
+  $('steps').innerHTML = h;
+}
+function renderStory(){
+  if (!stA || !dec) return;
+  var bi = 0; dec.shares.forEach(function(s,i){ if (s > dec.shares[bi]) bi = i; });
+  var sop = res[FP.sopIndex()], sopE = (sop/sc.conc - 1)*100, ratio = (stA.sd/sc.conc)/(rep ? rep.rsd : NaN);
+  var lock = plan && plan.steps.length ? plan.steps[0] : null;
+  $('story').innerHTML = 'You analysed one sample with a true content of <b>' + sc.conc.toFixed(2) + ' µg/mL</b>, in synthetic data at Rs ' + sc.rs.toFixed(2) + '. The pipelines still alive report anything from <b>' + stA.min.toFixed(2) + '</b> to <b>' + stA.max.toFixed(2) + ' µg/mL</b>. Their spread is <b>' + (isFinite(ratio) ? (ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)) + '×' : 'many times') + '</b> the scatter of repeat injections' + (ratio > 3 ? ', so a repeatability study would never reveal it.' : ': once the choices are locked, the noise is all that is left.') + ' The lab SOP (SG 7, ALS, 2 %, drop, area, 1/x) reports <b>' + sop.toFixed(2) + '</b>, which is ' + (sopE >= 0 ? '+' : '') + sopE.toFixed(1) + ' % from the truth. Its tight repeatability makes that bias look trustworthy. <b>' + F[bi].name + '</b> explains ' + Math.round(dec.shares[bi]*100) + ' % of the spread. ' + (lock ? 'Across all 810, locking <b>' + lock.fork.toLowerCase() + ' = ' + lock.option + '</b> alone shrinks the spread to ' + lock.p5.toFixed(2) + '–' + lock.p95.toFixed(2) + '.' : '') + (dec.shares[bi] > 0.6 ? ' The other choices barely matter here, so review time is better spent on this one.' : ' No single choice dominates here, so the combinations matter.');
+}
+
+// ---------------- fork pills ----------------
+function buildForkRows(){
+  var h = ''; F.forEach(function(f,i){ h += '<div class="forkrow"><span>' + f.name + '</span><div class="pills">' + f.opts.map(function(o,l){ return '<button class="pill' + (pruned[i][l] ? ' off' : ' on') + '" data-f="' + i + '" data-l="' + l + '" aria-pressed="' + (!pruned[i][l]) + '">' + o.label + '</button>'; }).join('') + '</div></div>'; });
+  $('forkRows').innerHTML = h;
+}
+$('forkRows').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; togglePrune(+b.dataset.f, +b.dataset.l); });
+function togglePrune(f, l){
+  var n = pruned[f].filter(function(x){ return !x; }).length;
+  if (!pruned[f][l] && n <= 1) { toast('Keep at least one option per choice'); return; }
+  pruned[f][l] = !pruned[f][l]; lastUser = performance.now(); buildForkRows(); analyse(); dirty = true;
+  if (!alive(sel)) { for (var u=0; u<NU; u++) if (alive(u)) { sel = u; break; } updateUni(); }
+}
+function applySop(){
+  if (!plan) return; pruned = F.map(function(f){ return f.opts.map(function(){ return false; }); });
+  plan.steps.slice(0, 3).forEach(function(s){ pruned[s.f] = F[s.f].opts.map(function(o,l){ return l !== s.l; }); });
+  buildForkRows(); analyse(); dirty = true;
+  for (var u=0; u<NU; u++) if (alive(u)) { sel = u; break; } pinned = true; updateUni();
+  toast('Three choices locked: ' + plan.steps.slice(0,3).map(function(s){ return s.option; }).join(' · '));
+  lastUser = performance.now();
+}
+$('bSop').onclick = applySop; $('bSop2').onclick = function(){ applySop(); $('scene').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block:'center'}); };
+$('bCopy').onclick = function(){
+  if (!plan) return; var t = 'Integration SOP (from a multiverse of 810 pipelines, Forking Paths):\n' + plan.steps.slice(0,3).map(function(s,i){ return (i+1) + '. ' + s.fork + ': ' + s.option; }).join('\n') + '\nSpread after locking: P5–P95 ' + plan.steps[2].p5.toFixed(2) + '–' + plan.steps[2].p95.toFixed(2) + ' µg/mL';
+  var done = function(){ toast('SOP text copied'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(t); done(); }); else { fallbackCopy(t); done(); }
+};
+function fallbackCopy(t){ var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch(e){} a.remove(); }
+var toastT; function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+
+// ---------------- controls ----------------
+function syncSliders(){ $('rRs').value = sc.rs; $('rRa').value = sc.ratio; $('rC').value = sc.conc; $('rN').value = sc.noise;
+  $('vRs').textContent = (+sc.rs).toFixed(2); $('vRa').textContent = (+sc.ratio) + ' ×'; $('vC').textContent = (+sc.conc).toFixed(1) + ' µg/mL'; $('vN').textContent = (+sc.noise).toFixed(2); }
+[['rRs','rs'],['rRa','ratio'],['rC','conc'],['rN','noise']].forEach(function(p){
+  $(p[0]).addEventListener('input', function(){ sc[p[1]] = +this.value; syncSliders(); lastUser = performance.now(); clearPresets(); request(); });
+});
+function clearPresets(){ document.querySelectorAll('#presets .pill[data-k]').forEach(function(b){ b.classList.remove('on'); }); }
+var PRE = {
+  shoulder: {rs:1.0, ratio:4, conc:3, noise:0.04, drift:1, curve:1.2, msg:'A shoulder: Rs 1.0, neighbour 4× larger'},
+  resolved: {rs:2.2, ratio:4, conc:3, noise:0.04, drift:1, curve:1.2, msg:'At Rs 2.2 the garden closes to a narrow beam'},
+  rider:    {rs:1.2, ratio:12, conc:3, noise:0.04, drift:1, curve:1.2, msg:'A small rider on the tail of a 12× neighbour'},
+  trace:    {rs:1.5, ratio:4, conc:0.6, noise:0.08, drift:1, curve:1.2, msg:'Near the LOQ, smoothing and thresholds start to matter'},
+  drift:    {rs:1.5, ratio:4, conc:3, noise:0.04, drift:3, curve:6, msg:'With strong drift, the baseline choice comes forward'}
+};
+document.querySelectorAll('#presets .pill[data-k]').forEach(function(b){ b.onclick = function(){
+  clearPresets(); b.classList.add('on'); var p = PRE[b.dataset.k]; Object.keys(p).forEach(function(k){ if (k !== 'msg') sc[k] = p[k]; });
+  pruned = F.map(function(f){ return f.opts.map(function(){ return false; }); }); buildForkRows(); syncSliders(); toast(p.msg); lastUser = performance.now(); pinned = false; sel = FP.sopIndex(); request(); }; });
+$('bNoise').onclick = function(){ sc.seed = (sc.seed * 7 + 13) % 997; toast('New noise on the sample and the standards'); request(); };
+
+// ---------------- the garden ----------------
+var cv = $('cG'), ctx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, L = null, dirty = true;
+var off = document.createElement('canvas'), octx = off.getContext('2d');
+function resize(){
+  var r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); off.width = cv.width; off.height = cv.height; layout(); dirty = true;
+}
+function layout(){
+  var narrow = W < 560;
+  var top = 34, chH = Math.max(110, H*(narrow ? 0.25 : 0.27));
+  var gTop = top + chH + (narrow ? 58 : 56), gBot = H - 18;
+  var x0 = narrow ? 12 : 24, axisX = W*(narrow ? 0.79 : 0.83), xs = [];
+  xs.push(x0); for (var i=0; i<F.length; i++) xs.push(x0 + (axisX - 26 - x0) * (i+0.62)/(F.length+0.2));
+  L = { narrow:narrow, chart:{x:x0+6, y:top, w:W - x0 - 18, h:chH}, gTop:gTop, gBot:gBot, xs:xs, axisX:axisX, densX:axisX+10, densW:W - axisX - 18 };
+  // node positions
+  L.nodes = F.map(function(f,i){ var n = f.opts.length, span = (gBot - gTop), gap = span / n;
+    return f.opts.map(function(o,l){ return {x:xs[i+1], y:gTop + gap*(l+0.5), band:Math.min(gap*0.62, 70)}; }); });
+}
+var rng = {lo:2, hi:3.4};
+function yOf(v){ return L.gBot - (v - rng.lo)/(rng.hi - rng.lo) * (L.gBot - L.gTop); }
+function targetRange(){
+  var v = []; for (var u=0; u<NU; u++) if (isFinite(res[u])) v.push(res[u]); if (!v.length) return;
+  v.sort(function(a,b){ return a-b; }); var lo = v[Math.floor(v.length*0.01)], hi = v[Math.ceil(v.length*0.99)-1];
+  lo = Math.min(lo, sc.conc); hi = Math.max(hi, sc.conc); var pad = Math.max((hi-lo)*0.08, sc.conc*0.03); return {lo:lo-pad, hi:hi+pad};
+}
+var rngFrom = {lo:2, hi:3.4}, rngTo = {lo:2, hi:3.4};
+var paths = null; // per-universe sampled polyline in CSS px
+function rankOffsets(){
+  // within each node, order paths by result so the bundle untangles toward the axis
+  var off = F.map(function(){ return new Float32Array(NU); });
+  F.forEach(function(f,i){ f.opts.forEach(function(o,l){ var ids = []; for (var u=0; u<NU; u++) if (ALL[u][i] === l) ids.push(u);
+    ids.sort(function(a,b){ var A = isFinite(shown[a]) ? shown[a] : 0, B = isFinite(shown[b]) ? shown[b] : 0; return B - A; });
+    ids.forEach(function(u,r){ off[i][u] = (r/(ids.length-1) - 0.5); }); }); });
+  return off;
+}
+var SEG = 10;
+function buildPaths(){
+  var offs = rankOffsets(), P = new Float32Array(NU * (F.length+1) * SEG * 2 + NU*2), ys = L.gTop + (L.gBot - L.gTop)/2;
+  paths = {P:P, stride:((F.length+1)*SEG + 1)*2};
+  for (var u=0; u<NU; u++){
+    var k = ALL[u], pts = [[L.xs[0], ys]];
+    for (var i=0; i<F.length; i++){ var nd = L.nodes[i][k[i]]; pts.push([nd.x, nd.y + offs[i][u]*nd.band]); }
+    var v = shown[u]; var yr = isFinite(v) ? Math.max(L.gTop-6, Math.min(L.gBot+6, yOf(v))) : L.gBot + 6;
+    pts.push([L.axisX, yr]);
+    var o = u*paths.stride, c = 0;
+    for (var s=0; s<pts.length-1; s++){
+      var a = pts[s], b = pts[s+1], mx = (a[0]+b[0])/2;
+      for (var j=0; j<SEG; j++){ var t = j/SEG, it = 1-t;
+        var x = it*it*it*a[0] + 3*it*it*t*mx + 3*it*t*t*mx + t*t*t*b[0];
+        var y = it*it*it*a[1] + 3*it*it*t*a[1] + 3*it*t*t*b[1] + t*t*t*b[1];
+        P[o + c++] = x; P[o + c++] = y; }
+    }
+    P[o + c++] = pts[pts.length-1][0]; P[o + c++] = pts[pts.length-1][1];
+  }
+}
+function drawGarden(){
+  buildPaths();
+  var g = octx; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
+  var n = paths.stride/2, al = aliveArr();
+  // pruned first, faint
+  g.lineWidth = 0.6; g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = 'rgba(201,211,245,0.035)';
+  g.beginPath(); for (var u=0; u<NU; u++){ if (al[u]) continue; var o = u*paths.stride; g.moveTo(paths.P[o], paths.P[o+1]); for (var j=1; j<n; j++) g.lineTo(paths.P[o+2*j], paths.P[o+2*j+1]); } g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.lineWidth = L.narrow ? 0.55 : 0.7;
+  // alive by colour buckets
+  var buckets = {};
+  for (u=0; u<NU; u++){ if (!al[u]) continue; var e = isFinite(shown[u]) ? shown[u]/sc.conc - 1 : 0; var key = Math.round(Math.max(-1, Math.min(1, e/0.25))*10); (buckets[key] = buckets[key] || []).push(u); }
+  var alpha = Math.min(0.5, 0.05 + 2 / Math.sqrt(al.filter(Boolean).length + 1)) * (L.narrow ? 0.6 : 1);
+  Object.keys(buckets).forEach(function(key){
+    g.strokeStyle = errColor(key/10*0.25, alpha); g.beginPath();
+    buckets[key].forEach(function(u){ var o = u*paths.stride; g.moveTo(paths.P[o], paths.P[o+1]); for (var j=1; j<n; j++) g.lineTo(paths.P[o+2*j], paths.P[o+2*j+1]); });
+    g.stroke(); });
+  g.globalCompositeOperation = 'source-over';
+}
+// particles
+var parts = []; for (var i=0; i<(innerWidth < 600 ? 150 : 280); i++) parts.push({u: (Math.random()*NU)|0, t: Math.random(), v: 0.0018 + Math.random()*0.0035});
+function pathPoint(u, t){ var n = paths.stride/2 - 1, f = t*n, j = Math.min(n-1, Math.floor(f)), r = f - j, o = u*paths.stride + 2*j;
+  return [paths.P[o] + (paths.P[o+2]-paths.P[o])*r, paths.P[o+1] + (paths.P[o+3]-paths.P[o+1])*r]; }
+
+function drawChrom(c){
+  var ch = L.chart, st = sampleTrace();
+  var mui = C.MU_A - FP.deltaForRs(sc.rs), t0 = Math.max(0, mui - 7), t1 = Math.min(59.9, C.MU_A + 11);
+  var i0 = Math.round(t0/C.DT), i1 = Math.round(t1/C.DT), ymin = Infinity, ymax = -Infinity;
+  for (var i=i0; i<=i1; i++){ ymin = Math.min(ymin, st.y[i]); ymax = Math.max(ymax, st.y[i]); }
+  var pad = (ymax-ymin)*0.08; ymin -= pad; ymax += pad*0.6;
+  var X = function(t){ return ch.x + (t - t0)/(t1 - t0)*ch.w; }, Y = function(v){ return ch.y + ch.h - (v - ymin)/(ymax - ymin)*ch.h; };
+  L.X = X; L.Y = Y; L.mui = mui; L.ymin = ymin; L.ymax = ymax;
+  // frame
+  c.fillStyle = 'rgba(255,255,255,0.035)'; roundRect(c, ch.x - 6, ch.y - 4, ch.w + 12, ch.h + 10, 14); c.fill();
+  // geometry of the selected universe
+  var m = st.m;
+  if (m){
+    var a = m.g.resolved ? m.g.start : m.g.valley, b = m.g.end;
+    c.beginPath();
+    if (m.skim){ var sk = m.skim; for (i=sk.v; i<=sk.j; i++) c.lineTo(X(i*C.DT), Y(m.ys[i])); for (i=sk.j; i>=sk.v; i--) c.lineTo(X(i*C.DT), Y(m.bl[i] + m.r[sk.v] + sk.m*(i - sk.v))); }
+    else if (m.fit){ var p = m.fit.p, two = m.fit.two; for (i=m.fit.i0; i<=m.fit.i1; i++){ var tt = i*C.DT; c.lineTo(X(tt), Y(m.bl[i] + (two ? p[2]*FP.emg(tt,p[3],p[4],p[5]) : p[0]*FP.emg(tt,p[1],p[2],p[3])))); } for (i=m.fit.i1; i>=m.fit.i0; i--) c.lineTo(X(i*C.DT), Y(m.bl[i])); }
+    else { for (i=a; i<=b; i++) c.lineTo(X(i*C.DT), Y(m.ys[i])); for (i=b; i>=a; i--) c.lineTo(X(i*C.DT), Y(m.bl[i])); }
+    c.closePath(); var gr = c.createLinearGradient(0, ch.y, 0, ch.y+ch.h); gr.addColorStop(0, 'rgba(224,82,126,0.75)'); gr.addColorStop(1, 'rgba(138,124,240,0.35)'); c.fillStyle = gr; c.fill();
+    if (m.fit && m.fit.two){ var p2 = m.fit.p; c.strokeStyle = 'rgba(201,211,245,0.65)'; c.setLineDash([3,3]); c.lineWidth = 1; c.beginPath(); for (i=m.fit.i0; i<=m.fit.i1; i++){ var t2 = i*C.DT; c.lineTo(X(t2), Y(m.bl[i] + p2[0]*FP.emg(t2,p2[1],p2[4],p2[5]))); } c.stroke(); c.setLineDash([]); }
+    // baseline
+    c.strokeStyle = '#f0954a'; c.lineWidth = 1.6; c.beginPath(); for (i=i0; i<=i1; i++) c.lineTo(X(i*C.DT), Y(m.bl[i])); c.stroke();
+    if (!m.g.resolved && !m.fit){ c.strokeStyle = '#ffc9da'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(m.g.valley*C.DT), Y(m.bl[m.g.valley])); c.lineTo(X(m.g.valley*C.DT), Y(m.ys[m.g.valley])); c.stroke(); }
+  }
+  // trace
+  c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 1.3; c.beginPath(); for (i=i0; i<=i1; i++) c.lineTo(X(i*C.DT), Y(st.y[i])); c.stroke();
+  // drag handle on the neighbour apex
+  var hiI = Math.round(mui/C.DT), hx = X(mui + 0.35), hy = Y(st.y[Math.min(i1, hiI + 4)]);
+  L.handle = {x:hx, y:hy};
+  c.fillStyle = dragging ? '#ffc9da' : 'rgba(255,201,218,0.9)'; c.beginPath(); c.arc(hx, hy, 7, 0, 6.283); c.fill();
+  c.strokeStyle = '#0b1f4b'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#c9d3f5'; c.font = '500 11px Inter, sans-serif'; c.textAlign = 'left';
+  c.fillText(L.narrow ? 'drag' : 'neighbour · drag me', hx + 12, Math.max(ch.y + 12, hy - 4));
+  c.textAlign = 'center'; c.fillStyle = '#ffc9da'; c.fillText('analyte', X(C.MU_A + 0.7), Math.min(ch.y + ch.h - 6, Y(st.y[Math.round((C.MU_A+0.7)/C.DT)]) - 8));
+  c.font = '400 ' + (L.narrow ? 9.5 : 11) + 'px Inter, sans-serif'; c.fillStyle = 'rgba(201,211,245,0.75)'; c.textAlign = 'left'; c.fillText((L.narrow ? 'synthetic sample · Rs ' : 'sample chromatogram · synthetic · Rs ') + sc.rs.toFixed(2), ch.x, ch.y + ch.h + 19);
+  c.textAlign = 'right'; c.fillText(L.narrow ? 'orange baseline · rose area' : 'orange = baseline · rose = the area this pipeline reports', ch.x + ch.w, ch.y + ch.h + 19);
+}
+function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function sampleTrace(){
+  var key = [sc.rs, sc.ratio, sc.conc, sc.noise, sc.drift, sc.curve, sc.seed].join('|');
+  if (key !== sampleKey){ sampleKey = key; sample = {y: FP.makeTrace(sc, sc.conc, true, sc.seed), mk:-1}; }
+  if (sample.mk !== sel){ var k = ALL[sel], ids = k.map(function(v,f){ return F[f].opts[v].id; }); sample.m = FP.measure(sample.y, ids[0], ids[1], ids[2], ids[3], true); sample.mk = sel; }
+  return sample;
+}
+var SHORT = {'Two-point':'2-pt','Polynomial':'Poly','EMG fit':'Fit','Quadratic':'Quad','Through 0':'0','Linear':'Lin','Height':'Ht','0.5 %':'0.5','2 %':'2','5 %':'5','SG 7':'7','SG 15':'15'};
+function drawLabels(c){
+  var al = aliveArr();
+  c.textAlign = 'center'; c.font = (L.narrow ? '600 9px' : '600 10.5px') + ' Inter, sans-serif';
+  // root
+  var ry = L.gTop + (L.gBot - L.gTop)/2;
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(L.xs[0], ry, 5, 0, 6.283); c.fill();
+  F.forEach(function(f,i){
+    c.fillStyle = 'rgba(255,201,218,0.95)'; c.font = (L.narrow ? '600 8.5px' : '600 10px') + ' Inter, sans-serif';
+    c.fillText(L.narrow ? f.name.replace('Start / stop','Stop').replace('Calibrate','Calib.').replace('Baseline','Base').replace('Measure','Meas.') : f.name, L.xs[i+1], L.gTop - 14);
+    f.opts.forEach(function(o,l){ var nd = L.nodes[i][l], off = pruned[i][l], on = ALL[sel] && ALL[sel][i] === l;
+      c.font = (L.narrow ? '500 9px' : '500 11px') + ' Inter, sans-serif';
+      var lab = L.narrow ? (SHORT[o.label] || o.label) : o.label; var tw = c.measureText(lab).width + (L.narrow ? 10 : 16), th = L.narrow ? 16 : 20;
+      nd.hit = {x:nd.x - tw/2, y:nd.y - th/2, w:tw, h:th};
+      c.fillStyle = off ? 'rgba(11,31,75,0.85)' : (on ? 'rgba(255,255,255,0.96)' : 'rgba(11,31,75,0.78)');
+      roundRect(c, nd.hit.x, nd.hit.y, tw, th, th/2); c.fill();
+      c.strokeStyle = off ? 'rgba(201,211,245,0.25)' : (on ? '#fff' : 'rgba(255,201,218,0.55)'); c.lineWidth = 1; c.stroke();
+      c.fillStyle = off ? 'rgba(201,211,245,0.4)' : (on ? '#0b1f4b' : '#fff'); c.fillText(lab, nd.x, nd.y + (L.narrow ? 3 : 4));
+      if (off){ c.strokeStyle = 'rgba(201,211,245,0.5)'; c.beginPath(); c.moveTo(nd.hit.x + 5, nd.y); c.lineTo(nd.hit.x + tw - 5, nd.y); c.stroke(); }
+    });
+  });
+}
+function drawAxis(c){
+  var ax = L.axisX; c.strokeStyle = 'rgba(201,211,245,0.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(ax, L.gTop); c.lineTo(ax, L.gBot); c.stroke();
+  c.fillStyle = 'rgba(201,211,245,0.8)'; c.font = (L.narrow ? '400 9px' : '400 10.5px') + ' Inter, sans-serif'; c.textAlign = 'left';
+  var step = niceStep((rng.hi - rng.lo)/5);
+  for (var v = Math.ceil(rng.lo/step)*step; v <= rng.hi; v += step){ var y = yOf(v); c.fillRect(ax - 3, y, 6, 1); c.fillText(v.toFixed(step < 0.1 ? 2 : 1), ax + 5, y - 3); }
+  c.fillStyle = 'rgba(255,201,218,0.95)'; c.font = '600 ' + (L.narrow ? 9 : 10) + 'px Inter, sans-serif'; c.fillText('µg/mL', ax - 4, L.gTop - 14);
+  // density of alive results
+  var al = aliveArr(), v2 = []; for (var u=0; u<NU; u++) if (al[u] && isFinite(shown[u])) v2.push(shown[u]);
+  if (v2.length > 1){
+    var nb = 120, dens = new Float32Array(nb), sd = FP.stats(v2).sd, bw = Math.max((rng.hi - rng.lo)/90, 1.06*sd*Math.pow(v2.length, -0.2)*0.35), mx = 0;
+    for (var b=0; b<nb; b++){ var y0 = rng.lo + (b+0.5)/nb*(rng.hi - rng.lo), s = 0; for (var q=0; q<v2.length; q++){ var z = (v2[q]-y0)/bw; s += Math.exp(-0.5*z*z); } dens[b] = s; if (s > mx) mx = s; }
+    var gx = L.densX, gw = L.densW; var gr = c.createLinearGradient(gx, 0, gx + gw, 0); gr.addColorStop(0, 'rgba(224,82,126,0.85)'); gr.addColorStop(1, 'rgba(138,124,240,0.25)');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(gx, L.gBot);
+    for (b=0; b<nb; b++){ var yy = L.gBot - (b+0.5)/nb*(L.gBot - L.gTop); c.lineTo(gx + dens[b]/mx*gw, yy); }
+    c.lineTo(gx, L.gTop); c.closePath(); c.fill();
+  }
+  // truth
+  var ty = yOf(sc.conc); c.strokeStyle = '#ffc9da'; c.setLineDash([4,4]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(L.xs[F.length] + 30, ty); c.lineTo(W - 8, ty); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#ffc9da'; c.textAlign = 'right'; c.font = '600 ' + (L.narrow ? 9 : 10.5) + 'px Inter, sans-serif'; c.fillText('truth ' + sc.conc.toFixed(2), W - 10, ty - 5);
+  // repeatability bracket around the SOP result
+  if (rep){ var si = FP.sopIndex(), sy = yOf(shown[si]); var h2 = Math.max(2, Math.abs(yOf(shown[si] + 2*rep.sd) - sy));
+    c.fillStyle = '#e0527e'; c.fillRect(ax - 8, sy - h2, 4, 2*h2); c.font = '600 ' + (L.narrow ? 8.5 : 10) + 'px Inter, sans-serif'; c.textAlign = 'right'; var lt = L.narrow ? 'SOP ±2s' : 'lab SOP · repeat injections ±2s', lw = c.measureText(lt).width; c.fillStyle = 'rgba(7,20,51,0.88)'; roundRect(c, ax - 18 - lw, sy - 8, lw + 10, 16, 8); c.fill(); c.fillStyle = '#ff9fbc'; c.fillText(lt, ax - 13, sy + 3.5); }
+}
+function niceStep(x){ var p = Math.pow(10, Math.floor(Math.log10(x))), m = x/p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10)*p; }
+function drawSel(c, u, strong){
+  if (u < 0 || !paths) return; var n = paths.stride/2, o = u*paths.stride;
+  c.lineWidth = strong ? 2.4 : 1.6; c.strokeStyle = strong ? '#fff' : 'rgba(255,255,255,0.7)'; c.shadowColor = '#ffc9da'; c.shadowBlur = 12;
+  c.beginPath(); c.moveTo(paths.P[o], paths.P[o+1]); for (var j=1; j<n; j++) c.lineTo(paths.P[o+2*j], paths.P[o+2*j+1]); c.stroke(); c.shadowBlur = 0;
+  var ex = paths.P[o+2*(n-1)], ey = paths.P[o+2*(n-1)+1]; c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 4, 0, 6.283); c.fill();
+}
+
+var last = performance.now(), tourT = 0;
+function frame(now){
+  var dt = Math.min(50, now - last); last = now;
+  if (!W) resize();
+  if (tAnim < 1){ tAnim = Math.min(1, tAnim + dt/(reduce ? 1 : 750)); var e = 1 - Math.pow(1 - tAnim, 3);
+    if (tAnim === dt/750 || !rngTo._set){}
+    for (var u=0; u<NU; u++) shown[u] = from[u] + (res[u] - from[u])*e;
+    var tr = targetRange(); if (tr){ if (!rngTo || rngTo.lo !== tr.lo || rngTo.hi !== tr.hi){ rngFrom = {lo:rng.lo, hi:rng.hi}; rngTo = tr; } rng.lo = rngFrom.lo + (rngTo.lo - rngFrom.lo)*e; rng.hi = rngFrom.hi + (rngTo.hi - rngFrom.hi)*e; }
+    dirty = true; if (tAnim >= 1) { rngFrom = {lo:rng.lo, hi:rng.hi}; }
+  }
+  if (dirty && isFinite(shown[0])) { drawGarden(); dirty = false; }
+  // auto-tour: wander through pipelines until the person takes over
+  if (!pinned && hover < 0 && now - lastUser > 6000 && !reduce){ tourT += dt; if (tourT > 2200){ tourT = 0; var tries = 0, u2; do { u2 = (Math.random()*NU)|0; } while (!alive(u2) && tries++ < 50); sel = u2; updateUni(); } }
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  if (paths){
+    ctx.drawImage(off, 0, 0, W, H);
+    // particles
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i=0; i<parts.length; i++){ var p = parts[i]; p.t += p.v*(dt/16);
+      if (p.t >= 1 || !alive(p.u)){ p.t = 0; var tries2 = 0; do { p.u = (Math.random()*NU)|0; } while (!alive(p.u) && tries2++ < 40); }
+      var pt = pathPoint(p.u, p.t), e2 = isFinite(shown[p.u]) ? shown[p.u]/sc.conc - 1 : 0;
+      ctx.fillStyle = errColor(e2, 0.9); ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.6 + p.t*0.9, 0, 6.283); ctx.fill(); }
+    ctx.globalCompositeOperation = 'source-over';
+    drawAxis(ctx); drawSel(ctx, sel, true); if (hover >= 0 && hover !== sel) drawSel(ctx, hover, false); drawLabels(ctx);
+  }
+  if (L) drawChrom(ctx);
+  requestAnimationFrame(frame);
+}
+
+// interaction
+var dragging = false, dragStart = null;
+function pos(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+function nearestPath(p){
+  if (!paths || p.y < L.gTop - 8 || p.x < L.xs[0] || p.x > L.axisX + 2) return -1;
+  var n = paths.stride/2, best = -1, bd = 14, al = aliveArr();
+  for (var u=0; u<NU; u++){ if (!al[u]) continue; var o = u*paths.stride;
+    // binary search on x
+    var lo = 0, hi = n-1; while (hi - lo > 1){ var mid = (lo+hi)>>1; if (paths.P[o+2*mid] < p.x) lo = mid; else hi = mid; }
+    var x0 = paths.P[o+2*lo], x1 = paths.P[o+2*hi], t = x1 > x0 ? (p.x - x0)/(x1 - x0) : 0, y = paths.P[o+2*lo+1] + (paths.P[o+2*hi+1] - paths.P[o+2*lo+1])*t;
+    var d = Math.abs(y - p.y); if (d < bd){ bd = d; best = u; } }
+  return best;
+}
+function hitNode(p){ for (var i=0; i<F.length; i++) for (var l=0; l<F[i].opts.length; l++){ var h = L.nodes[i][l].hit; if (h && p.x >= h.x - 3 && p.x <= h.x + h.w + 3 && p.y >= h.y - 3 && p.y <= h.y + h.h + 3) return [i,l]; } return null; }
+cv.addEventListener('pointerdown', function(e){
+  var p = pos(e); lastUser = performance.now();
+  if (L.handle && Math.hypot(p.x - L.handle.x, p.y - L.handle.y) < 22){ dragging = true; dragStart = {x:p.x, y:p.y, rs:sc.rs, ratio:sc.ratio}; cv.setPointerCapture(e.pointerId); e.preventDefault(); clearPresets(); return; }
+  var nd = hitNode(p); if (nd){ togglePrune(nd[0], nd[1]); return; }
+  var u = nearestPath(p); if (u >= 0){ sel = u; pinned = true; updateUni(); }
+  else if (p.y > L.gTop) { pinned = false; }
+});
+cv.addEventListener('pointermove', function(e){
+  var p = pos(e);
+  if (dragging){
+    var tNew = L.mui + (p.x - dragStart.x)/L.chart.w*( (C.MU_A + 11) - Math.max(0, L.mui - 7) );
+    var rsN = Math.max(0.7, Math.min(3, (C.MU_A - tNew)/(4*Math.sqrt(C.SIG*C.SIG + C.TAU*C.TAU))));
+    var ratioN = Math.max(1, Math.min(12, dragStart.ratio * Math.exp(-(p.y - dragStart.y)/90)));
+    sc.rs = Math.round(rsN*100)/100; sc.ratio = Math.round(ratioN*2)/2; dragStart.x = p.x; dragStart.y = p.y; dragStart.ratio = sc.ratio; syncSliders(); request(); lastUser = performance.now(); return;
+  }
+  if (e.pointerType === 'mouse'){ var nd = hitNode(p); cv.style.cursor = nd || (L.handle && Math.hypot(p.x - L.handle.x, p.y - L.handle.y) < 22) ? 'pointer' : 'crosshair';
+    var u = nd ? -1 : nearestPath(p); hover = u; if (u >= 0 && !pinned){ sel = u; updateUni(); lastUser = performance.now(); } }
+});
+cv.addEventListener('pointerup', function(){ dragging = false; });
+cv.addEventListener('pointerleave', function(){ hover = -1; });
+window.addEventListener('resize', function(){ resize(); drawSpec(); drawTrumpet(); });
+
+// ---------------- specification curve ----------------
+function setupCanvas(c){ var r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(r.width*d); c.height = Math.round(r.height*d); var g = c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return {g:g, w:r.width, h:r.height}; }
+function drawSpec(){
+  var cs = $('cSpec'); if (!cs || !isFinite(res[0])) return; var S = setupCanvas(cs), g = S.g, w = S.w, h = S.h, narrow = w < 560;
+  var lm = narrow ? 70 : 128, rm = 14, top = 16, curveH = h*0.46, gridTop = top + curveH + 22, rows = []; F.forEach(function(f,i){ f.opts.forEach(function(o,l){ rows.push([i,l,o.label]); }); });
+  var rowH = (h - gridTop - 10)/rows.length, al = aliveArr();
+  var order = []; for (var u=0; u<NU; u++) if (isFinite(res[u])) order.push(u); order.sort(function(a,b){ return res[a]-res[b]; });
+  var vals = order.map(function(u){ return res[u]; }), lo = Math.min(vals[0], sc.conc), hi = Math.max(vals[vals.length-1], sc.conc), pad = (hi-lo)*0.06 || 0.1; lo -= pad; hi += pad;
+  var X = function(i){ return lm + i/(order.length-1)*(w - lm - rm); }, Y = function(v){ return top + curveH - (v-lo)/(hi-lo)*curveH; };
+  g.fillStyle = '#c9d3f5'; g.font = '400 10px Inter, sans-serif'; g.textAlign = 'right';
+  var st = niceStep((hi-lo)/4); for (var v = Math.ceil(lo/st)*st; v <= hi; v += st){ g.fillStyle = 'rgba(201,211,245,0.12)'; g.fillRect(lm, Y(v), w-lm-rm, 1); g.fillStyle = '#c9d3f5'; g.fillText(v.toFixed(st < 0.1 ? 2 : 1), lm - 6, Y(v) + 3); }
+  g.save(); g.translate(12, top + curveH/2); g.rotate(-Math.PI/2); g.textAlign = 'center'; g.fillStyle = '#ffc9da'; g.fillText('result, µg/mL', 0, 0); g.restore();
+  g.strokeStyle = '#ffc9da'; g.setLineDash([4,4]); g.beginPath(); g.moveTo(lm, Y(sc.conc)); g.lineTo(w-rm, Y(sc.conc)); g.stroke(); g.setLineDash([]);
+  order.forEach(function(u,i){ g.fillStyle = errColor(res[u]/sc.conc - 1, al[u] ? 0.95 : 0.12); g.beginPath(); g.arc(X(i), Y(res[u]), narrow ? 1.3 : 1.7, 0, 6.283); g.fill(); });
+  var si = order.indexOf(FP.sopIndex()); if (si >= 0){ g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(si), Y(res[order[si]]), 5, 0, 6.283); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.font = '600 10px Inter, sans-serif'; g.fillText('lab SOP', X(si) + 8, Y(res[order[si]]) - 6); }
+  // grid
+  var prevF = -1;
+  rows.forEach(function(r, ri){ var y = gridTop + ri*rowH;
+    if (r[0] !== prevF){ prevF = r[0]; g.fillStyle = 'rgba(255,201,218,0.9)'; g.font = '600 9.5px Inter, sans-serif'; g.textAlign = 'left'; if (ri) { g.fillStyle = 'rgba(201,211,245,0.12)'; g.fillRect(4, y - 1, w - 8, 1); } }
+    g.fillStyle = pruned[r[0]][r[1]] ? 'rgba(201,211,245,0.35)' : '#c9d3f5'; g.font = '400 ' + (narrow ? 8.5 : 10) + 'px Inter, sans-serif'; g.textAlign = 'right';
+    g.fillText((narrow ? '' : ['Smooth','Baseline','Start','Split','Measure','Calib.'][r[0]] + ' · ') + r[2], lm - 6, y + rowH*0.72);
+    order.forEach(function(u,i){ if (ALL[u][r[0]] === r[1]){ g.fillStyle = errColor(res[u]/sc.conc - 1, al[u] ? 0.85 : 0.1); g.fillRect(X(i) - 0.6, y + 1, Math.max(1, (w-lm-rm)/order.length + 0.3), Math.max(1, rowH - 2)); } });
+  });
+}
+
+// ---------------- trumpet ----------------
+function drawTrumpet(){
+  var c = $('cTr'); if (!c) return; var S = setupCanvas(c), g = S.g, w = S.w, h = S.h;
+  var lm = 50, rm = 16, top = 18, bm = 34;
+  if (!sweepData){ g.fillStyle = '#c9d3f5'; g.font = '400 13px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Running 13 multiverses…', w/2, h/2); return; }
+  var lo = 0, hi = sc.conc*1.6, X = function(r){ return lm + (r - 0.6)/(2.4)*(w - lm - rm); }, Y = function(v){ return top + (h - top - bm)*(1 - (Math.max(lo, Math.min(hi, v)) - lo)/(hi - lo)); };
+  g.font = '400 10px Inter, sans-serif'; var st = niceStep((hi-lo)/5);
+  for (var v = 0; v <= hi + 1e-9; v += st){ g.fillStyle = 'rgba(201,211,245,0.1)'; g.fillRect(lm, Y(v), w-lm-rm, 1); g.fillStyle = '#c9d3f5'; g.textAlign = 'right'; g.fillText(v.toFixed(1), lm - 6, Y(v) + 3); }
+  for (var r = 0.6; r <= 3.0001; r += 0.4){ g.textAlign = 'center'; g.fillStyle = '#c9d3f5'; g.fillText(r.toFixed(1), X(r), h - bm + 16); }
+  g.fillStyle = '#ffc9da'; g.fillText('resolution Rs', (lm + w - rm)/2, h - 4);
+  function band(k0, k1, col){ g.fillStyle = col; g.beginPath(); sweepData.forEach(function(d,i){ var x = X(d.rs), y = Y(d.mv[k1]); i ? g.lineTo(x,y) : g.moveTo(x,y); }); for (var i = sweepData.length-1; i >= 0; i--){ var d = sweepData[i]; g.lineTo(X(d.rs), Y(d.mv[k0])); } g.closePath(); g.fill(); }
+  band('p5','p95','rgba(138,124,240,0.30)'); band('p25','p75','rgba(138,124,240,0.62)');
+  g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); sweepData.forEach(function(d,i){ var x = X(d.rs), y = Y(d.mv.p50); i ? g.lineTo(x,y) : g.moveTo(x,y); }); g.stroke();
+  g.fillStyle = 'rgba(224,82,126,0.9)'; g.beginPath(); sweepData.forEach(function(d,i){ var x = X(d.rs), y = Y(d.rep.mean + 2*d.rep.sd); i ? g.lineTo(x,y) : g.moveTo(x,y); }); for (var i = sweepData.length-1; i >= 0; i--){ var d = sweepData[i]; g.lineTo(X(d.rs), Y(d.rep.mean - 2*d.rep.sd)); } g.closePath(); g.fill();
+  g.strokeStyle = '#ffc9da'; g.setLineDash([4,4]); g.beginPath(); g.moveTo(lm, Y(sc.conc)); g.lineTo(w - rm, Y(sc.conc)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.moveTo(X(2), top); g.lineTo(X(2), h - bm); g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Rs 2.0', X(2) + 5, top + 10);
+  var cx = X(Math.max(0.6, Math.min(3, sc.rs))); g.fillStyle = '#ffc9da'; g.beginPath(); g.arc(cx, h - bm, 5, 0, 6.283); g.fill(); g.fillText('you', cx + 8, h - bm - 6);
+  // where does the multiverse fall inside ±5 %?
+  var ok = sweepData.find(function(d){ return d.mv.p5 > sc.conc*0.95 && d.mv.p95 < sc.conc*1.05; });
+  $('trNote').textContent = ok ? ('Every middle-90 % pipeline lands within ±5 % from Rs ' + ok.rs.toFixed(1)) : 'The pipelines never all agree within ±5 % in this range';
+}
+$('cTr').addEventListener('click', function(e){ var r = this.getBoundingClientRect(), x = e.clientX - r.left; var rs = 0.6 + (x - 50)/(r.width - 66)*2.4; sc.rs = Math.round(Math.max(0.7, Math.min(3, rs))*20)/20; syncSliders(); clearPresets(); request(); toast('Resolution set to ' + sc.rs.toFixed(2)); });
+
+// ---------------- start ----------------
+buildForkRows(); syncSliders(); resize(); request(); requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

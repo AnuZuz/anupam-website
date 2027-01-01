@@ -1,0 +1,801 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Contrail Dodge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: navy stage = an 800 km vertical slice of the upper troposphere; an airliner flies through live humidity and leaves real Schmidt–Appleman contrails; frosted cards tell the story; navy panels hold the physics diagram and the fleet view. Single light look by design (his website). */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b;--ok:#2f8f63;--pink:#ffc9da;--mist:#c9d3f5;--warn:#c0392b;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.bl1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.bl2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.bl3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+header{padding-block:46px 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:34px;gap:18px}}
+.eyebrow{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.9rem,8.5vw,6.2rem);line-height:.95;margin:.18em 0 .16em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:650px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.95rem;max-width:470px;justify-self:end}
+.quote b{display:block;font-size:1.15rem;font-weight:300;color:var(--ink);margin-bottom:4px}
+@media(max-width:860px){.quote{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+@media(max-width:960px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0;aspect-ratio:16/10.5;max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+@media(max-width:960px){.scene{aspect-ratio:16/11}}
+@media(max-width:600px){.scene{aspect-ratio:1/1.12}}
+#cS{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);white-space:nowrap}
+.hud em{font-style:normal;font-size:.74rem;color:var(--mist);text-align:right;white-space:nowrap}
+@media(max-width:600px){.hud em{display:none}.toast{font-size:.74rem;padding:6px 12px;top:34px}.mode{font-size:.7rem;padding:5px 10px}}
+.modes{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+.mode{border:1px solid #ffffff2a;background:#0b1f4bcc;color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:.76rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mode .sh{display:none}@media(max-width:600px){.mode .lg{display:none}.mode .sh{display:inline}}
+.mode.on{background:#fff;color:var(--ink);border-color:#fff}
+.mode:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.toast{position:absolute;left:50%;top:40px;transform:translate(-50%,-10px);background:linear-gradient(120deg,#ffe2b8,#ffc9da);color:#3a1530;border-radius:99px;padding:8px 18px;font-size:.84rem;font-weight:600;opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100% - 24px);text-align:center;box-shadow:0 10px 30px -8px #e0527e88}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tip{position:absolute;pointer-events:none;background:#0b1f4bf0;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:8px 12px;font-size:.74rem;line-height:1.45;transform:translate(-50%,calc(-100% - 14px));width:max-content;max-width:230px;opacity:0;transition:opacity .2s}
+.tip.show{opacity:1}.tip b{color:var(--pink);font-weight:600}
+.panel{padding:18px 18px 16px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:960px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}.panel .full{grid-column:1/-1}}
+.plbl{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:9px 13px;min-width:0}
+.stat strong{display:block;font-size:1.6rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--mist);font-size:.72rem;line-height:1.3;display:block}
+.stat.hi{background:linear-gradient(120deg,#e0527e33,#5b5bd633);border-color:#ffc9da55}
+.stat.hi strong{font-size:2.3rem}
+.verdict{font-size:.76rem;color:var(--mist);margin-top:4px;line-height:1.4}
+.pbtn{display:flex;gap:8px;flex-wrap:wrap}
+.go{border:0;background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;box-shadow:0 10px 26px -10px #e0527e}
+.ghost{border:1px solid #ffffff3a;background:transparent;color:#fff;border-radius:99px;padding:9px 14px;font:inherit;font-size:.82rem;cursor:pointer}
+.go:focus-visible,.ghost:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:12px;margin-top:16px}
+@media(max-width:1000px){.controls{grid-template-columns:1fr 1fr}.controls .wide{grid-column:1/-1}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{white-space:nowrap;font-size:1.08rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.navy input[type=range]{background:linear-gradient(90deg,#ffc9da,#8a7cf0)}
+.hint{font-size:.74rem;color:var(--soft);margin-top:6px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.navy .pill{background:#ffffff10;color:#fff;border-color:#ffffff30}.navy .pill.on{background:#fff;color:var(--ink)}
+
+section{padding-top:60px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 18px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:780px;margin:-6px 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot .v{font-size:2.9rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.spot small{color:var(--pink);letter-spacing:.18em;text-transform:uppercase;font-size:.64rem}
+.story{font-size:1.05rem;color:var(--ink);line-height:1.7;margin:0}
+.story b{font-weight:600}
+.eqbig{font-size:1.2rem;font-weight:300;line-height:1.5;margin:10px 0 6px;color:#fff}
+.navy{background:radial-gradient(120% 140% at 10% 0%,#1a3576 0%,#0b1f4b 50%,#071433 100%);color:#fff;border-radius:28px;padding:16px;min-width:0}
+.navy canvas{display:block;width:100%;border-radius:20px;background:#050d24}
+#cSac{aspect-ratio:16/10.5;cursor:grab;touch-action:none}
+#cPar{aspect-ratio:16/9;touch-action:pan-y}
+#cFleet{aspect-ratio:16/7.2}
+#cLor{aspect-ratio:1/1}
+@media(max-width:600px){#cSac{aspect-ratio:1/1}#cPar{aspect-ratio:4/3.4}#cFleet{aspect-ratio:16/10}}
+.mkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.72rem;color:var(--mist);margin-top:8px}
+.mkey i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.mkey .sq{width:10px;height:10px;border-radius:3px;vertical-align:-1px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kp div{border:1px solid #ffffff22;border-radius:16px;padding:10px 12px;min-width:0}
+.kp strong{display:block;font-size:1.3rem;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp span{font-size:.72rem;color:var(--mist);line-height:1.3;display:block}
+.navy .lbl{color:var(--mist)}.navy .lbl b{color:#fff}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.twin>div{border:1px solid var(--line);border-radius:18px;padding:10px 12px;background:#ffffff90;min-width:0}
+.twin strong{display:block;font-size:1.5rem;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.2}
+.twin span{font-size:.74rem;color:var(--soft);display:block;line-height:1.35}
+.fleetgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.fleetgrid{grid-template-columns:1fr}}
+@media(max-width:600px){#fleetKp{grid-template-columns:1fr 1fr!important}}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.okc{color:var(--ok);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:620px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:500}
+td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+a{color:var(--indigo)}
+footer{text-align:center;color:var(--soft);font-size:.78rem;padding-block:56px 40px}
+</style>
+
+<div class="bg" aria-hidden="true"><div class="blob bl1"></div><div class="blob bl2"></div><div class="blob bl3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Aviation and climate</div>
+  <h1>Contrail <b>Dodge</b></h1>
+  <p class="promise">Most of aviation's contrail warming comes from a few flights that cross thin, invisible layers of ice-supersaturated air. Fly through an 800 km slice of real upper-troposphere thermodynamics, paint the humidity yourself, and let an exact optimiser find the cheapest 2,000 ft that makes the trail vanish.</p>
+ </div>
+ <div class="quote"><b>About 2 % of flights caused 80 % of contrail forcing.</b>Teoh et al. 2020, Japanese airspace. Moving 1.7 % of flights by 2,000 ft cut it by 59 % for less than 0.1 % extra fuel.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cS" aria-label="Vertical slice of the sky, 800 km long, from flight level 250 to 430. Glowing regions are ice-supersaturated air. An airliner flies the route and leaves contrails. Drag to paint humidity or reshape the route."></canvas>
+  <div class="hud"><span id="hud">800 km · FL250–FL430 · live</span><em>drag to paint humid air · hover to read the air</em></div>
+  <div class="modes" role="group" aria-label="What dragging does">
+   <button class="mode on" data-m="wet"><span class="lg">Paint ice-supersaturated air</span><span class="sh">Paint humid air</span></button><button class="mode" data-m="dry"><span class="lg">Dry the air</span><span class="sh">Dry</span></button><button class="mode" data-m="route"><span class="lg">Reshape the route</span><span class="sh">Route</span></button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="tip" id="tip"></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="plbl full">This flight · 800 km</div>
+  <div class="stat hi full"><small>Persistent contrail left in the sky</small><strong id="sKm">—</strong><div class="verdict" id="sVerd"></div></div>
+  <div class="stat"><small>Extra fuel vs planned level</small><strong id="sFuel">—</strong></div>
+  <div class="stat"><small>Extra CO₂</small><strong id="sCO2">—</strong></div>
+  <div class="stat"><small>Break-even: worth it if 1 km of contrail outweighs</small><strong id="sBE">—</strong></div>
+  <div class="stat"><small>Contrail floor at ice saturation</small><strong id="sFloor">—</strong></div>
+  <div class="pbtn full"><button class="go" id="bDodge">Dodge the contrails</button><button class="ghost" id="bPlan">Fly the planned level</button></div>
+ </aside>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl">Engine efficiency η <b id="vEta">0.35</b></div><input type="range" id="rEta" min="20" max="45" value="35" aria-label="Overall propulsion efficiency of the engines"><div class="hint">Share of fuel energy that becomes thrust work. Newer engines are higher.</div></div>
+ <div class="card"><div class="lbl">Temperature vs ISA <b id="vDT">ISA +0 °C</b></div><input type="range" id="rDT" min="-15" max="15" value="0" aria-label="Temperature deviation from the standard atmosphere"><div class="hint">A warmer day lifts the floor below which no contrail can form.</div></div>
+ <div class="card"><div class="lbl">Value of 1 km of contrail <b id="vLam">5 kg fuel</b></div><input type="range" id="rLam" min="0" max="100" value="62" aria-label="How many kg of fuel one km of persistent contrail is worth avoiding"><div class="hint">Your exchange rate between warming from contrails and from extra fuel. The optimiser minimises fuel + this × contrail km.</div></div>
+ <div class="card wide"><div class="lbl">Try</div>
+  <div class="pills" id="presets"><button class="pill on" data-k="slab">One ice layer</button><button class="pill" data-k="sheets">Stacked thin sheets</button><button class="pill" data-k="warm">Humid but too warm</button><button class="pill" data-k="deep">Deep wet sky</button><button class="pill" data-k="dry">Dry day</button></div>
+  <div class="lbl" style="margin-top:12px">Planned level</div>
+  <div class="pills" id="levels"><button class="pill" data-l="340">FL340</button><button class="pill on" data-l="360">FL360</button><button class="pill" data-l="380">FL380</button></div>
+ </div>
+</div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g21">
+  <div class="card"><p class="story" id="story">The flight is running.</p></div>
+  <div class="card spot"><small>When a contrail can form</small><div class="eqbig">G = EI<sub>H₂O</sub> c<sub>p</sub> p ⁄ (ε Q (1 − η))</div><p>The exhaust cools by mixing with ambient air along a straight line in temperature and vapour pressure, with slope G. If that line ever crosses water saturation, droplets form and freeze: a contrail. It only survives if the ambient air is supersaturated with respect to ice. This is the Schmidt–Appleman criterion, as formulated by Schumann (1996).</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">A mixing cloud</span><h3>Your breath on a cold morning</h3><p>A contrail is not smoke. Hot, wet exhaust mixes with cold air, and somewhere along the way the mixture passes water saturation. Whether that happens is pure thermodynamics: pressure, temperature, humidity and how much heat leaves with the exhaust.</p></div>
+  <div class="card"><span class="tag">Counter-intuitive</span><h3>Better engines make more contrails</h3><p>A more efficient engine turns more fuel energy into thrust and sends less heat out of the nozzle, so its exhaust is cooler for the same water. The mixing line gets steeper and contrails form in warmer air. Drag the η slider and watch the floor come down.</p></div>
+  <div class="card"><span class="tag">Targeted, not blanket</span><h3>Thin layers, small moves</h3><p>Ice-supersaturated layers are typically about 500 m deep. Contrail warming therefore sits in a few flights, and a 2,000 ft change for those flights removes most of it. The decision is not "should aviation avoid contrails" but "which flights, and is this one worth it".</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Inside one <b>contrail</b></h2>
+ <p class="sub">The Schmidt–Appleman diagram for the air the aircraft is in right now. Drag the white point to set your own ambient air. The bright dot runs down the mixing line from the hot exhaust to the ambient air; it turns to ice where the line rises above water saturation.</p>
+ <div class="g21">
+  <div class="navy"><canvas id="cSac" aria-label="Schmidt–Appleman diagram: vapour pressure against temperature with the water and ice saturation curves and the exhaust mixing line"></canvas>
+   <div class="mkey"><span><i style="background:#9fb0ff"></i>water saturation</span><span><i style="background:#d8c9ff;opacity:.8"></i>ice saturation</span><span><i style="background:#ffc9da"></i>mixing line, slope G</span><span>◯ T<sub>LM</sub>, where the line just touches</span></div>
+   <div class="lbl" style="margin-top:12px">Pressure level <b id="vSacFL">FL360 · 227 hPa</b></div><input type="range" id="rSacFL" min="250" max="430" step="10" value="360" aria-label="Flight level of the diagram">
+   <div class="pills"><button class="pill on" id="bFollow">Follow the aircraft</button></div>
+  </div>
+  <div class="card spot"><small>The air at the point</small><div class="v" id="sacV">—</div><p id="sacTxt" style="margin-top:10px"></p>
+   <div class="kp"><div><strong id="sacG">—</strong><span>mixing-line slope G</span></div><div><strong id="sacT">—</strong><span>T<sub>LM</sub>, threshold in saturated air</span></div><div><strong id="sacRi">—</strong><span>relative humidity over ice</span></div><div><strong id="sacTC">—</strong><span>threshold at this humidity</span></div></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>The price of <b>dodging</b></h2>
+ <p class="sub">Every point is an exact optimum of the dynamic programme for one exchange rate between fuel and contrail. Together they form the Pareto front for this sky: how much contrail each extra kilogram of fuel can remove. The rose point is the route your exchange rate picks.</p>
+ <div class="g21">
+  <div class="navy"><canvas id="cPar" aria-label="Pareto front of extra fuel against persistent contrail km"></canvas>
+   <div class="mkey"><span><i class="sq" style="background:#ffc9da"></i>optimal routes</span><span><i class="sq" style="background:#e0527e"></i>your exchange rate</span><span><i class="sq" style="background:#fff"></i>planned level</span><span>- - equal total cost</span></div></div>
+  <div class="card"><h3 id="parH">—</h3><p id="parTxt"></p>
+   <div class="twin"><div><strong id="parA">—</strong><span>contrail removed by the cheapest move</span></div><div><strong id="parB">—</strong><span>fuel it costs, kg per km of contrail removed</span></div></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Two per cent of <b>flights</b></h2>
+ <p class="sub">400 synthetic flights, each through its own random sky built from published statistics of ice-supersaturated regions (thickness around 500 m, mean path length 150 km, exponential supersaturation). Bars are the persistent contrail km of each flight, sorted. Choose how many flights to re-route; each one gets its own optimised profile.</p>
+ <div class="navy">
+  <div class="fleetgrid">
+   <div><canvas id="cFleet" aria-label="Persistent contrail km per flight for 400 synthetic flights, sorted"></canvas>
+    <div class="lbl" style="margin-top:12px">Re-route the worst <b id="vTop">2 % of flights</b></div><input type="range" id="rTop" min="0" max="20" step="0.5" value="2" aria-label="Share of flights to re-route"></div>
+   <div><canvas id="cLor" aria-label="Cumulative share of contrail km against share of flights"></canvas></div>
+  </div>
+  <div class="kp" style="grid-template-columns:repeat(4,minmax(0,1fr))" id="fleetKp">
+   <div><strong id="fA">—</strong><span>flights that leave any persistent contrail</span></div>
+   <div><strong id="fB">—</strong><span>of flights make 80 % of contrail km</span></div>
+   <div><strong id="fC">—</strong><span>contrail km removed</span></div>
+   <div><strong id="fD">—</strong><span>extra fuel for the whole fleet</span></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Where this thinking <b>lives</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">Flight planning</span><h3>A third cost next to fuel and time</h3><p>Dispatch already trades fuel against time with a cost index. Contrail avoidance adds a third term with a forecast attached. The hard part is not the optimiser but the humidity forecast: ice supersaturation is poorly resolved in weather models, so trials such as Google and American Airlines' 2023 test compared contrail outcomes from satellites.</p></div>
+  <div class="card"><span class="tag">Any skewed harm</span><h3>Find the 2 % first</h3><p>When harm is concentrated, a blanket rule wastes effort and a targeted one wins. The same structure shows up in out-of-spec batches, instrument downtime and contamination events in a lab: rank by contribution, then spend the effort where the curve is steep.</p></div>
+  <div class="card"><span class="tag">Decide with a front</span><h3>Show the trade, not one answer</h3><p>The exchange rate between a kilogram of CO₂ and a kilometre of contrail is still scientifically uncertain. A Pareto front lets a decision-maker see that across a wide range of rates the same small move is chosen, which makes the decision robust to the part nobody knows.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model</h3>
+   <ul>
+    <li><b>Atmosphere.</b> International Standard Atmosphere on pressure altitude (flight level), with a uniform deviation ΔT: <div class="eq">T = 288.15 − 0.0065 h + ΔT (h ≤ 11 km), 216.65 + ΔT above</div></li>
+    <li><b>Saturation.</b> Sonntag (1994) vapour pressure over water e<sub>w</sub>(T) and ice e<sub>i</sub>(T). Ambient humidity is capped at water saturation.</li>
+    <li><b>Mixing line.</b> <div class="eq">G = EI·c_p·p / (ε·Q·(1−η)),  EI = 1.23, c_p = 1004 J/kg/K, ε = 0.622, Q = 43.2 MJ/kg</div></li>
+    <li><b>Formation.</b> T<sub>LM</sub> solves de<sub>w</sub>/dT = G (Newton). A contrail forms if <div class="eq">T &lt; T_LM  and  e + G·(T_LM − T) ≥ e_w(T_LM)</div> and it persists if RH<sub>ice</sub> ≥ 100 %.</li>
+    <li><b>Fuel.</b> Cruise 3.0 kg/km at the planned level (A320-class order of magnitude). Off-level penalty fitted to Airbus figures for flying below optimum (≈ 5 % at 4,000 ft, ≈ 10 % at 8,000 ft), doubled above, capped 2,000 ft above plan: <div class="eq">p(d) = 0.0125·d² / √(d² + 1),  d in 1,000 ft</div> Climbing costs m g Δh / (0.3 Q) ≈ 15 kg per 1,000 ft at 65 t; descents earn nothing back.</li>
+    <li><b>Optimiser.</b> Exact dynamic programme over 40 segments of 20 km and 19 levels (1,000 ft), at most 2,000 ft change per segment, starting and ending at the planned level, minimising fuel + λ · persistent contrail km. The Pareto front sweeps λ from 0 to 100 kg/km.</li>
+    <li><b>Fleet.</b> Each synthetic sky has Poisson(1.4) ice-supersaturated regions with log-normal thickness (median 1,500 ft), exponential length (mean 150 km) and exponential supersaturation (mean 12 %), on a humid background, ISA ± 5 °C, planned level FL340–FL380. Computed in a Web Worker.</li>
+   </ul>
+   <h3 style="margin-top:12px">Assumptions and limits</h3>
+   <ul><li>Persistent contrail km stands in for climate effect. Real forcing also depends on day or night, sun angle, the cloud below, contrail lifetime and ice-crystal number; a daytime contrail can even cool. Wind, time, lateral re-routing, traffic and air-traffic-control limits are not modelled. Fuel figures are illustrative, not a specific aircraft. All skies on this page are synthetic; the fleet result echoes the published concentration but is not a measurement. Weather-model humidity at cruise level is the main real-world uncertainty.</li></ul>
+  </div>
+  <div class="card">
+   <h3>Verification (node, same code as the page)</h3>
+   <ul>
+    <li><span class="okc">✓</span> <b>Saturation.</b> e<sub>w</sub>(0 °C) = 611.21 Pa, e<sub>i</sub>(0 °C) = 611.15 Pa, e<sub>i</sub>(−40 °C) = 12.84 Pa, e<sub>w</sub>(−40 °C) = 19.03 Pa, matching standard tables.</li>
+    <li><span class="okc">✓</span> <b>T<sub>LM</sub>.</b> Newton solution equals a brute-force tangent search to 0.001 K at 200, 250 and 300 hPa for η = 0.2, 0.3, 0.4, and agrees with Schumann's (1996) published fit to 0.04 K (e.g. 250 hPa, η = 0.3: −41.90 °C vs −41.94 °C).</li>
+    <li><span class="okc">✓</span> <b>Formation test.</b> 20,000 random states (−70 to −30 °C, 180–320 hPa, η 0.2–0.45): the closed-form criterion agrees with a direct scan of the mixing line every 0.01 K in all cases.</li>
+    <li><span class="okc">✓</span> <b>Optimiser.</b> On 200 random 6-segment problems the dynamic programme matches exhaustive enumeration of every allowed profile; largest difference 6 × 10⁻¹⁴ kg.</li>
+    <li><span class="okc">✓</span> <b>Fuel fit.</b> 4.85 % at 4,000 ft and 9.92 % at 8,000 ft below optimum, against Airbus' ≈ 5 % and "more than 10 %". Climb 15.0 kg per 1,000 ft.</li>
+    <li><span class="okc">✓</span> <b>Fleet (seed 20261121, η 0.35, λ 5).</b> 34 of 400 flights leave a persistent contrail; 4.3 % of flights make 80 % of the contrail km. Re-routing the worst 2 % removes 58 % of contrail km for +0.021 % fleet fuel. Teoh et al. (2020) report 59 % for 1.7 % of flights with under 0.1 % fuel: the same shape, on synthetic skies.</li>
+    <li><span class="okc">✓</span> <b>A trap the check caught.</b> The first criterion disagreed with the scan in 3 % of random cases, all with air supersaturated over water. Such air would already be a liquid cloud, so humidity is now capped at water saturation.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Key references</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>Date</th><th>Reference</th><th>Used for</th></tr></thead>
+   <tbody>
+    <tr><td>1953</td><td>H. Appleman, the formation of exhaust condensation trails by jet aircraft, <i>Bull. Am. Meteorol. Soc.</i> 34, 14</td><td>origin of the criterion (with E. Schmidt, 1941)</td></tr>
+    <tr><td>1994</td><td>D. Sonntag, advancements in the field of hygrometry, <i>Meteorol. Z.</i> 3, 51</td><td>saturation vapour pressure</td></tr>
+    <tr><td>1996</td><td>U. Schumann, on conditions for contrail formation from aircraft exhausts, <i>Meteorol. Z.</i> 5, 4</td><td>G, T<sub>LM</sub>, eq. 31 fit</td></tr>
+    <tr><td>12 Feb 2020</td><td>R. Teoh, U. Schumann, A. Majumdar, M. Stettler, <a href="https://www.imperial.ac.uk/news/195294/small-altitude-changes-could-contrail-impact/">mitigating the climate forcing of aircraft contrails by small-scale diversions</a>, <i>Environ. Sci. Technol.</i></td><td>2 % / 80 %, 1.7 % → −59 %, &lt; 0.1 % fuel</td></tr>
+    <tr><td>2021</td><td>D. S. Lee et al., <a href="https://csl.noaa.gov/news/2020/287_0903.html">the contribution of global aviation to anthropogenic climate forcing for 2000 to 2018</a>, <i>Atmos. Environ.</i> 244, 117834</td><td>contrail cirrus ERF 57.4 vs CO₂ 34.3 mW m⁻² (2018)</td></tr>
+    <tr><td>accessed 21 Nov 2026</td><td>DLR, <a href="https://www.pa.op.dlr.de/issr/Cha3.html">ice-supersaturated regions: properties</a> (Gierens, Spichtinger et al.)</td><td>≈ 500 m thickness, 150 km path length, exponential RH<sub>ice</sub></td></tr>
+    <tr><td>accessed 21 Nov 2026</td><td>IVAO, <a href="https://wiki.ivao.aero/en/home/training/documentation/Optimum_altitude">optimum altitude</a>, citing Airbus A320 documentation</td><td>fuel penalty below optimum</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools · All skies, routes and fleets on this page are synthetic; the physics is real</footer>
+</div>
+
+<script id="coreSrc">
+/* Contrail Dodge – numerical core.
+   - ISA atmosphere (pressure altitude -> T, p), ISA deviation.
+   - Sonntag (1994) saturation vapour pressure over water and ice.
+   - Schmidt–Appleman criterion (Schumann 1996): mixing-line slope G, threshold T_LM, formation test.
+   - Persistence: SAC satisfied and RHi >= 100 %.
+   - Humidity field on a distance x flight-level grid, synthetic ISSR generator.
+   - Exact dynamic programme for the vertical profile minimising fuel + lambda * persistent-contrail km.
+   Works in browser, worker and node. */
+var CD = (function () {
+  var EI = 1.23, CP = 1004, EPS = 0.622, Q = 43.2e6;     // kg/kg, J/kg/K, -, J/kg
+  var FL_MIN = 250, FL_MAX = 430, DZ = 5;                // field rows every 500 ft
+  var NZ = (FL_MAX - FL_MIN) / DZ + 1;                    // 37
+  var NX = 160, DX = 5;                                   // 800 km at 5 km
+  var SEG = 4, NSEG = NX / SEG, CD_NSEG = NSEG, SEGKM = SEG * DX;         // 40 segments of 20 km
+  var LV = (FL_MAX - FL_MIN) / 10 + 1;                    // 19 flight levels (1000 ft)
+  var F0 = 3.0, MASS = 65000, ETA_CLIMB = 0.3;            // kg fuel/km cruise, kg aircraft, overall eff.
+
+  function isa(fl, dT) {
+    var h = fl * 30.48, T, p;
+    if (h <= 11000) { T = 288.15 - 0.0065 * h; p = 101325 * Math.pow(T / 288.15, 5.255877); }
+    else { T = 216.65; p = 22632.06 * Math.exp(-(h - 11000) / 6341.62); }
+    return { T: T + (dT || 0), p: p, h: h };              // pressure altitude: p is standard, T shifted
+  }
+  function ew(T) { return 100 * Math.exp(-6096.9385 / T + 16.635794 - 2.711193e-2 * T + 1.673952e-5 * T * T + 2.433502 * Math.log(T)); }
+  function ei(T) { return 100 * Math.exp(-6024.5282 / T + 24.7219 + 1.0613868e-2 * T - 1.3198825e-5 * T * T - 0.49382577 * Math.log(T)); }
+  function dew(T) { return ew(T) * (6096.9385 / (T * T) - 2.711193e-2 + 2 * 1.673952e-5 * T + 2.433502 / T); }
+  function G(p, eta) { return EI * CP * p / (EPS * Q * (1 - eta)); }        // Pa/K
+  function TLM(g) {                                                           // de_w/dT = G (Newton)
+    var T = 233;
+    for (var i = 0; i < 40; i++) {
+      var f = dew(T) - g, h = 1e-3, d = (dew(T + h) - dew(T - h)) / (2 * h);
+      var s = f / d; T -= s; if (Math.abs(s) < 1e-9) break;
+    }
+    return T;
+  }
+  function TLMschumann(g) { var x = Math.log(g - 0.053); return 273.15 - 46.46 + 9.43 * x + 0.72 * x * x; } // Schumann 1996 eq. 31
+  // contrail formation: the mixing line from ambient reaches liquid saturation
+  function sac(T, p, rhi, eta) {
+    var g = G(p, eta), tlm = TLM(g); rhi = Math.min(rhi, ew(T) / ei(T)); var e = rhi * ei(T);
+    var forms = T < tlm && (e + g * (tlm - T) >= ew(tlm));
+    return { forms: forms, persists: forms && rhi >= 1, G: g, TLM: tlm, e: e, rhw: e / ew(T) };
+  }
+  // threshold temperature for given RHw (largest T at which contrails form)
+  function TLC(p, rhw, eta) {
+    var g = G(p, eta), tlm = TLM(g);
+    if (rhw >= 0.9999) return tlm;
+    var lo = tlm - 40, hi = tlm;
+    for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (rhw * ew(m) + g * (tlm - m) >= ew(tlm)) lo = m; else hi = m; }
+    return lo;
+  }
+
+  // ----- field -----
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function emptyField(base) { var f = new Float32Array(NX * NZ); for (var i = 0; i < f.length; i++) f[i] = base == null ? 0.55 : base; return f; }
+  // add an ellipse of supersaturation; rhi peak, centre x km / fl, half length km, half thickness ft (FL units*100)
+  function addBlob(f, xc, flc, L, D, peak, mode, wave) {
+    wave = wave || 0;
+    for (var k = 0; k < NZ; k++) {
+      var fl = FL_MIN + k * DZ;
+      for (var i = 0; i < NX; i++) {
+        var x = (i + 0.5) * DX, dx = (x - xc) / L;
+        var dz = (fl - flc - wave * Math.sin(x / 70 + xc) - 0.5 * wave * Math.sin(x / 23 + flc)) / (D / 100);
+        if (Math.abs(dz) > 3) continue;
+        var r2 = dx * dx * dx * dx + dz * dz;            // flat-topped in x, gaussian-ish in z
+        var w = Math.exp(-r2);
+        var idx = k * NX + i;
+        if (mode === 'dry') f[idx] = f[idx] + (0.35 - f[idx]) * w * peak;
+        else f[idx] = Math.max(f[idx], f[idx] + (peak - f[idx]) * w);
+      }
+    }
+  }
+  function background(f, r, wet) {
+    for (var k = 0; k < NZ; k++) for (var i = 0; i < NX; i++) {
+      var x = i / NX, z = k / NZ;
+      f[k * NX + i] = (wet || 0.55) + 0.10 * Math.sin(6.3 * x + 2 * z + r * 6) + 0.06 * Math.sin(17 * x - 5 * z + r * 3) - 0.12 * z;
+    }
+  }
+  // random synthetic scene for the fleet view (labelled synthetic in the page)
+  function randomScene(r) {
+    var f = emptyField(); background(f, r(), 0.5 + 0.15 * r());
+    var n = 0, lam = 1.4, L = Math.exp(-lam), pp = 1;
+    do { n++; pp *= r(); } while (pp > L); n -= 1;      // Poisson(1.4)
+    for (var j = 0; j < n; j++) {
+      var thick = 1500 * Math.exp(0.55 * gauss(r));     // median ~ 500 m
+      var len = -150 * Math.log(1 - r());              // mean 150 km (MOZAIC path length)
+      var s = -0.12 * Math.log(1 - r());               // exponential supersaturation
+      addBlob(f, 800 * r(), 270 + 150 * r(), Math.max(15, len / 2), thick / 2, 1.0 + s + 0.02);
+    }
+    return { f: f, dT: 5 * gauss(r), flopt: 340 + 10 * Math.floor(5 * r()) };
+  }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185307 * r()); }
+
+  // ----- evaluation of the field -----
+  function levelInfo(dT, eta) {   // per row: T, p, G, TLM
+    var out = [];
+    for (var k = 0; k < NZ; k++) { var a = isa(FL_MIN + k * DZ, dT), g = G(a.p, eta); out.push({ T: a.T, p: a.p, G: g, TLM: TLM(g), fl: FL_MIN + k * DZ }); }
+    return out;
+  }
+  // classify every cell: 0 none, 1 short-lived contrail, 2 persistent
+  function classify(f, dT, eta, lv) {
+    lv = lv || levelInfo(dT, eta); var c = new Uint8Array(NX * NZ);
+    for (var k = 0; k < NZ; k++) {
+      var L = lv[k], ewl = ew(L.TLM), eiT = ei(L.T), cap = ew(L.T) / eiT;
+      for (var i = 0; i < NX; i++) {
+        var rhi = Math.min(f[k * NX + i], cap), e = rhi * eiT;
+        var forms = L.T < L.TLM && (e + L.G * (L.TLM - L.T) >= ewl);
+        c[k * NX + i] = forms ? (rhi >= 1 ? 2 : 1) : 0;
+      }
+    }
+    return c;
+  }
+  // persistent km of each (segment, level)
+  function segTable(cls) {
+    var t = new Float32Array(NSEG * LV);
+    for (var s = 0; s < NSEG; s++) for (var l = 0; l < LV; l++) {
+      var k = l * 2, n = 0;
+      for (var j = 0; j < SEG; j++) if (cls[k * NX + s * SEG + j] === 2) n++;
+      t[s * LV + l] = n * DX;
+    }
+    return t;
+  }
+  function penalty(l, lopt) {      // fractional fuel penalty vs optimum level (fit to Airbus A320 figures)
+    var d = l - lopt;             // in 1000 ft
+    var p = 0.0125 * d * d / Math.sqrt(d * d + 1);
+    return d > 0 ? 2 * p : p;
+  }
+  var CLIMB = MASS * 9.80665 * 304.8 / (ETA_CLIMB * Q);  // kg fuel per 1000 ft climbed (~15 kg)
+  function maxLevel(lopt) { return Math.min(LV - 1, lopt + 2); }
+  function profileCost(prof, tab, lopt) {
+    var fuel = 0, km = 0, prev = lopt, NS = prof.length;
+    for (var s = 0; s < NS; s++) {
+      var l = prof[s]; fuel += SEGKM * F0 * (1 + penalty(l, lopt)); if (l > prev) fuel += CLIMB * (l - prev);
+      km += tab[s * LV + l]; prev = l;
+    }
+    if (lopt > prev) fuel += CLIMB * (lopt - prev);
+    return { fuel: fuel, km: km };
+  }
+  function flatProfile(lopt) { var p = []; for (var s = 0; s < NSEG; s++) p.push(lopt); return p; }
+  // exact DP: start from lopt, at most +-maxStep levels per segment boundary, end back within reach of lopt
+  function solve(tab, lopt, lambda, maxStep, NS) {
+    maxStep = maxStep || 2; var NSEG = NS || CD_NSEG; var top = maxLevel(lopt), INF = 1e30;
+    var cost = new Float64Array(NSEG * LV).fill(INF), from = new Int16Array(NSEG * LV).fill(-1);
+    for (var l = 0; l <= top; l++) {
+      if (Math.abs(l - lopt) > maxStep) continue;
+      cost[l] = SEGKM * F0 * (1 + penalty(l, lopt)) + lambda * tab[l] + (l > lopt ? CLIMB * (l - lopt) : 0); from[l] = lopt;
+    }
+    for (var s = 1; s < NSEG; s++) for (l = 0; l <= top; l++) {
+      var best = INF, arg = -1, base = SEGKM * F0 * (1 + penalty(l, lopt)) + lambda * tab[s * LV + l];
+      for (var q = Math.max(0, l - maxStep); q <= Math.min(top, l + maxStep); q++) {
+        var c = cost[(s - 1) * LV + q]; if (c >= INF) continue;
+        c += (l > q ? CLIMB * (l - q) : 0); if (c < best) { best = c; arg = q; }
+      }
+      if (arg >= 0) { cost[s * LV + l] = best + base; from[s * LV + l] = arg; }
+    }
+    var bl = -1, bc = INF;
+    for (l = 0; l <= top; l++) {
+      if (Math.abs(l - lopt) > maxStep) continue;
+      var c2 = cost[(NSEG - 1) * LV + l] + (lopt > l ? CLIMB * (lopt - l) : 0);
+      if (c2 < bc) { bc = c2; bl = l; }
+    }
+    var prof = new Array(NSEG); prof[NSEG - 1] = bl;
+    for (s = NSEG - 1; s > 0; s--) prof[s - 1] = from[s * LV + prof[s]];
+    return { prof: prof, J: bc };
+  }
+  // Pareto sweep over lambda
+  function pareto(tab, lopt) {
+    var pts = [], seen = {};
+    for (var i = 0; i <= 60; i++) {
+      var lam = i === 0 ? 0 : Math.pow(10, -3 + 5 * (i - 1) / 59);
+      var r = solve(tab, lopt, lam), pc = profileCost(r.prof, tab, lopt), key = pc.km.toFixed(2) + '|' + pc.fuel.toFixed(2);
+      if (!seen[key]) { seen[key] = 1; pts.push({ lam: lam, fuel: pc.fuel, km: pc.km, prof: r.prof }); }
+    }
+    return pts;
+  }
+  // fleet: N synthetic flights
+  function fleet(N, seed, eta, lambda) {
+    var r = rng(seed), out = [];
+    for (var n = 0; n < N; n++) {
+      var sc = randomScene(r), lopt = (sc.flopt - FL_MIN) / 10, cls = classify(sc.f, sc.dT, eta), tab = segTable(cls);
+      var base = profileCost(flatProfile(lopt), tab, lopt), sol = solve(tab, lopt, lambda), opt = profileCost(sol.prof, tab, lopt);
+      out.push({ km: base.km, fuel: base.fuel, kmA: opt.km, fuelA: opt.fuel });
+    }
+    return out;
+  }
+  return { EI: EI, CP: CP, EPS: EPS, Q: Q, FL_MIN: FL_MIN, FL_MAX: FL_MAX, DZ: DZ, NZ: NZ, NX: NX, DX: DX, SEG: SEG, NSEG: NSEG, SEGKM: SEGKM, LV: LV, F0: F0, CLIMB: CLIMB,
+    isa: isa, ew: ew, ei: ei, dew: dew, G: G, TLM: TLM, TLMschumann: TLMschumann, sac: sac, TLC: TLC, rng: rng, emptyField: emptyField, addBlob: addBlob, background: background,
+    randomScene: randomScene, levelInfo: levelInfo, classify: classify, segTable: segTable, penalty: penalty, maxLevel: maxLevel, profileCost: profileCost, flatProfile: flatProfile,
+    solve: solve, pareto: pareto, fleet: fleet };
+})();
+if (typeof module !== 'undefined') module.exports = CD;
+
+</script>
+<script id="wsrc" type="text/plain">
+self.onmessage=function(e){var d=e.data;if(d.cmd==='fleet'){var F=CD.fleet(400,20261121,d.eta,d.lam);postMessage({type:'fleet',F:F,key:d.key});}};
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d)=>(+v).toLocaleString('en-GB',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const K=273.15;
+let worker=null;try{worker=new Worker(URL.createObjectURL(new Blob([$('coreSrc').textContent,'\n',$('wsrc').textContent],{type:'text/javascript'})));}catch(e){worker=null}
+
+// ---------- state ----------
+const S={eta:.35,dT:0,lam:5,lopt:11,f:null,cls:null,tab:null,lv:null,prof:null,target:null,disp:null,mode:'wet'};
+const lamFromSlider=v=>v<=0?0:Math.pow(10,-2+4*v/100);  // 0..100 -> 0.01..100
+const sliderFromLam=l=>l<=0?0:Math.round(100*(Math.log10(l)+2)/4);
+const PRE={
+ slab:{dT:0,build(f){CD.background(f,.3,.58);CD.addBlob(f,380,360,170,1600,1.25,0,6);CD.addBlob(f,660,388,60,600,1.12,0,3);CD.addBlob(f,150,282,90,900,1.18,0,4)},msg:'One ice-supersaturated layer across the planned level'},
+ sheets:{dT:0,build(f){CD.background(f,.7,.55);CD.addBlob(f,300,372,140,700,1.18,0,3);CD.addBlob(f,320,352,160,700,1.2,0,3);CD.addBlob(f,560,362,120,700,1.15,0,3);CD.addBlob(f,600,384,90,500,1.1,0,2)},msg:'Thin sheets above and below: the optimiser threads the gap'},
+ warm:{dT:12,build(f){CD.background(f,.1,.6);CD.addBlob(f,400,330,260,2500,1.3,0,6);CD.addBlob(f,250,300,120,1500,1.25,0,5)},msg:'ISA +12: very humid air that is too warm for any contrail'},
+ deep:{dT:-4,build(f){CD.background(f,.5,.62);CD.addBlob(f,400,360,330,4800,1.22,0,8)},msg:'A deep wet layer: dodging gets expensive, so the price matters'},
+ dry:{dT:0,build(f){CD.background(f,.9,.42);CD.addBlob(f,520,400,50,600,1.06,0,3)},msg:'A dry day: short-lived trails only, nothing to dodge'}
+};
+function loadPreset(k){const p=PRE[k];S.f=CD.emptyField();p.build(S.f);S.dT=p.dT;$('rDT').value=p.dT;
+ document.querySelectorAll('#presets .pill').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ S.prof=CD.flatProfile(S.lopt);S.target=S.prof.slice();particles.length=0;recompute();toast(p.msg);}
+
+let parPts=[],fleetF=null,fleetKey=0;
+function recompute(opts){opts=opts||{};
+ S.lv=CD.levelInfo(S.dT,S.eta);S.cls=CD.classify(S.f,S.dT,S.eta,S.lv);S.tab=CD.segTable(S.cls);
+ if(!S.prof)S.prof=CD.flatProfile(S.lopt);
+ fieldDirty=true;stats();if(!opts.fast){parPts=CD.pareto(S.tab,S.lopt);drawPar();}else schedulePar();
+ $('vEta').textContent=S.eta.toFixed(2);$('vDT').textContent='ISA '+(S.dT>=0?'+':'−')+Math.abs(S.dT)+' °C';
+ $('vLam').textContent=S.lam<0.1?fmt(S.lam,2)+' kg fuel':S.lam<10?fmt(S.lam,1)+' kg fuel':fmt(S.lam)+' kg fuel';
+}
+let parT=0;function schedulePar(){clearTimeout(parT);parT=setTimeout(()=>{parPts=CD.pareto(S.tab,S.lopt);drawPar()},120)}
+function floorFL(){for(const L of S.lv){if(CD.sac(L.T,L.p,1.0,S.eta).forms)return L.fl}return null}
+let last={};
+function stats(){
+ const base=CD.profileCost(CD.flatProfile(S.lopt),S.tab,S.lopt),cur=CD.profileCost(S.target,S.tab,S.lopt);
+ const dF=cur.fuel-base.fuel,dK=base.km-cur.km;
+ tween('sKm',cur.km,v=>fmt(v)+' km');tween('sFuel',dF,v=>(v>=0?'+':'−')+fmt(Math.abs(v))+' kg');tween('sCO2',3.16*dF,v=>(v>=0?'+':'−')+fmt(Math.abs(v))+' kg');
+ $('sBE').textContent=dK>0.1&&dF>0?fmt(dF/dK,2)+' kg fuel':'—';
+ const fl=floorFL();$('sFloor').textContent=fl?'FL'+fl:'none below FL430';
+ let v;
+ if(base.km===0)v='No persistent contrail on the planned level. Nothing to dodge.';
+ else if(cur.km===0)v=`<b style="color:#9ff0c6">Contrail gone.</b> ${fmt(base.km)} km avoided for ${fmt(Math.max(0,dF))} kg of fuel, ${fmt(100*Math.max(0,dF)/base.fuel,2)} % of the trip.`;
+ else if(cur.km<base.km)v=`<b style="color:#ffe2b8">${fmt(100*(1-cur.km/base.km))} % removed.</b> The rest is not worth the fuel at your exchange rate.`;
+ else v=`<b style="color:#ffb3a8">Flying the plan.</b> Press Dodge to optimise.`;
+ $('sVerd').innerHTML=v;last={base,cur,dF,dK,fl};story();}
+const shown={};
+function tween(id,val,f){const e=$(id);const from=shown[id]==null?val:shown[id];shown[id]=val;const st=performance.now();
+ if(REDUCED||!isFinite(from)||from===val){e.textContent=f(val);return}
+ (function g(){const t=Math.min(1,(performance.now()-st)/650);e.textContent=f(from+(val-from)*ease(t));if(t<1)requestAnimationFrame(g)})();}
+function story(){const {base,cur,dF,fl}=last,lv=S.lv[S.lopt*2];
+ let s=`At the planned <b>FL${CD.FL_MIN+10*S.lopt}</b> the air is ${fmt(lv.T-K,1)} °C at ${fmt(lv.p/100)} hPa. With engines at η = ${S.eta.toFixed(2)} the exhaust mixing line has a slope of ${fmt(lv.G,2)} Pa/K, so contrails can form wherever the air is colder than about ${fmt(lv.TLM-K,1)} °C (saturated air) and lower for drier air. `;
+ s+=fl?`On this day nothing can form below <b>FL${fl}</b>, however humid. `:`On this day the air is too warm for contrails at every level shown. `;
+ s+=base.km>0?`Flying the plan leaves <b>${fmt(base.km)} km</b> of persistent contrail, the glowing ribbon that spreads behind the aircraft. `:`Flying the plan leaves no persistent contrail; the brief white wisps vanish because the air is dry with respect to ice. `;
+ if(base.km>0){s+=cur.km<base.km?`Your route leaves <b>${fmt(cur.km)} km</b> for <b>${dF>=0?'+':'−'}${fmt(Math.abs(dF))} kg</b> of fuel. `:`Press <b>Dodge the contrails</b> and the dynamic programme will find the cheapest profile at your exchange rate. `;}
+ s+=`The trip itself burns about ${fmt(base.fuel)} kg.`;$('story').innerHTML=s;}
+
+// ---------- controls ----------
+$('rEta').addEventListener('input',e=>{S.eta=+e.target.value/100;recompute({fast:true});queueFleet()});
+$('rDT').addEventListener('input',e=>{S.dT=+e.target.value;recompute({fast:true})});
+$('rLam').addEventListener('input',e=>{S.lam=lamFromSlider(+e.target.value);recompute({fast:true});queueFleet()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pill');if(b)loadPreset(b.dataset.k)});
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;S.lopt=(+b.dataset.l-CD.FL_MIN)/10;[...$('levels').children].forEach(x=>x.classList.toggle('on',x===b));S.target=CD.flatProfile(S.lopt);recompute()});
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('on',x===b))}));
+function dodge(){const r=CD.solve(S.tab,S.lopt,S.lam);S.target=r.prof.slice();stats();drawPar();const c=CD.profileCost(r.prof,S.tab,S.lopt),b=CD.profileCost(CD.flatProfile(S.lopt),S.tab,S.lopt);
+ toast(b.km===0?'Nothing to dodge on the planned level':c.km<b.km?`Optimised: ${fmt(b.km-c.km)} km of contrail removed for ${fmt(c.fuel-b.fuel)} kg fuel`:'At this exchange rate the plan is already optimal');}
+$('bDodge').addEventListener('click',dodge);
+$('bPlan').addEventListener('click',()=>{S.target=CD.flatProfile(S.lopt);stats();drawPar();toast('Back on the planned level')});
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3400);}
+
+// ---------- hero scene ----------
+const cv=$('cS'),cx=cv.getContext('2d'),scene=$('scene');let W=0,H=0,DPR=1;const M={l:52,r:12,t:38,b:30};
+const off=document.createElement('canvas');off.width=CD.NX;off.height=CD.NZ;const ox=off.getContext('2d');const img=ox.createImageData(CD.NX,CD.NZ);
+let fieldDirty=true;
+function sprite(c0,c1){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,c0);r.addColorStop(.45,c1);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c}
+const SPR={w:sprite('rgba(255,255,255,1)','rgba(255,240,248,.35)'),p:sprite('rgba(255,225,238,.9)','rgba(255,170,200,.3)'),l:sprite('rgba(230,215,255,.85)','rgba(160,140,250,.28)')};
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);M.l=W<520?40:52;M.b=W<520?60:62;}
+const X=km=>M.l+(W-M.l-M.r)*km/800, Y=fl=>M.t+(H-M.t-M.b)*(1-(fl-CD.FL_MIN)/(CD.FL_MAX-CD.FL_MIN));
+const iX=px=>(px-M.l)/(W-M.l-M.r)*800, iY=py=>CD.FL_MIN+(1-(py-M.t)/(H-M.t-M.b))*(CD.FL_MAX-CD.FL_MIN);
+function paintField(){const d=img.data;
+ for(let k=0;k<CD.NZ;k++)for(let i=0;i<CD.NX;i++){const idx=k*CD.NX+i,row=CD.NZ-1-k,p=(row*CD.NX+i)*4,rh=S.f[idx],c=S.cls[idx];
+  let r=13,g=31,b=78,a=0;
+  if(c===2){const s=clamp((rh-1)/0.3,0,1);r=150+105*s;g=125+20*(1-s);b=245-60*s;a=110+130*Math.sqrt(s)+30;}
+  else if(rh>=1){const s=clamp((rh-1)/0.3,0,1);r=240;g=149;b=74;a=60+90*s;}
+  else{const s=clamp(rh,0,1);r=60+40*s;g=80+50*s;b=170+40*s;a=20+60*s*s;}
+  d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=Math.min(255,a);}
+ ox.putImageData(img,0,0);fieldDirty=false;}
+// route geometry: level per segment with eased ramps
+function routeFL(km,prof){const s=km/CD.SEGKM,i=clamp(Math.floor(s),0,CD.NSEG-1),fr=s-i,l=prof[i];
+ const prev=i>0?prof[i-1]:S.lopt,next=i<CD.NSEG-1?prof[i+1]:S.lopt,R=0.4;
+ if(fr<R&&prev!==l){const t=ease(.5+fr/(2*R));return CD.FL_MIN+10*(prev+(l-prev)*t)}
+ if(fr>1-R&&next!==l){const t=ease((fr-(1-R))/(2*R));return CD.FL_MIN+10*(l+(next-l)*t)}
+ return CD.FL_MIN+10*l;}
+function routeAt(km){return km<0?CD.FL_MIN+10*S.lopt:km>800?CD.FL_MIN+10*S.lopt:routeFL(km,S.disp)}
+function clsAt(km,fl){const i=clamp(Math.floor(km/CD.DX),0,CD.NX-1),k=clamp(Math.round((fl-CD.FL_MIN)/CD.DZ),0,CD.NZ-1);return S.cls[k*CD.NX+i]}
+const particles=[];let planeKm=-40,lastT=performance.now(),emitAcc=0;
+const PERIOD=16; // s per crossing
+function step(dt){
+ // morph displayed profile toward target
+ if(!S.disp)S.disp=S.target.slice();
+ for(let i=0;i<CD.NSEG;i++)S.disp[i]+=(S.target[i]-S.disp[i])*Math.min(1,dt*3.2);
+ planeKm+=dt*880/PERIOD;if(planeKm>840){planeKm=-40;}
+ if(planeKm>=0&&planeKm<=800){emitAcc+=dt*36;while(emitAcc>=1){emitAcc--;const fl=routeAt(planeKm);const c=clsAt(planeKm,fl);if(c>0)particles.push({km:planeKm,fl:fl+(Math.random()-.5)*1.2,t:0,c,r0:Math.random()})}}
+ for(const p of particles){p.t+=dt;if(p.c===2){p.fl-=dt*(0.15+0.5*p.r0*p.r0);p.km+=dt*(1.5+0.8*(p.fl-340)/50)}}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];if((p.c===1&&p.t>1.6)||(p.c===2&&p.t>34))particles.splice(i,1)}
+ if(particles.length>4000)particles.splice(0,particles.length-4000);
+}
+function drawPlane(x,y,ang){cx.save();cx.translate(x,y);cx.rotate(ang);const s=W<520?.75:1;cx.scale(s,s);
+ cx.fillStyle='#ffffff';cx.beginPath();cx.moveTo(14,0);cx.quadraticCurveTo(12,-2.2,6,-2.2);cx.lineTo(-12,-2);cx.lineTo(-15,-7);cx.lineTo(-17,-7);cx.lineTo(-15.5,-1.5);cx.lineTo(-16,1.8);cx.lineTo(-12,2);cx.lineTo(6,2.2);cx.quadraticCurveTo(12,2.2,14,0);cx.fill();
+ cx.fillStyle='#c9d3f5';cx.beginPath();cx.moveTo(2,0);cx.lineTo(-5,6);cx.lineTo(-8,6);cx.lineTo(-4,0);cx.fill();cx.restore();}
+function draw(){
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+ const pw=W-M.l-M.r,ph=H-M.t-M.b;
+ // sky gradient
+ const sg=cx.createLinearGradient(0,M.t,0,M.t+ph);sg.addColorStop(0,'#08133a');sg.addColorStop(1,'#14306e');cx.fillStyle=sg;cx.fillRect(M.l,M.t,pw,ph);
+ if(fieldDirty)paintField();
+ cx.save();cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.globalCompositeOperation='lighter';cx.filter=`blur(${W<520?4:7}px)`;
+ cx.drawImage(off,0,0,CD.NX,CD.NZ,M.l,M.t-ph/(CD.NZ-1)/2,pw,ph+ph/(CD.NZ-1));cx.filter='none';cx.restore();
+ // contrail floor
+ const fl=last.fl;
+ if(fl&&fl>CD.FL_MIN){const y=Y(fl-2.5);cx.fillStyle='#f0954a14';cx.fillRect(M.l,y,pw,M.t+ph-y);cx.setLineDash([5,5]);cx.strokeStyle='#f0954aaa';cx.lineWidth=1;cx.beginPath();cx.moveTo(M.l,y);cx.lineTo(M.l+pw,y);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle='#ffd2a8';cx.font='11px Inter,Arial';cx.textAlign='right';if(M.t+ph-y>16)cx.fillText('too warm for contrails below this line',M.l+pw-8,y+14);}
+ // grid
+ cx.font='10.5px Inter,Arial';cx.textAlign='right';
+ for(let f=CD.FL_MIN;f<=CD.FL_MAX;f+=20){const y=Y(f);cx.fillStyle='#ffffff10';cx.fillRect(M.l,y,pw,1);cx.fillStyle='#c9d3f5';cx.fillText('FL'+f,M.l-6,y+3.5);}
+ cx.textAlign='center';for(let k=0;k<=800;k+=100){const x=X(k);cx.fillStyle='#c9d3f5';if(W>=520||k%200===0){cx.textAlign=k===800?'right':'center';cx.fillText(k+(k===800?' km':''),x,M.t+ph+16);}}
+ // planned level
+ cx.setLineDash([2,6]);cx.strokeStyle='#ffffff55';cx.beginPath();const yp=Y(CD.FL_MIN+10*S.lopt);cx.moveTo(M.l,yp);cx.lineTo(M.l+pw,yp);cx.stroke();cx.setLineDash([]);
+ // route
+ cx.strokeStyle='#ffc9da88';cx.lineWidth=1.4;cx.beginPath();for(let k=0;k<=800;k+=4){const x=X(k),y=Y(routeAt(k));k?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+ // particles: soft sprites, young = white core, old = spreading rose-lavender cirrus
+ cx.save();cx.globalCompositeOperation='lighter';
+ for(const p of particles){const x=X(p.km),y=Y(p.fl);let r,a,spr;
+  if(p.c===1){r=2.2+p.t*3;a=Math.max(0,.5*(1-p.t/1.6));spr=SPR.w;}
+  else{const age=p.t;r=(2.5+Math.min(34,age*1.4))*(0.75+0.5*p.r0)*(W<520?.7:1);a=Math.min(1,age*5)*Math.max(0,1-Math.max(0,age-20)/14)*(age<1.5?.4:.09+.14/(1+age*.25));spr=age<3?SPR.w:age<10?SPR.p:SPR.l;}
+  if(a<=0.005)continue;cx.globalAlpha=Math.min(1,a);cx.drawImage(spr,x-r,y-r*.62,2*r,1.24*r);}
+ cx.globalAlpha=1;cx.restore();
+ // plane
+ if(planeKm>-30&&planeKm<830){const f1=routeAt(planeKm),f2=routeAt(planeKm+6);const x=X(planeKm),y=Y(f1),ang=Math.atan2(Y(f2)-y,X(planeKm+6)-x);
+  const g=cx.createRadialGradient(x,y,0,x,y,22);g.addColorStop(0,'#ffffff40');g.addColorStop(1,'#ffffff00');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,22,0,6.283);cx.fill();drawPlane(x,y,ang);}
+ // brush ring
+ if(hover&&S.mode!=='route'){cx.strokeStyle=S.mode==='wet'?'#ffc9dacc':'#c9d3f5cc';cx.lineWidth=1.2;cx.beginPath();cx.ellipse(hover.x,hover.y,X(28)-X(0),Math.abs(Y(0)-Y(6)),0,0,6.283);cx.stroke();}
+ if(hover&&S.mode==='route'){cx.fillStyle='#ffffff22';const s=Math.floor(clamp(iX(hover.x),0,799.9)/CD.SEGKM);cx.fillRect(X(s*CD.SEGKM),M.t,X(CD.SEGKM)-X(0),ph);}
+ // edges
+ cx.strokeStyle='#ffffff18';cx.strokeRect(M.l+.5,M.t+.5,pw-1,ph-1);
+}
+// pointer
+let hover=null,down=false,lastPaint=0;
+function pt(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function apply(p){const km=iX(p.x),fl=iY(p.y);if(km<0||km>800||fl<CD.FL_MIN-5||fl>CD.FL_MAX+5)return;
+ if(S.mode==='route'){const s=clamp(Math.floor(km/CD.SEGKM),0,CD.NSEG-1),l=clamp(Math.round((fl-CD.FL_MIN)/10),0,CD.maxLevel(S.lopt));S.target[s]=l;stats();schedulePar();return;}
+ if(S.mode==='wet')CD.addBlob(S.f,km,fl,28,600,1.32);else CD.addBlob(S.f,km,fl,30,700,0.6,'dry');
+ document.querySelectorAll('#presets .pill').forEach(b=>b.classList.remove('on'));
+ const now=performance.now();if(now-lastPaint>40){lastPaint=now;recompute({fast:true});}else pendingRecompute=true;}
+let pendingRecompute=false;
+cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const p=pt(e);hover=p;apply(p);});
+cv.addEventListener('pointermove',e=>{const p=pt(e);hover=p;if(down)apply(p);tipAt(p)});
+cv.addEventListener('pointerup',()=>{down=false;recompute({fast:true})});
+cv.addEventListener('pointerleave',()=>{hover=null;$('tip').classList.remove('show')});
+function tipAt(p){const km=iX(p.x),fl=iY(p.y),t=$('tip');if(km<0||km>800||fl<CD.FL_MIN||fl>CD.FL_MAX||down){t.classList.remove('show');return}
+ const i=clamp(Math.floor(km/CD.DX),0,CD.NX-1),k=clamp(Math.round((fl-CD.FL_MIN)/CD.DZ),0,CD.NZ-1),L=S.lv[k],rh=S.f[k*CD.NX+i],c=S.cls[k*CD.NX+i];
+ const st=c===2?'<b>persistent contrail</b>':c===1?'short-lived contrail':rh>=1?'<b>humid but too warm</b>':'too warm for a contrail';
+ t.innerHTML=`FL${L.fl} · ${fmt(km)} km<br>${fmt(L.T-K,1)} °C · RH<sub>ice</sub> ${fmt(100*Math.min(rh,CD.ew(L.T)/CD.ei(L.T)))} %<br>${st}`;
+ t.style.left=clamp(p.x,90,W-90)+'px';t.style.top=p.y+'px';t.classList.add('show');}
+
+// ---------- SAC diagram ----------
+const cs=$('cSac'),sx=cs.getContext('2d');let SW=0,SH=0;const SD={follow:true,T:0,e:0,p:0,fl:360,dot:0};
+const TMIN=-72,TMAX=-30,EMAX=42;
+function sacResize(){const d=Math.min(2,devicePixelRatio||1),r=cs.getBoundingClientRect();SW=r.width;SH=r.height;cs.width=Math.round(SW*d);cs.height=Math.round(SH*d);sx.setTransform(d,0,0,d,0,0)}
+const sm={l:46,r:14,t:16,b:34};
+const sX=T=>sm.l+(SW-sm.l-sm.r)*(T-TMIN)/(TMAX-TMIN),sY=e=>SH-sm.b-(SH-sm.t-sm.b)*e/EMAX;
+const siX=x=>TMIN+(x-sm.l)/(SW-sm.l-sm.r)*(TMAX-TMIN),siY=y=>(SH-sm.b-y)/(SH-sm.t-sm.b)*EMAX;
+function sacFromPlane(){const km=clamp(planeKm,0,800),fl=routeAt(km),i=clamp(Math.floor(km/CD.DX),0,CD.NX-1),k=clamp(Math.round((fl-CD.FL_MIN)/CD.DZ),0,CD.NZ-1),L=S.lv[k],rh=Math.min(S.f[k*CD.NX+i],CD.ew(L.T)/CD.ei(L.T));
+ SD.T=L.T;SD.e=rh*CD.ei(L.T);SD.p=L.p;SD.fl=L.fl;}
+function drawSac(dt){if(!SW)return;if(SD.follow)sacFromPlane();
+ sx.clearRect(0,0,SW,SH);const pw=SW-sm.l-sm.r,ph=SH-sm.t-sm.b;
+ sx.font='10.5px Inter,Arial';sx.fillStyle='#c9d3f5';sx.textAlign='center';
+ for(let T=-70;T<=-30;T+=10){const x=sX(T);sx.fillStyle='#ffffff10';sx.fillRect(x,sm.t,1,ph);sx.fillStyle='#c9d3f5';sx.fillText(T+' °C',x,SH-sm.b+16);}
+ sx.textAlign='right';for(let e=0;e<=40;e+=10){const y=sY(e);sx.fillStyle='#ffffff10';sx.fillRect(sm.l,y,pw,1);sx.fillStyle='#c9d3f5';sx.fillText(e+' Pa',sm.l-6,y+3.5);}
+ sx.save();sx.beginPath();sx.rect(sm.l,sm.t,pw,ph);sx.clip();
+ // ice-supersaturated region between ice & water curves
+ sx.beginPath();for(let T=TMIN;T<=TMAX;T+=.25){const x=sX(T),y=sY(CD.ei(T+K));T===TMIN?sx.moveTo(x,y):sx.lineTo(x,y)}for(let T=TMAX;T>=TMIN;T-=.25)sx.lineTo(sX(T),sY(CD.ew(T+K)));sx.closePath();sx.fillStyle='#8a7cf02a';sx.fill();
+ const curve=(fn,col,dash,w)=>{sx.setLineDash(dash);sx.strokeStyle=col;sx.lineWidth=w;sx.beginPath();for(let T=TMIN;T<=TMAX;T+=.25){const x=sX(T),y=sY(fn(T+K));T===TMIN?sx.moveTo(x,y):sx.lineTo(x,y)}sx.stroke();sx.setLineDash([])};
+ curve(CD.ew,'#9fb0ff',[],2);curve(CD.ei,'#d8c9ffcc',[5,4],1.5);
+ const g=CD.G(SD.p,S.eta),tlm=CD.TLM(g),Ta=SD.T-K,ea=SD.e;
+ const line=T=>ea+g*(T-Ta);
+ // supersat segment
+ let a0=null,a1=null;for(let T=Ta;T<=TMAX+20;T+=.05){const over=line(T)>=CD.ew(T+K);if(over&&a0===null)a0=T;if(over)a1=T;}
+ sx.strokeStyle='#ffc9da';sx.lineWidth=2;sx.beginPath();sx.moveTo(sX(Ta),sY(ea));sx.lineTo(sX(TMAX+20),sY(line(TMAX+20)));sx.stroke();
+ if(a0!==null){sx.strokeStyle='#ffffff';sx.lineWidth=5;sx.shadowColor='#ffc9da';sx.shadowBlur=14;sx.beginPath();sx.moveTo(sX(a0),sY(line(a0)));sx.lineTo(sX(a1),sY(line(a1)));sx.stroke();sx.shadowBlur=0;}
+ // tangent point
+ sx.strokeStyle='#ffffffcc';sx.lineWidth=1.3;sx.beginPath();sx.arc(sX(tlm-K),sY(CD.ew(tlm)),6,0,6.283);sx.stroke();
+ sx.fillStyle='#fff';sx.textAlign='left';sx.fillText('T_LM',sX(tlm-K)+9,sY(CD.ew(tlm))+4);
+ // animated mixing parcel
+ SD.dot=(SD.dot+dt*0.32)%1;const Tstart=Math.min(TMAX+8,Ta+40),Td=Tstart+(Ta-Tstart)*ease(SD.dot),ed=line(Td),inC=ed>=CD.ew(Td+K);
+ const formed=a0!==null&&Td<=a1;const persists=formed&&ea>=CD.ei(SD.T);
+ const glow=inC?1:formed&&persists?.8:formed?Math.max(0,1-(a0-Td)/6):0.25;
+ const gx=sX(Td),gy=sY(ed),rg=sx.createRadialGradient(gx,gy,0,gx,gy,16);rg.addColorStop(0,`rgba(255,255,255,${.9*glow+.1})`);rg.addColorStop(1,'rgba(255,201,218,0)');sx.fillStyle=rg;sx.beginPath();sx.arc(gx,gy,16,0,6.283);sx.fill();
+ sx.restore();
+ // ambient point
+ sx.fillStyle='#fff';sx.strokeStyle='#0b1f4b';sx.lineWidth=2;sx.beginPath();sx.arc(sX(Ta),sY(ea),7,0,6.283);sx.fill();sx.stroke();
+ sx.fillStyle='#fff';sx.textAlign=sX(Ta)>SW-120?'right':'left';sx.fillText('ambient air',sX(Ta)+(sx.textAlign==='right'?-12:12),sY(ea)+18);
+ // labels for curves
+ sx.textAlign='left';sx.fillStyle='#9fb0ff';if(SW>=520){sx.textAlign='right';const lt=-44;sx.fillText('water',sX(lt)-6,sY(CD.ew(lt+K))-4);sx.textAlign='left';sx.fillStyle='#d8c9ff';const li=-37;sx.fillText('ice',sX(li)+8,sY(CD.ei(li+K))+12);}
+ sacText(g,tlm);}
+let sacLastKey='';
+function sacText(g,tlm){const rhi=SD.e/CD.ei(SD.T),rhw=SD.e/CD.ew(SD.T),r=CD.sac(SD.T,SD.p,rhi,S.eta),tc=CD.TLC(SD.p,rhw,S.eta);
+ const key=[r.forms,r.persists,Math.round(rhi*100),Math.round(SD.T*10),SD.fl,S.eta].join();if(key===sacLastKey)return;sacLastKey=key;
+ $('sacV').textContent=r.persists?'Persistent contrail':r.forms?'Short-lived contrail':'No contrail';
+ $('sacG').textContent=fmt(g,2)+' Pa/K';$('sacT').textContent=fmt(tlm-K,1)+' °C';$('sacRi').textContent=fmt(100*rhi)+' %';$('sacTC').textContent=fmt(tc-K,1)+' °C';
+ $('vSacFL').textContent=`FL${SD.fl} · ${fmt(SD.p/100)} hPa`;$('rSacFL').value=SD.fl;
+ $('sacTxt').textContent=r.persists?`The mixing line rises above water saturation, droplets form and freeze, and the air is ${fmt(100*(rhi-1))} % supersaturated over ice, so the ice crystals keep growing. This trail can last hours and spread into cirrus.`:
+  r.forms?`The mixing line crosses water saturation, so a contrail forms, but the ambient air is below ice saturation and the crystals sublimate within seconds to minutes.`:
+  `The air is ${fmt(SD.T-tc,1)} K warmer than the threshold at this humidity. The mixing line stays below water saturation all the way, so no droplets form at all.`;}
+let sDrag=false;
+cs.addEventListener('pointerdown',e=>{sDrag=true;cs.setPointerCapture(e.pointerId);SD.follow=false;$('bFollow').classList.remove('on');sacMove(e)});
+cs.addEventListener('pointermove',e=>{if(sDrag)sacMove(e)});cs.addEventListener('pointerup',()=>sDrag=false);
+function sacMove(e){const r=cs.getBoundingClientRect(),T=clamp(siX(e.clientX-r.left),TMIN,TMAX-1)+K;let ee=clamp(siY(e.clientY-r.top),0,EMAX);ee=Math.min(ee,CD.ew(T));SD.T=T;SD.e=ee;}
+$('rSacFL').addEventListener('input',e=>{SD.follow=false;$('bFollow').classList.remove('on');SD.fl=+e.target.value;SD.p=CD.isa(SD.fl,0).p;});
+$('bFollow').addEventListener('click',()=>{SD.follow=true;$('bFollow').classList.add('on')});
+
+// ---------- Pareto ----------
+const cp=$('cPar'),px=cp.getContext('2d');
+function drawPar(){const d=Math.min(2,devicePixelRatio||1),r=cp.getBoundingClientRect();if(!r.width)return;const Wd=r.width,Hd=r.height;cp.width=Math.round(Wd*d);cp.height=Math.round(Hd*d);px.setTransform(d,0,0,d,0,0);
+ const m={l:54,r:16,t:18,b:40},pw=Wd-m.l-m.r,ph=Hd-m.t-m.b;px.clearRect(0,0,Wd,Hd);
+ const base=CD.profileCost(CD.flatProfile(S.lopt),S.tab,S.lopt),pts=parPts.map(p=>({fx:p.fuel-base.fuel,km:p.km,lam:p.lam}));
+ const cur=CD.profileCost(S.target,S.tab,S.lopt),cfx=cur.fuel-base.fuel;
+ const fmax=Math.max(20,...pts.map(p=>p.fx),cfx)*1.12,kmax=Math.max(20,base.km,cur.km)*1.12;
+ const PX=f=>m.l+pw*f/fmax,PY=k=>m.t+ph*(1-k/kmax);
+ px.font='10.5px Inter,Arial';px.fillStyle='#c9d3f5';
+ const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<2?.5:n<5?1:2)*p};
+ const sf=nice(fmax/2.5),sk=nice(kmax/2.5);px.textAlign='center';
+ for(let f=0;f<=fmax;f+=sf){const x=PX(f);px.fillStyle='#ffffff10';px.fillRect(x,m.t,1,ph);px.fillStyle='#c9d3f5';px.fillText(fmt(f),x,m.t+ph+15);}
+ px.fillText('extra fuel, kg',m.l+pw/2,Hd-6);
+ px.textAlign='right';for(let k=0;k<=kmax;k+=sk){const y=PY(k);px.fillStyle='#ffffff10';px.fillRect(m.l,y,pw,1);px.fillStyle='#c9d3f5';px.fillText(fmt(k),m.l-6,y+3.5);}
+ px.save();px.translate(12,m.t+ph/2);px.rotate(-Math.PI/2);px.textAlign='center';px.fillText('persistent contrail, km',0,0);px.restore();
+ if(base.km===0){px.fillStyle='#ffffffcc';px.textAlign='center';px.font='14px Inter,Arial';px.fillText('No persistent contrail on the planned level',m.l+pw/2,m.t+ph/2);}
+ // iso-cost line through chosen
+ if(S.lam>0){const Jc=cfx+S.lam*cur.km;px.setLineDash([4,5]);px.strokeStyle='#ffffff55';px.beginPath();px.moveTo(PX(0),PY(Jc/S.lam));px.lineTo(PX(Math.min(fmax,Jc)),PY(Math.max(0,(Jc-Math.min(fmax,Jc))/S.lam)));px.stroke();px.setLineDash([]);}
+ // front
+ const sorted=pts.slice().sort((a,b)=>a.fx-b.fx);
+ px.strokeStyle='#ffc9da';px.lineWidth=1.6;px.beginPath();sorted.forEach((p,i)=>{const x=PX(p.fx),y=PY(p.km);if(!i)px.moveTo(x,y);else{px.lineTo(x,PY(sorted[i-1].km));px.lineTo(x,y)}});px.stroke();
+ sorted.forEach(p=>{px.fillStyle='#ffc9da';px.beginPath();px.arc(PX(p.fx),PY(p.km),3.5,0,6.283);px.fill()});
+ px.fillStyle='#fff';px.beginPath();px.arc(PX(0),PY(base.km),5.5,0,6.283);px.fill();
+ px.fillStyle='#e0527e';px.strokeStyle='#fff';px.lineWidth=2;px.beginPath();px.arc(PX(cfx),PY(cur.km),7,0,6.283);px.fill();px.stroke();
+ // text
+ const cheap=sorted.find(p=>p.km<base.km);
+ if(base.km===0){$('parH').textContent='Nothing to trade on this sky';$('parTxt').textContent='The planned level has no persistent contrail, so every optimal route is the plan itself.';$('parA').textContent='—';$('parB').textContent='—';return;}
+ const full=sorted.find(p=>p.km===0);
+ $('parH').textContent=full?`Removing all ${fmt(base.km)} km costs ${fmt(full.fx)} kg of fuel`:`Some contrail cannot be removed within ±2,000 ft`;
+ $('parTxt').textContent=full?`That is ${fmt(100*full.fx/base.fuel,2)} % of the trip fuel, or ${fmt(3.16*full.fx)} kg of CO₂. Any exchange rate above ${fmt(full.fx/base.km,2)} kg of fuel per contrail km picks the clean route. Every step down the front is a different vertical move; the knee shows where extra fuel stops buying much.`:`The layer is too deep or too wide to leave within the allowed band. The front shows the best partial trade.`;
+ $('parA').textContent=cheap?fmt(base.km-cheap.km)+' km':'—';$('parB').textContent=cheap?fmt(cheap.fx/(base.km-cheap.km),2):'—';
+}
+
+// ---------- fleet ----------
+const cf=$('cFleet'),fx=cf.getContext('2d'),cl=$('cLor'),lx=cl.getContext('2d');let topPct=2,fleetShown=0;
+let fq=0;function queueFleet(){clearTimeout(fq);fq=setTimeout(runFleet,250)}
+function runFleet(){fleetKey++;const msg={cmd:'fleet',eta:S.eta,lam:S.lam,key:fleetKey};
+ if(worker){worker.onmessage=e=>{if(e.data.key===fleetKey){fleetF=e.data.F;fleetShown=0;fleetStats();}};worker.postMessage(msg);}
+ else{setTimeout(()=>{fleetF=CD.fleet(400,20261121,S.eta,S.lam);fleetShown=0;fleetStats()},30)}}
+$('rTop').addEventListener('input',e=>{topPct=+e.target.value;fleetStats()});
+function fleetStats(){if(!fleetF)return;$('vTop').textContent=fmt(topPct,topPct%1?1:0)+' % of flights';
+ const s=fleetF.slice().sort((a,b)=>b.km-a.km),n=s.length,m=Math.round(n*topPct/100),tot=s.reduce((a,f)=>a+f.km,0);
+ let km=0,fu=0,kmA=0,fuA=0,cum=0,k80=0;s.forEach((f,i)=>{km+=f.km;fu+=f.fuel;if(i<m){kmA+=f.kmA;fuA+=f.fuelA}else{kmA+=f.km;fuA+=f.fuel}});
+ for(let i=0;i<n;i++){cum+=s[i].km;if(cum>=0.8*tot){k80=i+1;break}}
+ tween('fA',s.filter(f=>f.km>0).length/n,v=>fmt(100*v,1)+' %');tween('fB',k80/n,v=>fmt(100*v,1)+' %');tween('fC',tot?1-kmA/km:0,v=>fmt(100*v)+' %');tween('fD',fuA/fu-1,v=>'+'+fmt(100*v,3)+' %');
+ drawFleet(s,m,tot);}
+function drawFleet(s,m,tot){if(!s)return;
+ let d=Math.min(2,devicePixelRatio||1),r=cf.getBoundingClientRect();if(!r.width)return;let Wd=r.width,Hd=r.height;cf.width=Math.round(Wd*d);cf.height=Math.round(Hd*d);fx.setTransform(d,0,0,d,0,0);fx.clearRect(0,0,Wd,Hd);
+ const mg={l:40,r:10,t:14,b:26},pw=Wd-mg.l-mg.r,ph=Hd-mg.t-mg.b,kmax=Math.max(...s.map(f=>f.km),1);
+ const nshow=Math.max(40,Math.min(s.length,Math.ceil(s.filter(f=>f.km>0).length*2.2)));const bw=pw/nshow;
+ fx.font='10.5px Inter,Arial';fx.fillStyle='#c9d3f5';fx.textAlign='right';
+ for(let k=0;k<=kmax;k+=Math.max(50,Math.round(kmax/3/50)*50)){const y=mg.t+ph*(1-k/kmax);fx.fillStyle='#ffffff10';fx.fillRect(mg.l,y,pw,1);fx.fillStyle='#c9d3f5';fx.fillText(fmt(k),mg.l-6,y+3.5);}
+ fleetShown=Math.min(1,fleetShown+.04);const grow=REDUCED?1:ease(fleetShown);
+ for(let i=0;i<nshow;i++){const f=s[i],h=ph*f.km/kmax*grow,x=mg.l+i*bw;
+  if(i<m){fx.fillStyle='#e0527e22';fx.fillRect(x+bw*.12,mg.t+ph-h,bw*.76,h);fx.strokeStyle='#e0527e';fx.lineWidth=1;fx.setLineDash([3,2]);fx.strokeRect(x+bw*.12+.5,mg.t+ph-h+.5,bw*.76-1,h-1);fx.setLineDash([]);const ha=ph*f.kmA/kmax*grow;fx.fillStyle='#e0527e';fx.fillRect(x+bw*.12,mg.t+ph-ha,bw*.76,Math.max(ha,0));if(f.kmA===0){fx.fillStyle='#e0527e';fx.fillRect(x+bw*.12,mg.t+ph-2,bw*.76,2)}}
+  else{const g=fx.createLinearGradient(0,mg.t+ph-h,0,mg.t+ph);g.addColorStop(0,'#ffc9da');g.addColorStop(1,'#8a7cf0');fx.fillStyle=g;fx.fillRect(x+bw*.12,mg.t+ph-h,bw*.76,h);}}
+ fx.fillStyle='#c9d3f5';fx.textAlign='left';fx.fillText(Wd<520?`worst ${nshow} of 400 · dashed = removed`:`the ${nshow} worst of 400 flights, sorted · dashed rose = removed by re-routing`,mg.l,Hd-8);
+ // Lorenz
+ r=cl.getBoundingClientRect();Wd=r.width;Hd=r.height;cl.width=Math.round(Wd*d);cl.height=Math.round(Hd*d);lx.setTransform(d,0,0,d,0,0);lx.clearRect(0,0,Wd,Hd);
+ const lm={l:40,r:12,t:14,b:34},lw=Wd-lm.l-lm.r,lh=Hd-lm.t-lm.b,LX=v=>lm.l+lw*v,LY=v=>lm.t+lh*(1-v);
+ lx.font='10.5px Inter,Arial';
+ [0,.25,.5,.75,1].forEach(v=>{lx.fillStyle='#ffffff10';lx.fillRect(lm.l,LY(v),lw,1);lx.fillRect(LX(v),lm.t,1,lh);lx.fillStyle='#c9d3f5';lx.textAlign='right';lx.fillText(fmt(100*v)+'%',lm.l-5,LY(v)+3.5);lx.textAlign='center';lx.fillText(fmt(100*v)+'%',LX(v),lm.t+lh+14)});
+ lx.fillText('share of flights, worst first',lm.l+lw/2,Hd-4);
+ lx.setLineDash([3,4]);lx.strokeStyle='#ffffff40';lx.beginPath();lx.moveTo(LX(0),LY(0));lx.lineTo(LX(1),LY(1));lx.stroke();lx.setLineDash([]);
+ let c=0;lx.strokeStyle='#ffc9da';lx.lineWidth=2.2;lx.beginPath();lx.moveTo(LX(0),LY(0));s.forEach((f,i)=>{c+=f.km;lx.lineTo(LX((i+1)/s.length),LY(tot?c/tot*grow:0))});lx.stroke();
+ let c2=0;for(let i=0;i<m;i++)c2+=s[i].km;const share=tot?c2/tot:0;lx.fillStyle='#e0527e';lx.strokeStyle='#fff';lx.lineWidth=2;lx.beginPath();lx.arc(LX(m/s.length),LY(share*grow),6,0,6.283);lx.fill();lx.stroke();
+ lx.fillStyle='#fff';lx.textAlign='left';lx.font='12px Inter,Arial';lx.fillText(`${fmt(topPct,topPct%1?1:0)} % of flights → ${fmt(100*share)} % of contrail km`,LX(m/s.length)+10,Math.max(lm.t+12,LY(share*grow)+16));
+ if(fleetShown<1)requestAnimationFrame(()=>drawFleet(s,m,tot));}
+
+// ---------- loop ----------
+function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(pendingRecompute&&!down){pendingRecompute=false;recompute({fast:true})}
+ step(REDUCED?dt*.5:dt);draw();drawSac(dt);requestAnimationFrame(frame);}
+function allResize(){resize();sacResize();drawPar();if(fleetF)fleetStats();}
+window.addEventListener('resize',allResize);
+S.f=CD.emptyField();PRE.slab.build(S.f);S.prof=CD.flatProfile(S.lopt);S.target=S.prof.slice();
+resize();sacResize();recompute();
+// warm start: trail already in the sky
+for(let i=0;i<300;i++)step(1/30);
+requestAnimationFrame(frame);runFleet();
+// demo: after one crossing, dodge automatically once
+setTimeout(()=>{if(S.target.every(l=>l===S.lopt)){dodge();}},9000);
+})();
+</script>
+
+</body></html>

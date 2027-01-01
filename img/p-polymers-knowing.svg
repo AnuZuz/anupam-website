@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe6ff"/><stop offset="1" stop-color="#ffe9d9"/></linearGradient>
+<filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b1f4b" flood-opacity=".12"/></filter>
+</defs><rect width="1200" height="675" fill="url(#bg)"/>
+<circle cx="200" cy="560" r="260" fill="#ffffff" opacity=".55" filter="url(#bl)"/><circle cx="1000" cy="120" r="270" fill="#ffd9e4" opacity=".5" filter="url(#bl)"/><circle cx="640" cy="620" r="220" fill="#e3f4ff" opacity=".55" filter="url(#bl)"/>
+<g>
+<g transform="translate(110,130)"><rect width="400" height="400" rx="28" fill="#fff" opacity=".85" filter="url(#sh)"/>
+<rect x="50" y="110" width="52" height="230" rx="9" fill="#0b1f4b" opacity=".75"/><rect x="128" y="130" width="52" height="210" rx="9" fill="#0b1f4b" opacity=".6"/><rect x="206" y="160" width="52" height="180" rx="9" fill="#0b1f4b" opacity=".45"/><rect x="284" y="200" width="52" height="140" rx="9" fill="#0b1f4b" opacity=".3"/>
+<line x1="34" y1="342" x2="366" y2="342" stroke="#0b1f4b" stroke-width="3" opacity=".5"/>
+<path d="M64 80 L300 150" stroke="#e0527e" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M300 150 l-34 -4 l12 -28z" fill="#e0527e"/>
+<text x="50" y="52" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="600" fill="#0b1f4b">Tonnes</text><text x="50" y="378" font-family="Inter,Arial,sans-serif" font-size="18" fill="#0b1f4b" opacity=".6">volume, capacity, carbon price</text></g>
+<path d="M530 330 H660" stroke="#0b1f4b" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round" opacity=".4"/><path d="M660 330 l-26 -14 v28z" fill="#0b1f4b" opacity=".45"/>
+<g transform="translate(690,130)"><rect width="400" height="400" rx="28" fill="#fff" opacity=".92" filter="url(#sh)"/>
+<text x="40" y="62" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="600" fill="#0b1f4b">Value per kilogram</text>
+<g fill="none" stroke="#5b5bd6" stroke-width="5" stroke-linejoin="round"><polygon points="88,150 124,130 160,150 160,192 124,212 88,192"/><polygon points="160,150 196,130 232,150 232,192 196,212 160,192"/><polygon points="232,150 268,130 304,150 304,192 268,212 232,192"/></g>
+<circle cx="124" cy="171" r="8" fill="#e0527e"/><circle cx="196" cy="171" r="8" fill="#f0954a"/><circle cx="268" cy="171" r="8" fill="#3fb7a0"/>
+<g font-family="Inter,Arial,sans-serif" font-size="21" fill="#0b1f4b">
+<circle cx="70" cy="262" r="14" fill="#3fb7a0"/><path d="M63 262 l5 5 l10 -11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="98" y="269">recycled content</text>
+<circle cx="70" cy="308" r="14" fill="#3fb7a0"/><path d="M63 308 l5 5 l10 -11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="98" y="315">additives and contaminants</text>
+<circle cx="70" cy="354" r="14" fill="#3fb7a0"/><path d="M63 354 l5 5 l10 -11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="98" y="361">compliance</text></g></g>
+</g></svg>

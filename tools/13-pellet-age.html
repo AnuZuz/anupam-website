@@ -1,0 +1,686 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pellet Age</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: navy stage = a closed recycling loop of live polycarbonate chains (left) with the part's live molecular-weight distribution and melt-flow gauge (right); frosted cards carry the story; a second navy panel holds the decision map. */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b;--ok:#2f8f63;--pink:#ffc9da;--mist:#c9d3f5;--warn:#c0392b;
+--a0:#ffd9a8;--a1:#ff9a5c;--a2:#ff5c8e;--a3:#b78cff;--a4:#7b88ff;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.bl1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.bl2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.bl3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+header{padding:46px 0 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:34px;gap:18px}}
+.eyebrow{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.9rem,8.5vw,6.2rem);line-height:.95;margin:.18em 0 .16em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:650px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.95rem;max-width:470px;justify-self:end}
+.quote b{display:block;font-size:1.15rem;font-weight:300;color:var(--ink);margin-bottom:4px}
+@media(max-width:860px){.quote{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+@media(max-width:960px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0;aspect-ratio:16/11.5;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+@media(max-width:960px){.scene{aspect-ratio:4/3.3}}
+@media(max-width:600px){.scene{aspect-ratio:1/1.08}}
+#cS{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);white-space:nowrap}
+.hud em{font-style:normal;font-size:.74rem;color:var(--mist);text-align:right;white-space:nowrap}
+@media(max-width:600px){.hud em{display:none}}
+.toast{position:absolute;left:50%;bottom:16px;transform:translate(-50%,14px);background:linear-gradient(120deg,#ffe2b8,#ffc9da);color:#3a1530;border-radius:99px;padding:8px 18px;font-size:.84rem;font-weight:600;opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100% - 24px);text-align:center;box-shadow:0 10px 30px -8px #e0527e88}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tip{position:absolute;pointer-events:none;background:#0b1f4bf0;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:8px 12px;font-size:.76rem;line-height:1.45;transform:translate(-50%,calc(-100% - 14px));width:max-content;max-width:240px;opacity:0;transition:opacity .2s}
+.tip.show{opacity:1}.tip b{color:var(--pink);font-weight:600}
+.panel{padding:18px 18px 16px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:960px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}.panel .full{grid-column:1/-1}}
+.plbl{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:9px 13px;min-width:0}
+.stat strong{display:block;font-size:1.6rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--mist);font-size:.72rem;line-height:1.3;display:block}
+.stat.hi{background:linear-gradient(120deg,#e0527e33,#5b5bd633);border-color:#ffc9da55}
+.gauge{position:relative;height:10px;border-radius:6px;background:#ffffff14;margin:8px 0 4px;overflow:visible}
+.gauge .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#8a7cf0,#e0527e);width:0;transition:width .7s cubic-bezier(.3,.7,.2,1),background .4s}
+.gauge .fill.bad{background:linear-gradient(90deg,#e0527e,#ff7a59)}
+.gauge .lim{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff;border-radius:2px}
+.gauge .limt{position:absolute;top:13px;font-size:.62rem;color:var(--mist);transform:translateX(-50%);white-space:nowrap}
+.verdict{font-size:.74rem;color:var(--mist);margin-top:16px}
+.verdict b{font-weight:600}
+.mwdbox{background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:9px 10px 6px;min-width:0}
+#cMWD{display:block;width:100%;height:150px}
+.akey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:.68rem;color:var(--mist);margin-top:4px}
+.akey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1.5fr);gap:12px;margin-top:16px}
+@media(max-width:1000px){.controls{grid-template-columns:1fr 1fr}.controls .wide{grid-column:1/-1}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{white-space:nowrap;font-size:1.08rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.74rem;color:var(--soft);margin-top:6px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.go{background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-color:transparent}
+.pill[disabled]{opacity:.55;cursor:progress}
+
+section{padding-top:60px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 18px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:780px;margin:-6px 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot .v{font-size:2.9rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.spot small{color:var(--pink);letter-spacing:.18em;text-transform:uppercase;font-size:.64rem}
+.story{font-size:1.05rem;color:var(--ink);line-height:1.7;margin:0}
+.story b{font-weight:600}
+.eqbig{font-size:1.25rem;font-weight:300;line-height:1.5;margin:10px 0 6px;color:#fff}
+.chart{width:100%;height:330px;display:block}
+@media(max-width:560px){.chart{height:270px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend .dot{width:10px;height:10px;border-radius:3px;vertical-align:-1px}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.twin{grid-template-columns:1fr}}
+.twin>div{border:1px solid var(--line);border-radius:18px;padding:10px 12px;background:#ffffff90;min-width:0}
+.twin strong{display:block;font-size:1.5rem;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.2}
+.twin span{font-size:.74rem;color:var(--soft);display:block;line-height:1.35}
+.twin .bad{color:var(--warn)}.twin .good{color:var(--ok)}
+.navy{background:radial-gradient(120% 140% at 10% 0%,#1a3576 0%,#0b1f4b 50%,#071433 100%);color:#fff;border-radius:28px;padding:16px;min-width:0}
+#cMap{display:block;width:100%;aspect-ratio:16/11;border-radius:20px;background:#050d24;cursor:crosshair;touch-action:none}
+@media(max-width:600px){#cMap{aspect-ratio:1/1}}
+.mkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.72rem;color:var(--mist);margin-top:8px}
+.ramp{display:inline-block;width:110px;height:8px;border-radius:5px;background:linear-gradient(90deg,#142463,#3a3fae,#8a7cf0,#e0527e,#f0954a,#fff1df);vertical-align:-1px;margin:0 6px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kp div{border:1px solid #ffffff22;border-radius:16px;padding:10px 12px;min-width:0}
+.kp strong{display:block;font-size:1.3rem;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp span{font-size:.72rem;color:var(--mist);line-height:1.3;display:block}
+.prog{height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-top:10px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--lav));transition:width .3s}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.okc{color:var(--ok);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:620px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:500}
+td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+a{color:var(--indigo)}
+footer{text-align:center;color:var(--soft);font-size:.78rem;padding:56px 0 40px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob bl1"></div><div class="blob bl2"></div><div class="blob bl3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Polymer recycling</div>
+  <h1>Pellet <b>Age</b></h1>
+  <p class="promise">A recycled pellet has no single age. It holds chains that are new, chains on their second life and a thin tail that has been round the loop ten times. Watch polycarbonate chains circulate, get cut in every melt, and come back older. Then find the recycled content and drying level that keep the melt flow in spec.</p>
+ </div>
+ <div class="quote"><b>"How many times can it be recycled?" is the wrong question.</b>Ask how old the material in your part is, and how dry it was each time it melted.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cS" aria-label="A closed recycling loop of polycarbonate chains. Colour shows how many loops each chain has survived. Tap a chain to see its history; drag the knob inside the loop to change the recycled content."></canvas>
+  <div class="hud"><span id="hudT">Closed loop · live chains</span><em>tap a chain · drag the knob</em></div>
+  <div class="toast" id="toast"></div>
+  <div class="tip" id="tip"></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="plbl full">The moulded part · steady state</div>
+  <div class="stat hi full"><small>Melt flow rate vs the virgin pellet</small><strong id="sMFR">—</strong>
+   <div class="gauge"><div class="fill" id="gFill"></div><div class="lim" id="gLim"></div><div class="limt" id="gLimT">+40 %</div></div>
+   <div class="verdict" id="sVerd"></div></div>
+  <div class="stat"><small>Mw lost</small><strong id="sMw">—</strong></div>
+  <div class="stat"><small>Average age</small><strong id="sAge">—</strong></div>
+  <div class="stat"><small>Material older than 3 loops</small><strong id="sOld">—</strong></div>
+  <div class="stat"><small>Cuts per melt, per kg</small><strong id="sCut">—</strong></div>
+  <div class="mwdbox full"><div class="plbl" style="font-size:.58rem">Molecular-weight distribution of the part, by age</div><canvas id="cMWD"></canvas>
+   <div class="akey"><span><i style="background:var(--a0)"></i>new</span><span><i style="background:var(--a1)"></i>1 loop</span><span><i style="background:var(--a2)"></i>2</span><span><i style="background:var(--a3)"></i>3</span><span><i style="background:var(--a4)"></i>4 +</span><span style="opacity:.8">- - virgin pellet</span></div></div>
+ </aside>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl">Recycled content <b id="vC">30 %</b></div><input type="range" id="rC" min="0" max="95" value="30" aria-label="Recycled content of the part"><div class="hint">Share of each part made from collected parts of the same kind.</div></div>
+ <div class="card"><div class="lbl">Moisture at melting <b id="vW">100 ppm</b></div><input type="range" id="rW" min="0" max="1000" value="460" aria-label="Residual moisture of the pellets when they melt"><div class="hint">Residual water in pellets or regrind. The usual drying target for hydrolysable resins is below 200 ppm.</div></div>
+ <div class="card"><div class="lbl">Melts per loop</div><div class="pills" id="passes"><button class="pill on" data-n="1">1</button><button class="pill" data-n="2">2</button><button class="pill" data-n="3">3</button></div><div class="hint">Moulding only, or compounding plus moulding.</div></div>
+ <div class="card wide"><div class="lbl">Try</div>
+  <div class="pills" id="presets"><button class="pill on" data-k="spread">30 % in every part</button><button class="pill" data-k="conc">80 % in a few parts</button><button class="pill" data-k="wet">Wet regrind</button><button class="pill" data-k="dry">Bone dry, 75 %</button><button class="pill go" id="bSolve">Find my maximum content</button></div>
+  <div class="hint">The solver finds the highest recycled content that keeps the melt flow within +40 % of the virgin pellet at your moisture.</div></div>
+</div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g21">
+  <div class="card"><p class="story" id="story">The loop is running.</p></div>
+  <div class="card spot"><small>The age of the material in a part</small><div class="eqbig">P(age = k) = c (1 − f) f <sup>k−1</sup></div><p>c is the recycled content of the part, f the recycled share of everything that feeds the collection pool. The share of virgin material is 1 − c. Ages fall off geometrically and the average is c ÷ (1 − f) loops. The number of times "a pellet" has been recycled is not a number. It is this distribution.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">Populations, not pellets</span><h3>Every age at once</h3><p>Regrind from collected parts already contains regrind. At 30 % recycled content, 70 % of a part is new, 21 % is on its second life and less than 1 % has been round more than three times. At 80 % content in a closed loop of its own, almost a third of the part is older than three loops.</p></div>
+  <div class="card"><span class="tag">Small loss, big flow</span><h3>9 % of Mw is a failed part</h3><p>Melt viscosity scales with Mw<sup>3.4</sup>, so melt flow rate amplifies small chain losses. A +40 % rise in melt flow, a common sign of degradation in a moulded part, is only a 9.4 % loss in Mw. You cannot see that loss in a GPC trace at a glance; the rheometer sees it at once.</p></div>
+  <div class="card"><span class="tag">Water is the scissors</span><h3>Dryness buys recycled content</h3><p>Every water molecule that reacts with a carbonate link cuts one chain. With the page's assumptions, going from 200 to 100 ppm moisture lifts the allowed recycled content from 20 % to 58 %. The drier is the cheapest recycling technology in the plant.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Same tonnage, <b>different parts</b></h2>
+ <p class="sub">A buyer can meet a recycled-content target by spreading it thinly over all parts or by putting a lot into a few. The tonnage is the same; the age of the material is not. Recyclate here comes from a shared pool fed by all the parts.</p>
+ <div class="g21">
+  <div class="card"><canvas class="chart" id="cAge" aria-label="Age distribution of the material in a part, for two ways of placing the same recycled tonnage"></canvas>
+   <div class="legend"><span><i class="dot" style="background:#8a7cf0"></i>spread: every part has the overall share</span><span><i class="dot" style="background:#e0527e"></i>concentrated: the high-content parts</span></div>
+   <div class="g2" style="margin-top:10px;gap:10px 18px">
+    <div><div class="lbl">Parts that use recyclate <b id="vA">40 %</b></div><input type="range" id="rA" min="5" max="100" value="40" aria-label="Share of parts that contain recyclate"></div>
+    <div><div class="lbl">Their recycled content <b id="vCH">90 %</b></div><input type="range" id="rCH" min="5" max="95" value="90" aria-label="Recycled content of those parts"></div>
+   </div>
+  </div>
+  <div class="card">
+   <h3 id="twH">Same 36 % of the tonnage recycled</h3>
+   <p>Melt flow of the part at your moisture and melts per loop.</p>
+   <div class="twin">
+    <div><strong id="twS1">—</strong><span>spread evenly: material older than 3 loops</span><strong id="twS2" style="margin-top:6px">—</strong><span>melt flow vs virgin pellet</span></div>
+    <div><strong id="twC1">—</strong><span>concentrated: material older than 3 loops</span><strong id="twC2" style="margin-top:6px">—</strong><span>melt flow vs virgin pellet</span></div>
+   </div>
+   <p style="margin-top:12px" id="twTxt"></p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>The decision <b>map</b></h2>
+ <p class="sub">Every pixel is a full steady-state calculation: recycled content across, moisture at melting up. Colour is the melt-flow rise of the moulded part. The white line is the +40 % limit, the dashed line +25 %. Tap the map to move your plant there.</p>
+ <div class="g21">
+  <div class="navy"><canvas id="cMap" aria-label="Map of melt flow rise over recycled content and moisture"></canvas>
+   <div class="mkey"><span>MFR rise 0<span class="ramp"></span>≥ 100 %</span><span>— +40 % limit</span><span>- - +25 %</span><span>◆ your plant</span></div>
+   <div class="prog"><div id="pMap"></div></div>
+  </div>
+  <div>
+   <div class="card spot"><small>At your moisture</small><div class="v" id="solV">—</div><p style="margin-top:10px" id="solTxt">Highest recycled content that keeps melt flow within +40 %.</p>
+    <div class="kp"><div><strong id="solW">—</strong><span>wettest moisture allowed at your content</span></div><div><strong id="solG">—</strong><span>content gained per 10 ppm drier</span></div></div></div>
+   <div class="card spot" style="margin-top:16px"><small>Check the shortcut against real chains</small><p style="margin-top:6px">The formulas assume a most-probable distribution and an infinite pool. This simulates the loop chain by chain: 40 generations of about 15,000 chains, random cuts at every melt, recyclate drawn from the previous parts.</p>
+    <div class="kp"><div><strong id="mcA">—</strong><span>Mw of the part, formula</span></div><div><strong id="mcB">—</strong><span>Mw of the part, chain simulation</span></div></div>
+    <div class="pills"><button class="pill go" id="bMC">Run the chain simulation</button></div><div class="prog"><div id="pMC"></div></div></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Where this thinking <b>lives</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">Recycled-content grades</span><h3>Specify the age, not the share</h3><p>Two grades with the same recycled content can carry very different shares of old material, depending on where the recyclate came from. Asking suppliers for the source loop and the drying record says more about the melt-flow risk than the percentage on the label.</p></div>
+  <div class="card"><span class="tag">Testing</span><h3>Age your test samples realistically</h3><p>Stabiliser and property tests often extrude the same material five times in a row. That is a single age, much older than most of a real part and much younger than its tail. Blending test material in the geometric proportions of the loop gives a test sample that looks like production.</p></div>
+  <div class="card"><span class="tag">In the lab</span><h3>Any stock that is topped up</h3><p>Recovered solvent, a reference oil topped up after each use, a reused buffer reservoir: whenever fresh material is added to a partly used stock, the contents are a geometric mix of ages. The same formula tells you how much of the bottle has been through ten uses.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model</h3>
+   <ul>
+    <li><b>Ages.</b> A part with recycled content c takes its recyclate from a pool made of all parts; the pool's own recycled share is f. Then <div class="eq">P(age 0) = 1 − c,  P(age k ≥ 1) = c (1 − f) f^(k−1)</div> In a single closed loop f = c. Material of age k has gone through (k + 1) × melts-per-loop melts by the time it is in the moulded part.</li>
+    <li><b>Chain cuts per melt</b>, in mol per gram: <div class="eq">s = s_dry + φ · w / 18.015</div> w is moisture in g per g (100 ppm = 10⁻⁴), φ the share of that water that hydrolyses a carbonate link (one water, one cut), s_dry the thermal and shear cuts of a dry melt.</li>
+    <li><b>Random scission</b> keeps a most-probable distribution most-probable: <div class="eq">1/Mn(j) = 1/Mn₀ + j·s,  Mw(j) = 2·Mn(j)</div></li>
+    <li><b>Blend.</b> Mw mixes linearly by mass, 1/Mn too: <div class="eq">Mw = Σ P(k) Mw(k),  1/Mn = Σ P(k)/Mn(k)</div></li>
+    <li><b>Melt flow.</b> Zero-shear viscosity η₀ ∝ Mw^3.4 and melt flow rate ∝ 1/η₀, so <div class="eq">MFR / MFR₀ = (Mw / Mw₀)^−3.4</div> The pass mark is a rise of at most 40 % against the virgin pellet.</li>
+    <li><b>Solver.</b> Bisection on recycled content (or moisture) until the part sits exactly on the +40 % line. The decision map is a 120 × 90 grid of full steady-state calculations in a Web Worker.</li>
+    <li><b>Live loop</b> above: about 900 real chains with Flory lengths. Each melt cuts every bond with probability s × 254.28 g/mol; collection keeps a share c of the material, virgin pellets refill the rest.</li>
+   </ul>
+   <h3 style="margin-top:12px">Assumptions and limits</h3>
+   <ul><li>Mn₀ = 14,000 g/mol (Mw 28,000, dispersity 2) is a typical order of magnitude for moulding-grade PC, not a specific grade. φ = 0.5 and s_dry = 0.5 µmol/g per melt are assumptions you can test against your own melt-flow data; if every water molecule at 200 ppm cut a chain, one moulding alone would raise melt flow by 63 %. Only random chain scission is modelled: no crosslinking, branching, additive loss, contamination, colour or yellowing. Recyclate is assumed to be drawn at random from the pool, regardless of age, and the loop is at steady state. Impact strength is not modelled; melt flow stands in for degradation, as it does on the shop floor.</li></ul>
+  </div>
+  <div class="card">
+   <h3>Verification (node, same code as the page)</h3>
+   <ul>
+    <li><span class="okc">✓</span> <b>Age law.</b> Distributions sum to 1 within 10⁻¹²; mean age equals c/(1 − f) to six decimals at c = 0.3, 0.72 and 0.9 (0.428571, 2.571429, 9.000000).</li>
+    <li><span class="okc">✓</span> <b>Scenario check.</b> 30 % content everywhere: 0.81 % of material older than three loops. 80 % content in 90 % of parts (f = 0.72): 29.9 % older than three loops, 3.0 % older than ten. This reproduces the qualitative contrast in Davidson (2021).</li>
+    <li><span class="okc">✓</span> <b>Random scission, chain by chain.</b> 300,000 Flory chains, ten melts at default settings: Mn 11,415 vs 11,389 formula after 5 melts, 9,645 vs 9,598 after 10; dispersity stays 1.97–1.98 (discrete Flory limit 1.982).</li>
+    <li><span class="okc">✓</span> <b>Whole loop, chain by chain.</b> 60 generations, about 8 million repeat units per generation, 4 seeds, 300 ppm: Mw within 1.3 % (c = 0.3), 0.7 % (0.6) and 0.8 % (0.8) of the formula; Mn within 0.9 %. Simulated age fractions 0.2000 / 0.1610 / 0.1266 / 0.1029 vs 0.2000 / 0.1600 / 0.1280 / 0.1024 (c = 0.8). The small Mw offset is the discrete start (dispersity 1.98, not 2).</li>
+    <li><span class="okc">✓</span> <b>A bug the check caught.</b> A first version drew recyclate chains with probability proportional to their length, which quietly made recycled material look 2× heavier (Mw off by up to 80 %). Drawing whole chains at random fixed it.</li>
+    <li><span class="okc">✓</span> <b>Solver.</b> At 50, 100 and 200 ppm the maximum content is 76.3 %, 58.1 % and 20.0 %; melt-flow rise at those points 40.000 %. At 30 % content the driest allowed moisture is 174 ppm.</li>
+    <li><span class="okc">✓</span> <b>Stoichiometry.</b> 200 ppm water, all reacting, is 11.10 µmol cuts per gram: Mn 14,000 → 12,117 in one melt. Weight distribution integrates to 1.000000 over log M.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Key references</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>Date</th><th>Reference</th><th>Used for</th></tr></thead>
+   <tbody>
+    <tr><td>1936</td><td>P. J. Flory, molecular size distribution in linear condensation polymers, <i>J. Am. Chem. Soc.</i> 58, 1877</td><td>most-probable distribution</td></tr>
+    <tr><td>1958</td><td>O. Saito, effects of high-energy radiation on the molecular weight distribution, <i>J. Phys. Soc. Jpn.</i> 13, 198</td><td>random scission keeps the Flory form</td></tr>
+    <tr><td>1968</td><td>G. C. Berry, T. G. Fox, the viscosity of polymers and their concentrated solutions, <i>Adv. Polym. Sci.</i> 5, 261</td><td>η₀ ∝ Mw^3.4</td></tr>
+    <tr><td>1 Jun 2021</td><td>P. Davidson (UKRI), <a href="https://www.circularonline.co.uk/opinions/why-im-no-longer-talking-to-people-about-how-often-plastics-can-be-recycled/">"Why I'm no longer talking to people about how often plastics can be recycled"</a>, Circular Online; model with the University of Liverpool</td><td>age distribution, concentrated vs spread content</td></tr>
+    <tr><td>2023</td><td>F. P. La Mantia et al., "A green approach for recycling compact discs", <i>Polymers</i> 15, 491</td><td>wet vs dried PC reprocessing</td></tr>
+    <tr><td>accessed 20 Nov 2026</td><td>M. Sepe, <a href="https://www.ptonline.com/columns/melt-flow-rate-testingpart-6-">"Melt flow rate testing, part 6"</a>, Plastics Technology</td><td>+40 % melt-flow rise as degradation sign; 200 ppm moisture</td></tr>
+    <tr><td>accessed 20 Nov 2026</td><td>The Madison Group, <a href="https://madisongroup.com/?p=4225">"Pay attention to drying"</a></td><td>below 0.02 % moisture against hydrolysis</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools · Chains, loops and grade numbers on this page are simulated, not measured data</footer>
+</div>
+
+<script id="coreSrc">
+/* Pellet Age – numerical core.
+   Closed-loop recycling as a population of polymer chains with an age (number of loops survived).
+   - Steady-state age distribution when recyclate is drawn from the pool of all products (geometric law).
+   - Random chain scission per melt pass from residual moisture (hydrolysis, 1 H2O -> 1 scission) and a dry thermal term.
+   - Flory (most-probable) distribution stays Flory under random scission: 1/Mn' = 1/Mn + scissions per gram.
+   - Blend: Mw mixes linearly by mass, 1/Mn mixes linearly by mass; zero-shear viscosity ~ Mw^3.4, MFR ~ 1/eta0.
+   - Inverse: largest recycled content / moisture that keeps the MFR shift under a limit (bisection).
+   - Chain-level Monte Carlo of the loop for verification.
+   Works in browser, worker and node. */
+var PA = (function () {
+  var M0 = 254.28;          // g/mol, BPA carbonate repeat unit C16H14O3
+  var MW_H2O = 18.015;
+
+  function defaults() {
+    return { Mn0: 14000, passes: 1, ppm: 100, react: 0.5, dry: 0.5, alpha: 3.4, limit: 0.40 };
+  }
+  // scissions per gram per melt pass (mol/g)
+  function sPass(P) { return P.dry * 1e-6 + P.react * P.ppm * 1e-6 / MW_H2O; }
+  // Mn of material that has seen j melt passes
+  function MnAfter(P, j) { return 1 / (1 / P.Mn0 + j * sPass(P)); }
+
+  // Age distribution of a product with recycled content c, when the pool's overall recycled share is f.
+  // age 0 = virgin; age k >= 1: c (1-f) f^(k-1). Returns {p:[...], tail} truncated at mass < eps.
+  function ageDist(c, f, eps) {
+    eps = eps || 1e-13; var p = [1 - c], k = 1, q = c * (1 - f);
+    if (f >= 1) f = 0.999999;
+    while (q > eps && k < 5000) { p.push(q); q *= f; k++; }
+    var s = 0; for (var i = 0; i < p.length; i++) s += p[i];
+    return { p: p, tail: 1 - s };
+  }
+  function meanAge(c, f) { return c / (1 - f); }
+  function shareOlder(c, f, n) { return n < 1 ? (c > 0 ? c : 0) + (n < 0 ? 1 - c : 0) : c * Math.pow(f, n); } // P(age > n)
+
+  // Properties of a moulded part: age-k material has seen (k+1)*passes melt passes
+  function blend(P, c, f) {
+    var A = ageDist(c, f), p = A.p, Mw = 0, iMn = 0;
+    for (var k = 0; k < p.length; k++) { var mn = MnAfter(P, (k + 1) * P.passes); Mw += p[k] * 2 * mn; iMn += p[k] / mn; }
+    var Mw0 = 2 * P.Mn0, ratio = Mw / Mw0;
+    return { Mw: Mw, Mn: 1 / iMn, PDI: Mw * iMn, MwLoss: 1 - ratio, mfr: Math.pow(ratio, -P.alpha) - 1, ages: p };
+  }
+  // weight distribution dW/dlog10M of a Flory component with number-average Mn
+  function floryW(M, Mn) { var x = M / Mn; return Math.LN10 * x * x * Math.exp(-x); }
+  // stacked MWD by age group: returns {M:[], groups:[[...],...]} for groups [0],[1],[2],[3],[4..]
+  function mwdByAge(P, c, f, Ms, G) {
+    G = G || 5; var p = ageDist(c, f).p, out = [];
+    for (var g = 0; g < G; g++) out.push(new Float64Array(Ms.length));
+    for (var k = 0; k < p.length; k++) {
+      var g2 = Math.min(k, G - 1), mn = MnAfter(P, (k + 1) * P.passes);
+      for (var i = 0; i < Ms.length; i++) out[g2][i] += p[k] * floryW(Ms[i], mn);
+    }
+    return out;
+  }
+  // inverse: largest c in [0, cmax] with mfr <= limit (single product family, f = c * share)
+  function maxContent(P, share) {
+    share = share == null ? 1 : share;
+    var g = function (c) { return blend(P, c, c * share).mfr - P.limit; };
+    if (g(0) > 0) return 0; if (g(0.99) <= 0) return 0.99;
+    var lo = 0, hi = 0.99; for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return lo;
+  }
+  function maxPpm(P, c, f) {
+    var Q = Object.assign({}, P), g = function (w) { Q.ppm = w; return blend(Q, c, f).mfr - P.limit; };
+    if (g(0) > 0) return 0; if (g(5000) <= 0) return 5000;
+    var lo = 0, hi = 5000; for (var i = 0; i < 60; i++) { var m = (lo + hi) / 2; if (g(m) > 0) hi = m; else lo = m; } return lo;
+  }
+
+  // ---------- chain-level Monte Carlo (verification and hero) ----------
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // Flory chain length in repeat units: geometric with mean n (P(N=k) = (1-1/n)^(k-1)/n)
+  function floryLen(n, r) { return 1 + Math.floor(Math.log(1 - r()) / Math.log(1 - 1 / n)); }
+  // cut probability per bond per pass
+  function qBond(P) { return sPass(P) * M0; }
+  // one melt pass on a chain of N units: binomial cuts at random bonds; returns array of fragment lengths
+  function cutChain(N, q, r) {
+    if (N < 2) return [N];
+    var cuts = [], b = 0;
+    // geometric skipping over N-1 bonds
+    var lq = Math.log(1 - q);
+    while (true) { b += 1 + Math.floor(Math.log(1 - r()) / lq); if (b > N - 1) break; cuts.push(b); }
+    if (!cuts.length) return [N];
+    var out = [], prev = 0; for (var i = 0; i < cuts.length; i++) { out.push(cuts[i] - prev); prev = cuts[i]; } out.push(N - prev); return out;
+  }
+  // Simulate the loop: each generation, a product batch of mass B (repeat units) = (1-c) virgin + c recyclate drawn
+  // (mass-weighted, uniformly) from the pool of all earlier products; all chains then see P.passes melt passes.
+  // Pool = all products ever made with forgetting (a sliding reservoir), so recyclate age follows the pool.
+  function simulateLoop(P, c, opts) {
+    opts = opts || {}; var r = rng(opts.seed || 1), B = opts.batch || 200000, gens = opts.gens || 60, q = qBond(P), n0 = P.Mn0 / M0;
+    var pool = null, last = null;
+    for (var g = 0; g < gens; g++) {
+      var L = [], A = [], mass = 0, target = (1 - c) * B;
+      while (mass < target) { var N = floryLen(n0, r); L.push(N); A.push(0); mass += N; }
+      if (pool && c > 0) {
+        var t2 = c * B, m2 = 0, pl = pool.L, pa = pool.A;
+        // a random portion of the pool: whole chains drawn uniformly (by number), not by length,
+        // so the portion has the pool's own molecular-weight distribution
+        while (m2 < t2) {
+          var lo = Math.floor(r() * pl.length);
+          L.push(pl[lo]); A.push(pa[lo] + 1); m2 += pl[lo];
+        }
+      } else if (c > 0) { // first generation: fill with virgin
+        while (mass < B) { N = floryLen(n0, r); L.push(N); A.push(0); mass += N; }
+      }
+      // melt passes
+      for (var pss = 0; pss < P.passes; pss++) {
+        var L2 = [], A2 = [];
+        for (var i = 0; i < L.length; i++) { var fr = cutChain(L[i], q, r); for (var j = 0; j < fr.length; j++) { L2.push(fr[j]); A2.push(A[i]); } }
+        L = L2; A = A2;
+      }
+      last = { L: L, A: A };
+      // the pool is this product (steady state: products are statistically identical once converged)
+      pool = { L: L, A: A };
+    }
+    // stats
+    var sN = 0, sM = 0, sM2 = 0, ageMass = [];
+    for (i = 0; i < last.L.length; i++) { var m = last.L[i] * M0; sN++; sM += m; sM2 += m * m; var a = last.A[i]; ageMass[a] = (ageMass[a] || 0) + last.L[i]; }
+    var tm = 0; for (i = 0; i < ageMass.length; i++) { ageMass[i] = ageMass[i] || 0; tm += ageMass[i]; } for (i = 0; i < ageMass.length; i++) ageMass[i] /= tm;
+    return { Mn: sM / sN, Mw: sM2 / sM, ages: ageMass, chains: sN };
+  }
+  return { M0: M0, defaults: defaults, sPass: sPass, MnAfter: MnAfter, ageDist: ageDist, meanAge: meanAge, shareOlder: shareOlder, blend: blend,
+    floryW: floryW, mwdByAge: mwdByAge, maxContent: maxContent, maxPpm: maxPpm, rng: rng, floryLen: floryLen, qBond: qBond, cutChain: cutChain, simulateLoop: simulateLoop };
+})();
+if (typeof module !== 'undefined') module.exports = PA;
+
+</script>
+<script id="wsrc" type="text/plain">
+self.onmessage=function(e){var d=e.data,P=d.P;
+ if(d.cmd==='map'){var NX=d.NX,NY=d.NY,out=new Float32Array(NX*NY),Q=Object.assign({},P);
+  for(var j=0;j<NY;j++){var w=Math.pow(10,Math.log10(10)+(Math.log10(1000)-Math.log10(10))*(j+.5)/NY);Q.ppm=w;
+   for(var i=0;i<NX;i++){var c=0.95*(i+.5)/NX;out[j*NX+i]=PA.blend(Q,c,c).mfr;}
+   if(j%10===9)postMessage({type:'mprog',f:(j+1)/NY});}
+  postMessage({type:'map',out:out,NX:NX,NY:NY,key:d.key});}
+ else if(d.cmd==='mc'){var m=PA.simulateLoop(P,d.c,{gens:40,batch:800000,seed:(Math.random()*1e9)|0});postMessage({type:'mc',m:m});}
+};
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d)=>v.toLocaleString('en-GB',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const pct=(v,d)=>fmt(100*v,d==null?0:d)+' %';
+const sgn=(v,d)=>(v>=0?'+':'−')+fmt(Math.abs(100*v),d==null?0:d)+' %';
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AGEC=['#ffd9a8','#ff9a5c','#ff5c8e','#b78cff','#7b88ff'];
+const ageCol=a=>AGEC[Math.min(a,4)];
+const worker=new Worker(URL.createObjectURL(new Blob([$('coreSrc').textContent,'\n',$('wsrc').textContent],{type:'text/javascript'})));
+
+// ---------- state ----------
+const S={c:.30,P:PA.defaults()};
+const W2PPM=v=>Math.round(Math.pow(10,1+2*v/1000)); // slider 0..1000 -> 10..1000 ppm (log)
+const PPM2W=p=>Math.round(1000*(Math.log10(p)-1)/2);
+let B=null,lastC=.3,lastP=1;
+
+function recompute(src){
+ B=PA.blend(S.P,S.c,S.c);
+ $('vC').textContent=fmt(100*S.c)+' %';$('vW').textContent=fmt(S.P.ppm)+' ppm';
+ tween('sMFR',B.mfr,v=>sgn(v));
+ const gw=clamp(B.mfr/1.2,0,1);$('gFill').style.width=(100*gw)+'%';$('gFill').classList.toggle('bad',B.mfr>S.P.limit);
+ const lp=100*S.P.limit/1.2;$('gLim').style.left=lp+'%';$('gLimT').style.left=lp+'%';
+ $('sVerd').innerHTML=B.mfr<=S.P.limit?`<b style="color:#9ff0c6">Within the +40 % limit</b> · ${fmt(100*(S.P.limit-B.mfr))} points to spare`:`<b style="color:#ffb3a8">Over the +40 % limit</b> · by ${fmt(100*(B.mfr-S.P.limit))} points`;
+ tween('sMw',B.MwLoss,v=>pct(v,1));
+ tween('sAge',PA.meanAge(S.c,S.c),v=>fmt(v,2)+' loops');
+ tween('sOld',S.c*Math.pow(S.c,3),v=>pct(v,v<.01?2:1));
+ tween('sCut',PA.sPass(S.P)*1e6,v=>fmt(v,2)+' mmol');
+ mwdTarget();story();twin();sol();if(CH.length&&(S.c!==lastC||S.P.passes!==lastP)){lastC=S.c;lastP=S.P.passes;reseed();}
+ if(src!=='map')requestMap();
+ $('mcA').textContent=fmt(B.Mw)+' g/mol';
+}
+const shown={};
+function tween(id,val,f){const e=$(id);const from=shown[id]==null?val:shown[id];shown[id]=val;const st=performance.now();
+ if(REDUCED||!isFinite(from)){e.textContent=f(val);return}
+ (function g(){const t=Math.min(1,(performance.now()-st)/550);e.textContent=f(from+(val-from)*ease(t));if(t<1)requestAnimationFrame(g)})();}
+function story(){
+ const c=S.c,b=B,m=PA.meanAge(c,c),max=PA.maxContent(S.P);
+ let s=`Each part is <b>${fmt(100*c)} % recyclate</b>, made from earlier parts that were themselves ${fmt(100*c)} % recyclate. So the part is ${pct(1-c)} new material, ${pct(c*(1-c),1)} on its second life and ${pct(c*c*c,1)} older than two loops; the average age is <b>${fmt(m,2)} loops</b>. `;
+ s+=`At <b>${fmt(S.P.ppm)} ppm</b> moisture each melt cuts ${fmt(PA.sPass(S.P)*1e6,2)} µmol of bonds per gram, so Mw falls by <b>${pct(b.MwLoss,1)}</b> and melt flow rises by <b>${sgn(b.mfr)}</b> against the virgin pellet. `;
+ s+=b.mfr<=S.P.limit?`That is inside the +40 % limit. `:`That is over the +40 % limit. `;
+ s+=max>0?`At this moisture the loop could carry up to <b>${pct(max)}</b> recycled content.`:`At this moisture even a part with no recyclate fails: dry the material before you think about recycled content.`;
+ $('story').innerHTML=s;}
+function setW(p){S.P.ppm=p;$('rW').value=PPM2W(p);}
+function setC(c){S.c=clamp(c,0,.95);$('rC').value=Math.round(100*S.c);}
+$('rC').addEventListener('input',e=>{S.c=+e.target.value/100;setPre(null);recompute()});
+$('rW').addEventListener('input',e=>{S.P.ppm=W2PPM(+e.target.value);setPre(null);recompute()});
+$('passes').addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b)return;S.P.passes=+b.dataset.n;[...$('passes').children].forEach(x=>x.classList.toggle('on',x===b));recompute()});
+function setPre(k){document.querySelectorAll('#presets .pill[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+const PRE={spread:{c:.30,w:100,msg:'30 % in every part: most of the material is new'},conc:{c:.80,w:100,msg:'80 % recycled content: 41 % of the part is older than three loops'},wet:{c:.30,w:400,msg:'Same 30 % content, regrind at 400 ppm: the water does the damage'},dry:{c:.75,w:45,msg:'Dried to 45 ppm: 75 % recycled content stays in spec'}};
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pill[data-k]');if(!b)return;const p=PRE[b.dataset.k];setPre(b.dataset.k);setC(p.c);setW(p.w);recompute();toast(p.msg)});
+$('bSolve').addEventListener('click',()=>{const m=PA.maxContent(S.P);setPre(null);
+ if(m<=0){toast(`At ${fmt(S.P.ppm)} ppm even virgin material fails: dry first`);return}
+ const from=S.c,st=performance.now();(function g(){const t=Math.min(1,(performance.now()-st)/1100);setC(from+(m-from)*ease(t));recompute(t<1?'map':'');if(t<1)requestAnimationFrame(g);else toast(`Maximum recycled content at ${fmt(S.P.ppm)} ppm: ${fmt(100*m,1)} %`)})()});
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3400);}
+
+// ---------- MWD panel chart ----------
+const cM=$('cMWD'),gM=cM.getContext('2d');
+const NM=120,LMIN=2.6,LMAX=5.4,MS=[];for(let i=0;i<NM;i++)MS.push(Math.pow(10,LMIN+(LMAX-LMIN)*i/(NM-1)));
+let mwdCur=null,mwdTgt=null,mwdT=1,mwdFrom=null;
+function mwdTarget(){mwdTgt=PA.mwdByAge(S.P,S.c,S.c,MS,5).map(a=>Array.from(a));if(!mwdCur)mwdCur=mwdTgt.map(a=>a.slice());mwdFrom=mwdCur.map(a=>a.slice());mwdT=0;}
+function drawMWD(dt){
+ if(mwdT<1){mwdT=Math.min(1,mwdT+dt/0.6);const k=ease(mwdT);for(let g=0;g<5;g++)for(let i=0;i<NM;i++)mwdCur[g][i]=mwdFrom[g][i]+(mwdTgt[g][i]-mwdFrom[g][i])*k;}
+ const r=cM.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(cM.width!==Math.round(r.width*d)||cM.height!==Math.round(r.height*d)){cM.width=Math.round(r.width*d);cM.height=Math.round(r.height*d)}
+ gM.setTransform(d,0,0,d,0,0);const Wd=r.width,Hd=r.height,L=6,R=Wd-6,T=8,Bt=Hd-20;gM.clearRect(0,0,Wd,Hd);
+ const X=i=>L+(R-L)*i/(NM-1),Y=v=>Bt-(Bt-T)*v/1.32;
+ const base=new Float64Array(NM);
+ for(let g=0;g<5;g++){gM.beginPath();for(let i=0;i<NM;i++){const y=Y(base[i]+mwdCur[g][i]);i?gM.lineTo(X(i),y):gM.moveTo(X(i),y)}for(let i=NM-1;i>=0;i--)gM.lineTo(X(i),Y(base[i]));gM.closePath();
+  gM.fillStyle=AGEC[g]+'cc';gM.fill();for(let i=0;i<NM;i++)base[i]+=mwdCur[g][i];}
+ gM.strokeStyle='#ffffffcc';gM.lineWidth=1.2;gM.beginPath();for(let i=0;i<NM;i++){const y=Y(base[i]);i?gM.lineTo(X(i),y):gM.moveTo(X(i),y)}gM.stroke();
+ gM.setLineDash([4,4]);gM.strokeStyle='#ffffff99';gM.beginPath();for(let i=0;i<NM;i++){const y=Y(PA.floryW(MS[i],S.P.Mn0));i?gM.lineTo(X(i),y):gM.moveTo(X(i),y)}gM.stroke();gM.setLineDash([]);
+ gM.fillStyle='#c9d3f5';gM.font='10px Inter,Arial';gM.textAlign='center';
+ [1e3,1e4,1e5].forEach(m=>{const i=(Math.log10(m)-LMIN)/(LMAX-LMIN)*(NM-1);gM.fillText(m===1e3?'1 k':m===1e4?'10 k':'100 k g/mol',X(i),Hd-5);gM.fillStyle='#ffffff22';gM.fillRect(X(i),T,1,Bt-T);gM.fillStyle='#c9d3f5';});
+}
+
+// ---------- hero: the loop ----------
+const cv=$('cS'),cx=cv.getContext('2d'),scene=$('scene');let W=0,H=0,DPR=1,G=null;
+const r0=PA.rng(20261120);
+const CH=[];let massTarget=0;const n0=()=>S.P.Mn0/PA.M0;
+const ANG={inlet:-2.45,ext:-1.57,useA:-0.9,useB:0.9,coll:1.95};
+let sparks=[],leaving=[],sel=null,knobDrag=false,lastCut=0,cutsRecent=0;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ const R=W<520?Math.min(W*.33,H*.36):Math.min(W*.4,H*.38);G={x:W/2,y:H*.53,R};
+ if(!CH.length)seed();}
+function seed(fresh){const n=W<520?420:700;massTarget=n*n0();
+ // start already near steady state: ages from the geometric law
+ for(let i=0;i<n;i++){let a=0;if(r0()<S.c){a=1;while(r0()<S.c&&a<30)a++;}
+  let frags=[PA.floryLen(n0(),r0)];const q=PA.qBond(S.P);for(let p=0;p<a*S.P.passes;p++){const nf=[];for(const N of frags)for(const y of PA.cutChain(N,q,r0))nf.push(y);frags=nf}
+  const th=-Math.PI+2*Math.PI*r0();frags.forEach((N,k)=>{const c=mk(N,a,th+k*.01);c.inBirth=fresh?.35+.65*r0():1;CH.push(c)});}}
+let reseedT=0;function reseed(){clearTimeout(reseedT);reseedT=setTimeout(()=>{CH.length=0;sel=null;seed(true)},250)}
+function mk(N,a,th){return{N,a,th,rad:(r0()-.5)*0.26,sp:.2+.06*r0(),ph:r0()*6.28,cuts:0,born:a,inBirth:0,hl:0}}
+function angNorm(t){while(t>Math.PI)t-=2*Math.PI;while(t<-Math.PI)t+=2*Math.PI;return t}
+function crossed(a,b,x){a=angNorm(a-x);b=angNorm(b-x);return a<0&&b>=0&&b-a<1}
+function step(dt){
+ const q=PA.qBond(S.P);let mass=0;
+ for(let i=CH.length-1;i>=0;i--){const c=CH[i];const old=c.th;
+  // slower in the "use" arc so parts look dense
+  const inUse=angNorm(c.th-ANG.useA)>0&&angNorm(c.th-ANG.useB)<0;c.th=angNorm(c.th+c.sp*dt*(inUse?.55:1));
+  if(c.inBirth<1)c.inBirth=Math.min(1,c.inBirth+dt*1.2);c.hl=Math.max(0,c.hl-dt*.8);
+  if(crossed(old,c.th,ANG.ext)){let frags=[c.N];for(let p=0;p<S.P.passes;p++){const nf=[];for(const N of frags)for(const y of PA.cutChain(N,q,r0))nf.push(y);frags=nf}
+   if(frags.length>1){cutsRecent+=frags.length-1;const pt=pos(c.th,c.rad);sparks.push({x:pt[0],y:pt[1],t:0});CH.splice(i,1);
+    frags.forEach((N,k)=>{const n=mk(N,c.a,c.th+k*0.012);n.rad=c.rad+(k-(frags.length-1)/2)*0.05;n.cuts=c.cuts+1;n.born=c.born;n.hl=1;n.inBirth=1;if(sel===c&&k===0)sel=n;CH.push(n)});continue;}}
+  if(crossed(old,c.th,ANG.coll)){if(r0()<S.c){c.a++;c.hl=.6}else{leaving.push({c,t:0});CH.splice(i,1);if(sel===c)sel=null;continue;}}
+ }
+ for(const c of CH)mass+=c.N;
+ // virgin pellets refill the loop at the inlet
+ let guard=0;while(mass<massTarget&&guard++<40){const N=PA.floryLen(n0(),r0);const c=mk(N,0,ANG.inlet+(r0()-.5)*.08);c.inBirth=0;CH.push(c);mass+=N;}
+ for(const s of sparks)s.t+=dt;sparks=sparks.filter(s=>s.t<.7);
+ for(const l of leaving)l.t+=dt;leaving=leaving.filter(l=>l.t<1.4);
+}
+function pos(th,rad){return[G.x+Math.cos(th)*G.R*(1+rad),G.y+Math.sin(th)*G.R*(1+rad)]}
+function drawChain(c,alpha,extraR){const len=clamp(c.N*0.16,1.5,46)/G.R;const wig=c.ph;
+ const pts=[];const n=Math.max(3,Math.round(len*G.R/3));
+ for(let k=0;k<=n;k++){const u=k/n,th=c.th-len/2+len*u,rr=c.rad+(extraR||0)+0.011*Math.sin(wig+u*4.2+performance.now()*.0015);pts.push(pos(th,rr))}
+ cx.strokeStyle=ageCol(c.a);cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));
+ cx.globalAlpha=alpha*.13;cx.lineWidth=5;cx.stroke();cx.globalAlpha=alpha*.9;cx.lineWidth=c===sel?3.6:1.6;cx.stroke();
+ if(c.hl>0){cx.globalAlpha=alpha*c.hl*.6;cx.lineWidth=5;cx.stroke();}
+ cx.globalAlpha=1;return pts;}
+function draw(){
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+ const {x,y,R}=G;
+ // ring guide
+ cx.strokeStyle='#ffffff10';cx.lineWidth=R*.32;cx.beginPath();cx.arc(x,y,R,0,6.2832);cx.stroke();
+ // use arc glow
+ cx.strokeStyle='#8a7cf01c';cx.lineWidth=R*.36;cx.beginPath();cx.arc(x,y,R,ANG.useA,ANG.useB);cx.stroke();
+ // extruder gate
+ const e=pos(ANG.ext,0),hot=.5+.5*Math.min(1,cutsRecent/6);
+ const gr=cx.createRadialGradient(e[0],e[1],0,e[0],e[1],R*.32);gr.addColorStop(0,`rgba(255,150,120,${.35*hot+.15})`);gr.addColorStop(1,'rgba(255,120,120,0)');cx.fillStyle=gr;cx.beginPath();cx.arc(e[0],e[1],R*.32,0,6.2832);cx.fill();
+ cx.save();cx.translate(e[0],e[1]);cx.strokeStyle='#ffc9da';cx.lineWidth=2;cx.strokeRect(-R*.05,-R*.2,R*.1,R*.4);cx.restore();
+ // stations
+ cx.lineCap='round';cx.lineJoin='round';
+ for(const c of CH)drawChain(c,.4+.6*c.inBirth,(1-c.inBirth)*0.55);
+ for(const l of leaving){const t=l.t/1.4;drawChain(l.c,(1-t)*.8,t*.7);}
+ for(const s of sparks){const t=s.t/.7;cx.globalAlpha=1-t;cx.fillStyle='#fff3e0';for(let k=0;k<6;k++){const a=k*1.047+s.t*3,d=4+t*18;cx.beginPath();cx.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,1.6,0,6.28);cx.fill()}}
+ cx.globalAlpha=1;cx.lineCap='butt';
+ // labels
+ const small=W<520;cx.font=(small?'10px':'11.5px')+' Inter,Arial';cx.fillStyle='#c9d3f5';cx.textAlign='center';
+ const lab=(th,dr,t1,t2)=>{const p=pos(th,dr);p[0]=clamp(p[0],small?34:60,W-(small?34:60));cx.fillStyle='#ffc9da';cx.fillText(t1,p[0],p[1]);if(t2){cx.fillStyle='#c9d3f5aa';cx.fillText(t2,p[0],p[1]+(small?12:14));}};
+ lab(ANG.ext,-0.36,'melt',`${S.P.passes}× · ${fmt(S.P.ppm)} ppm`);
+ lab(ANG.inlet,.42,'virgin pellets',small?'':'refill '+pct(1-S.c));
+ if(!small)lab(0,.34,'parts in use','');
+ lab(ANG.coll,.40,'collected',small?'':`${pct(S.c)} back as regrind`);
+ // inner knob arc: recycled content
+ const kr=R*.55,a0=.35,a1=Math.PI-.35;cx.lineCap='round';cx.strokeStyle='#ffffff1f';cx.lineWidth=6;cx.beginPath();cx.arc(x,y,kr,a1,a0,true);cx.stroke();
+ const ak=a1-(a1-a0)*S.c/.95;const kg=cx.createLinearGradient(x-kr,0,x+kr,0);kg.addColorStop(0,'#e0527e');kg.addColorStop(1,'#8a7cf0');cx.strokeStyle=kg;cx.beginPath();cx.arc(x,y,kr,a1,ak,true);cx.stroke();
+ const kp=[x+Math.cos(ak)*kr,y+Math.sin(ak)*kr];cx.fillStyle='#fff';cx.beginPath();cx.arc(kp[0],kp[1],knobDrag?10:8,0,6.28);cx.fill();cx.strokeStyle='#e0527e';cx.lineWidth=2;cx.stroke();cx.lineCap='butt';
+ // centre readout: live mean age of chain mass on the loop
+ let m=0,ma=0;for(const c of CH){m+=c.N;ma+=c.N*c.a}
+ cx.textAlign='center';cx.fillStyle='#fff';cx.font=`200 ${small?30:44}px Inter,Arial`;cx.fillText(fmt(100*S.c)+' %',x,y-(small?6:10));
+ cx.font=(small?'10px':'12px')+' Inter,Arial';cx.fillStyle='#c9d3f5';cx.fillText('recycled content',x,y+(small?10:12));
+ cx.fillStyle='#ffc9da';cx.fillText(`live mean age ${fmt(ma/m,2)} loops`,x,y+(small?26:32));
+ // selection tip
+ if(sel&&CH.includes(sel)){const p=pos(sel.th,sel.rad);const tip=$('tip');tip.style.left=clamp(p[0],120,W-120)+'px';tip.style.top=Math.max(70,p[1])+'px';
+  tip.innerHTML=`<b>${sel.a===0?'New chain':sel.a+(sel.a===1?' loop':' loops')+' old'}</b><br>${fmt(sel.N)} repeat units · ${fmt(sel.N*PA.M0/1000,1)} kg/mol<br>${sel.cuts?`cut ${sel.cuts} time${sel.cuts>1?'s':''} since you picked it`:'not cut since you picked it'}`;tip.classList.add('show');}
+ else $('tip').classList.remove('show');
+}
+function evPos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function knobHit(px,py){const kr=G.R*.55,d=Math.hypot(px-G.x,py-G.y),a=Math.atan2(py-G.y,px-G.x);return Math.abs(d-kr)<26&&a>.1&&a<Math.PI-.1}
+function knobSet(px,py){let a=Math.atan2(py-G.y,px-G.x);const a0=.35,a1=Math.PI-.35;if(a<0)a=px>G.x?a0:a1;a=clamp(a,a0,a1);setC(.95*(a1-a)/(a1-a0));setPre(null);recompute()}
+cv.addEventListener('pointerdown',e=>{const [px,py]=evPos(e);if(knobHit(px,py)){knobDrag=true;cv.setPointerCapture(e.pointerId);scene.style.touchAction='none';knobSet(px,py);return}
+ let best=null,bd=18;for(const c of CH){const p=pos(c.th,c.rad),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=c}}
+ if(best){if(sel&&sel!==best)sel.cuts=0;sel=best;sel.cuts=0;}else sel=null;});
+cv.addEventListener('pointermove',e=>{if(!knobDrag)return;const [px,py]=evPos(e);knobSet(px,py)});
+const endDrag=()=>{knobDrag=false;scene.style.touchAction='pan-y'};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+
+// ---------- age chart (spread vs concentrated) ----------
+const cA=$('cAge'),gA=cA.getContext('2d');let ageAnim=null;
+function twin(){
+ const a=+$('rA').value/100,cH=+$('rCH').value/100,f=a*cH;$('vA').textContent=fmt(100*a)+' %';$('vCH').textContent=fmt(100*cH)+' %';
+ const sp=PA.blend(S.P,f,f),co=PA.blend(S.P,cH,f);
+ $('twH').textContent=`Same ${fmt(100*f)} % of the tonnage recycled`;
+ const o1=f*Math.pow(f,3),o2=cH*Math.pow(f,3);
+ $('twS1').textContent=pct(o1,1);$('twC1').textContent=pct(o2,1);
+ $('twS2').textContent=sgn(sp.mfr);$('twC2').textContent=sgn(co.mfr);
+ $('twS2').className=sp.mfr>S.P.limit?'bad':'good';$('twC2').className=co.mfr>S.P.limit?'bad':'good';
+ $('twTxt').innerHTML=a>=.999?'With every part using recyclate the two ways are the same. Lower the share of parts that use recyclate to see the difference.':`Concentrating the recyclate in ${pct(a)} of the parts makes those parts ${fmt(o2/Math.max(o1,1e-9),1)}× richer in material older than three loops than if the same tonnage were spread. ${co.mfr>S.P.limit&&sp.mfr<=S.P.limit?'<b>The concentrated parts fail the melt-flow limit; the spread parts pass.</b>':''}`;
+ const K=13,s1=PA.ageDist(f,f).p,s2=PA.ageDist(cH,f).p,v1=[],v2=[];for(let k=0;k<K;k++){v1.push(k<K-1?s1[k]||0:1-s1.slice(0,K-1).reduce((x,y)=>x+y,0));v2.push(k<K-1?s2[k]||0:1-s2.slice(0,K-1).reduce((x,y)=>x+y,0));}
+ const from=ageAnim?ageAnim.cur:{v1,v2};ageAnim={from,to:{v1,v2},t:0,cur:{v1:from.v1.slice(),v2:from.v2.slice()}};
+}
+['rA','rCH'].forEach(id=>$(id).addEventListener('input',twin));
+function drawAge(dt){if(!ageAnim)return;const A=ageAnim;if(A.t<1){A.t=Math.min(1,A.t+dt/.5);const k=ease(A.t);for(const key of['v1','v2'])for(let i=0;i<A.to[key].length;i++)A.cur[key][i]=A.from[key][i]+(A.to[key][i]-A.from[key][i])*k;}else if(A.drawn)return;A.drawn=A.t>=1;
+ const r=cA.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(cA.width!==Math.round(r.width*d)){cA.width=Math.round(r.width*d);cA.height=Math.round(r.height*d)}
+ gA.setTransform(d,0,0,d,0,0);const Wd=r.width,Hd=r.height,L=44,R=Wd-10,T=14,Bt=Hd-34;gA.clearRect(0,0,Wd,Hd);
+ const K=A.cur.v1.length,mx=Math.max(...A.cur.v1,...A.cur.v2,.05),stp=mx>.5?.2:mx>.2?.1:.05,ym=Math.ceil(mx/stp)*stp,X=k=>L+(R-L)*(k+.5)/K,bw=(R-L)/K*.36,Y=v=>Bt-(Bt-T)*v/ym;
+ gA.font='11px Inter,Arial';gA.fillStyle='#42537e';gA.textAlign='right';gA.strokeStyle='#0b1f4b14';
+ for(let v=0;v<=ym+1e-9;v+=stp){gA.beginPath();gA.moveTo(L,Y(v));gA.lineTo(R,Y(v));gA.stroke();gA.fillText(fmt(100*v)+' %',L-6,Y(v)+4)}
+ gA.textAlign='center';
+ for(let k=0;k<K;k++){gA.fillStyle='#8a7cf0';gA.beginPath();gA.roundRect(X(k)-bw-1,Y(A.cur.v1[k]),bw,Bt-Y(A.cur.v1[k]),[4,4,0,0]);gA.fill();
+  gA.fillStyle='#e0527e';gA.beginPath();gA.roundRect(X(k)+1,Y(A.cur.v2[k]),bw,Bt-Y(A.cur.v2[k]),[4,4,0,0]);gA.fill();
+  gA.fillStyle='#42537e';gA.fillText(k===K-1?(K-1)+'+':k,X(k),Bt+15);}
+ gA.fillText('age of the material in the part (loops survived)',(L+R)/2,Hd-3);
+}
+
+// ---------- decision map ----------
+const cP=$('cMap'),gP=cP.getContext('2d');let map=null,mapKey='',mapImg=null;
+function key(){return [S.P.passes,S.P.react,S.P.dry,S.P.Mn0].join('|')}
+let mapT=0;function requestMap(){const k=key();if(k===mapKey&&map)return drawMap();clearTimeout(mapT);mapT=setTimeout(()=>{mapKey=k;worker.postMessage({cmd:'map',P:S.P,NX:120,NY:90,key:k})},120)}
+function lut(stops){const L=[];for(let i=0;i<256;i++){const t=i/255;let k=0;while(k<stops.length-2&&t>stops[k+1][0])k++;const[t0,c0]=stops[k],[t1,c1]=stops[k+1],u=clamp((t-t0)/(t1-t0),0,1);L.push(c0.map((v,j)=>v+(c1[j]-v)*u))}return L}
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const CMAP=lut([[0,hx('#142463')],[.2,hx('#3a3fae')],[.4,hx('#8a7cf0')],[.6,hx('#e0527e')],[.8,hx('#f0954a')],[1,hx('#fff1df')]]);
+function mapGeom(){const r=cP.getBoundingClientRect();return{W:r.width,H:r.height,L:46,R:r.width-12,T:12,B:r.height-36}}
+const yOfW=(w,g)=>g.B-(g.B-g.T)*(Math.log10(w)-1)/2,wOfY=(y,g)=>Math.pow(10,1+2*(g.B-y)/(g.B-g.T)),xOfC=(c,g)=>g.L+(g.R-g.L)*c/.95,cOfX=(x,g)=>.95*(x-g.L)/(g.R-g.L);
+function drawMap(){if(!map)return;const g=mapGeom(),d=Math.min(2,devicePixelRatio||1);if(cP.width!==Math.round(g.W*d)){cP.width=Math.round(g.W*d);cP.height=Math.round(g.H*d)}
+ gP.setTransform(d,0,0,d,0,0);gP.clearRect(0,0,g.W,g.H);
+ if(!mapImg){const c=document.createElement('canvas');c.width=map.NX;c.height=map.NY;const x=c.getContext('2d'),im=x.createImageData(map.NX,map.NY);
+  for(let j=0;j<map.NY;j++)for(let i=0;i<map.NX;i++){const v=map.out[j*map.NX+i],k=Math.round(255*clamp(v/1,0,1)),o=((map.NY-1-j)*map.NX+i)*4;im.data[o]=CMAP[k][0];im.data[o+1]=CMAP[k][1];im.data[o+2]=CMAP[k][2];im.data[o+3]=255}
+  x.putImageData(im,0,0);mapImg=c;}
+ gP.imageSmoothingEnabled=true;gP.drawImage(mapImg,g.L,g.T,g.R-g.L,g.B-g.T);
+ // contours by solver along columns
+ for(const [lim,dash] of [[.40,[]],[.25,[5,5]]]){gP.setLineDash(dash);gP.strokeStyle='#fff';gP.lineWidth=dash.length?1.3:2.2;gP.beginPath();let st=false;
+  for(let i=0;i<=80;i++){const c=.95*i/80,Q=Object.assign({},S.P,{limit:lim}),w=PA.maxPpm(Q,c,c);if(w<=10||w>=1000){st=false;continue}const X=xOfC(c,g),Y=yOfW(w,g);st?gP.lineTo(X,Y):gP.moveTo(X,Y);st=true}
+  gP.stroke();}
+ gP.setLineDash([]);
+ // axes
+ gP.fillStyle='#c9d3f5';gP.font='11px Inter,Arial';gP.textAlign='center';
+ for(let c=0;c<=.9;c+=.15){gP.fillText(fmt(100*c)+' %',xOfC(c,g),g.B+15)}gP.fillText('recycled content',(g.L+g.R)/2,g.H-4);
+ gP.textAlign='right';[10,30,100,300,1000].forEach(w=>gP.fillText(w,g.L-6,yOfW(w,g)+4));
+ gP.save();gP.translate(12,(g.T+g.B)/2);gP.rotate(-Math.PI/2);gP.textAlign='center';gP.fillText('moisture, ppm',0,0);gP.restore();
+ // plant marker
+ const X=xOfC(S.c,g),Y=yOfW(clamp(S.P.ppm,10,1000),g);gP.save();gP.translate(X,Y);gP.rotate(Math.PI/4);gP.fillStyle='#fff';gP.fillRect(-7,-7,14,14);gP.strokeStyle='#e0527e';gP.lineWidth=2.5;gP.strokeRect(-7,-7,14,14);gP.restore();
+}
+cP.addEventListener('pointerdown',e=>{const g=mapGeom(),r=cP.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<g.L||x>g.R||y<g.T||y>g.B)return;setC(cOfX(x,g));setW(Math.round(wOfY(y,g)));setPre(null);recompute('map');drawMap();});
+function sol(){const m=PA.maxContent(S.P);$('solV').textContent=m>0?pct(m,1):'0 %';
+ $('solTxt').textContent=m>0?`Highest recycled content at ${fmt(S.P.ppm)} ppm that keeps melt flow within +40 % of the virgin pellet, with ${S.P.passes} melt${S.P.passes>1?'s':''} per loop.`:`At ${fmt(S.P.ppm)} ppm even a part without recyclate goes over +40 %. Dry first.`;
+ const w=PA.maxPpm(S.P,S.c,S.c);$('solW').textContent=w>0?fmt(w)+' ppm':'not reachable';
+ const Q=Object.assign({},S.P,{ppm:Math.max(1,S.P.ppm-10)}),m2=PA.maxContent(Q);$('solG').textContent='+'+fmt(100*(m2-m),1)+' pts';
+ drawMap();}
+
+// ---------- worker ----------
+worker.onmessage=e=>{const d=e.data;
+ if(d.type==='mprog')$('pMap').style.width=(100*d.f)+'%';
+ else if(d.type==='map'){if(d.key!==key())return;map=d;mapImg=null;$('pMap').style.width='100%';drawMap();}
+ else if(d.type==='mc'){$('pMC').style.width='100%';$('bMC').disabled=false;const a=B.Mw,m=d.m.Mw;$('mcB').textContent=fmt(m)+' g/mol';toast(`Chain simulation: Mw ${fmt(m)} vs formula ${fmt(a)} (${(m/a-1>=0?'+':'−')+fmt(Math.abs(100*(m/a-1)),1)} %)`);clearInterval(mcI);}};
+let mcI=0;$('bMC').addEventListener('click',()=>{$('bMC').disabled=true;$('mcB').textContent='running…';let p=0;$('pMC').style.width='0%';clearInterval(mcI);mcI=setInterval(()=>{p=Math.min(.95,p+.05);$('pMC').style.width=(100*p)+'%'},120);worker.postMessage({cmd:'mc',P:S.P,c:S.c})});
+
+// ---------- loop ----------
+let last=performance.now(),cutT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!REDUCED)step(dt);cutT+=dt;if(cutT>1){cutsRecent*=.5;cutT=0}
+ draw();drawMWD(dt);drawAge(dt);requestAnimationFrame(frame);}
+window.addEventListener('resize',()=>{resize();if(ageAnim)ageAnim.drawn=false;drawMap()});
+resize();setW(100);recompute();
+if(REDUCED)for(let i=0;i<200;i++)step(.05);
+requestAnimationFrame(frame);
+setTimeout(()=>toast('Tap a chain to follow it · drag the pink knob'),1400);
+})();
+</script>
+</body>
+</html>
+
+</body></html>

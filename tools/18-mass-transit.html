@@ -1,0 +1,671 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Mass Transit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: header → navy stage (head-to-tail chromatograms with live transport) → controls → story sections → method */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b;--good:#2f8f63;
+--sInk:#ffffff;--sSoft:#c9d3f5;--sPink:#ffc9da;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:46px 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px}}
+.eyebrow{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.9rem,8.5vw,6.2rem);line-height:.95;margin:.18em 0 .16em;font-weight:200;letter-spacing:-.05em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:640px}
+.thesis{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:470px;justify-self:end}
+.thesis b{display:block;font-size:1.18rem;font-weight:300;letter-spacing:-.01em;color:var(--ink);margin-bottom:6px;line-height:1.35}
+@media(max-width:860px){.thesis{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1fr) 310px;color:var(--sInk)}
+@media(max-width:980px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0}
+#cStage{display:block;width:100%;height:540px;touch-action:none;cursor:crosshair}
+@media(max-width:700px){#cStage{height:420px}}
+.axl{position:absolute;color:var(--sSoft);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}
+.axl.r{right:18px;text-align:right}
+.lowl{bottom:44px}
+@media(max-width:620px){.axl.r{display:none}.lowl{bottom:66px}}
+.callout{position:absolute;pointer-events:none;background:#0b1f4bdd;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:7px 11px;font-size:.78rem;line-height:1.3;backdrop-filter:blur(6px);transform:translate(-50%,0);white-space:nowrap;transition:opacity .3s,left .25s ease,top .25s ease;max-width:calc(100% - 16px)}
+.callout b{color:#ffc9da;font-weight:600}
+.callout.lost b{color:#ffcf9e}
+.hintbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:.74rem;color:var(--sSoft);background:#ffffff10;border:1px solid #ffffff1c;border-radius:99px;padding:5px 14px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+@media(max-width:620px){.hintbar{font-size:.66rem;padding:4px 10px;white-space:normal;width:calc(100% - 24px);text-align:center;border-radius:14px}}
+.panel{padding:20px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:980px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}}
+.verdict{grid-column:1/-1;border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#5b5bd633,#8a7cf022);border:1px solid #c9d3f544;transition:background .5s,border-color .5s}
+.verdict.new{background:linear-gradient(120deg,#e0527e55,#8a7cf022);border-color:#ffc9da88}
+.verdict.lost{background:linear-gradient(120deg,#f0954a55,#e0527e22);border-color:#ffcf9e88}
+.verdict small{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--sPink)}
+.verdict strong{display:block;font-size:1.7rem;font-weight:300;letter-spacing:-.025em;line-height:1.15;margin:2px 0 4px}
+.verdict p{margin:0;font-size:.82rem;color:var(--sSoft);line-height:1.45}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:18px;padding:10px 14px;min-width:0}
+.stat strong{display:block;font-size:1.75rem;font-weight:200;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{color:var(--sSoft);font-size:.74rem;display:block;line-height:1.35}
+.stat .tagline{font-size:.68rem;margin-top:3px}
+.bad{color:#ff9db9}.ok{color:#9fe0c0}
+.meter{height:5px;border-radius:9px;background:#ffffff18;overflow:hidden;margin-top:6px}
+.meter div{height:100%;border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:12px;margin-top:16px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.8rem;font-weight:500;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{font-size:1.15rem;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.76rem;color:var(--soft);margin-top:4px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.ghost{background:transparent}
+
+section{padding-top:64px}
+.sh{display:flex;align-items:baseline;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.chart{width:100%;height:300px;display:block}
+.chart.sq{height:360px}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot .v{font-size:3.2rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.spot small{color:var(--sPink);font-size:.78rem}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.kp div{border:1px solid #ffffff22;border-radius:16px;padding:10px 12px}.kp strong{display:block;font-size:1.5rem;font-weight:300;font-variant-numeric:tabular-nums}.kp span{font-size:.76rem;color:var(--sSoft)}
+.story{font-size:1.06rem;line-height:1.7;color:var(--ink);max-width:880px}
+.story p{margin:0 0 12px;color:var(--ink);font-size:1.02rem}
+.story em{font-style:normal;font-weight:600;color:var(--rose)}
+.story strong{font-weight:600;color:var(--indigo)}
+.tag{display:inline-block;font-size:.72rem;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.83rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.okc{color:var(--good);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:620px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink);font-size:.78rem}
+td{color:var(--soft)}td:first-child{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 16px;font:inherit;font-size:.84rem;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#copyOut{font-size:.78rem;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding-block:56px 40px}
+</style>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Fingerprint QC</div>
+  <h1>Mass <b>Transit</b></h1>
+  <p class="promise">Did the column drift, or did the sample change? Watch every unit of signal travel from a reference chromatogram to today's run. Partial optimal transport separates what simply <i>moved</i> from what is genuinely <i>new</i> or <i>missing</i>, which correlation cannot do.</p>
+ </div>
+ <div class="thesis"><b>Moving signal costs distance. A new compound costs a fixed price. The cheapest explanation wins.</b>Optimal transport after Monge (1781) and Kantorovich (1942), with a reservoir for mass that cannot be explained by drift, applied to chromatographic fingerprint QC.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cStage" aria-label="Reference chromatogram on top, today's run mirrored below, with signal flowing between them"></canvas>
+  <div class="axl" style="left:18px;top:14px">Reference run</div>
+  <div class="axl r" style="top:14px" id="axTopR">signal that cannot be matched leaves ↑</div>
+  <div class="axl lowl" style="left:18px">Today's run (mirrored)</div>
+  <div class="axl r lowr" style="bottom:44px">↑ signal with no source enters</div>
+  <div class="callout" id="coNew" style="opacity:0"></div>
+  <div class="callout lost" id="coLost" style="opacity:0"></div>
+  <div class="hintbar" id="hintbar">Drag a peak of today's run · tap the lower lane to add a peak · drag a peak to zero to delete it</div>
+ </div>
+ <div class="panel">
+  <div class="verdict" id="verdict"><small>Transport verdict</small><strong id="vTitle">—</strong><p id="vText">Solving…</p></div>
+  <div class="stat"><small>Correlation r</small><strong id="sR">—</strong><small class="tagline" id="sRt"></small></div>
+  <div class="stat"><small>Typical drift</small><strong id="sDrift">—</strong><small class="tagline">RMS shift of the signal that moved</small></div>
+  <div class="stat"><small>Signal that moved</small><strong id="sMoved">—</strong><div class="meter"><div id="mMoved" style="background:linear-gradient(90deg,#8a7cf0,#c9d3f5)"></div></div></div>
+  <div class="stat"><small>New · missing signal</small><strong id="sNM">—</strong><div class="meter"><div id="mNM" style="background:linear-gradient(90deg,#e0527e,#f0954a)"></div></div></div>
+ </div>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl"><label for="rD">Largest believable drift</label><b id="vD">24 s</b></div><input type="range" id="rD" min="2" max="60" step="1" value="24"><div class="hint">Moving signal farther than this costs more than calling it new. Set it from your retention-time tolerance.</div></div>
+ <div class="card"><div class="lbl"><label for="rS">Retention shift of today's run</label><b id="vS">0 s</b></div><input type="range" id="rS" min="-30" max="30" step="0.5" value="0"><div class="hint">Moves every peak at once, like a carrier-gas or column-length change. The demo animates it until you touch something.</div></div>
+ <div class="card"><div class="lbl"><label for="rT">Flag threshold</label><b id="vT">1.0 %</b></div><input type="range" id="rT" min="0.2" max="5" step="0.1" value="1"><div class="hint">New or missing signal above this share of total area triggers an investigation.</div></div>
+ <div class="card"><div class="lbl">Try a case</div>
+  <div class="pills" id="presets">
+   <button class="pill on" data-p="drift">Pure drift</button><button class="pill" data-p="impurity">New impurity</button><button class="pill" data-p="shoulder">Hidden in a shoulder</button><button class="pill" data-p="lost">Lost peak</button><button class="pill" data-p="ageing">Column ageing</button><button class="pill" data-p="other">Wrong product</button>
+  </div>
+  <div class="pills"><button class="pill ghost" id="bBal" aria-pressed="false">Balanced OT (no reservoir)</button><button class="pill ghost" id="bNorm" aria-pressed="false">Normalise areas</button><button class="pill ghost" id="bDemo" aria-pressed="true">Pause demo</button></div>
+ </div>
+</div>
+
+<section>
+ <div class="sh"><h2>What you <b>just saw</b></h2></div>
+ <div class="story card" id="story"><p>Solving…</p></div>
+</section>
+
+<section>
+ <div class="sh"><h2>The idea <b>behind it</b></h2></div>
+ <div class="g3">
+  <div class="card"><span class="tag">Correlation measures overlap</span><h3>Similarity falls off a cliff</h3><p>Pearson correlation, cosine similarity and Euclidean distance compare intensities at the same retention time. Once a peak moves by about one peak width it no longer overlaps itself, and similarity collapses toward zero. To correlation, a 3-second drift and a different product look alike.</p></div>
+  <div class="card"><span class="tag">Transport measures distance</span><h3>Treat signal as mass that can travel</h3><p>Optimal transport asks for the cheapest way to move the reference's signal into today's run. In one dimension the optimal plan never lets two parcels cross, so it doubles as a parameter-free retention-time alignment. A 3-second drift costs 3 seconds, not a broken fingerprint.</p></div>
+  <div class="card"><span class="tag">The reservoir prices novelty</span><h3>New compounds cost a fixed price</h3><p>Plain (balanced) transport has to explain everything, so it stretches drift to cover an impurity. Partial transport adds a reservoir. Signal can be discarded or created at a price equal to the cost of moving it D, your largest believable drift. Whatever is cheaper to create than to move is reported as new.</p></div>
+ </div>
+</section>
+
+<section>
+ <div class="sh"><h2>The similarity <b>cliff</b></h2></div>
+ <p class="sub">Your current reference against itself shifted by 0–30 s. Correlation (rose) collapses within a few peak widths. The exact Wasserstein-2 distance (indigo, in seconds) rises in a straight line: it measures how far the signal moved. The shaded zone is the drift your D setting accepts.</p>
+ <div class="g21">
+  <div class="card"><canvas class="chart" id="cCliff"></canvas>
+   <div class="legend"><span><i style="background:#e0527e"></i>Pearson r (left axis)</span><span><i style="background:#5b5bd6"></i>Wasserstein-2 distance, s (right axis)</span><span><i style="background:#8a7cf055;height:10px"></i>accepted as drift (shift &lt; D)</span><span>│ today's shift</span></div></div>
+  <div class="card spot"><small>Shift at which correlation drops below 0.95</small><div class="v" id="cliffV">—</div><p style="margin-top:10px">With these peak widths (σ ≈ 1.3–2 s), a correlation-based acceptance rule such as r ≥ 0.95 (an example threshold) rejects a run that only drifted by this much. Wasserstein distance at the same shift equals the shift itself.</p>
+  <div class="kp"><div><strong id="kpD">—</strong><span>correlation at a shift equal to your D</span></div><div><strong id="kpW">—</strong><span>Wasserstein-2 at that shift</span></div></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="sh"><h2>Inside the <b>transport plan</b></h2></div>
+ <p class="sub">Left: the plan itself. Each bright cell says how much signal went from a reference time (vertical axis) to a time in today's run (horizontal axis). A pure drift is a thin ridge just off the diagonal. The side strips show signal sent to or taken from the reservoir. Right: the drift profile it implies, which is a free retention-time alignment.</p>
+ <div class="g2">
+  <div class="card"><canvas class="chart sq" id="cPlan"></canvas>
+   <div class="legend"><span><i style="background:linear-gradient(90deg,#5b5bd6,#e0527e,#ffd0a0);height:8px;width:40px"></i>transported signal (log scale)</span><span><i style="background:#f0954a;height:8px"></i>discarded (missing)</span><span><i style="background:#e0527e;height:8px"></i>created (new)</span></div></div>
+  <div class="card"><canvas class="chart sq" id="cProf"></canvas>
+   <div class="legend"><span>● drift of each reference parcel, s (size = signal)</span><span><i style="background:#0b1f4b88"></i>drift you imposed</span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Realigned with the transport plan</h3><p>Today's run with every transported parcel moved back to where it came from. What remains different is the composition change. No warping parameters, segment lengths or anchor peaks are needed.</p><canvas class="chart" id="cAlign" style="height:240px"></canvas>
+  <div class="legend"><span><i style="background:#8a7cf0"></i>reference</span><span><i style="background:#0b1f4b"></i>today, realigned</span><span><i style="background:#e0527e"></i>new signal</span><span><i style="background:#f0954a"></i>missing signal</span></div>
+  <div class="copy"><button class="btn" id="bCopy">Copy QC summary</button><span id="copyOut"></span></div></div>
+</section>
+
+<section>
+ <div class="sh"><h2>How it <b>works</b></h2></div>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model</h3>
+   <ul>
+    <li><b>Signals.</b> Both runs live on a 6-minute grid of 360 one-second bins. Peaks are Gaussians, or exponentially modified Gaussians for tailing. All chromatograms on this page are synthetic.</li>
+    <li><b>Partial optimal transport.</b> Reference signal a, today's signal b, plan P ≥ 0. Moving signal from time x to y costs (x − y)²; discarding or creating it costs λ = D²/2 per unit:<div class="eq">min<sub>P</sub>  Σ P<sub>ij</sub>(x<sub>i</sub>−y<sub>j</sub>)² + λ·(unmatched a) + λ·(unmatched b)</div><div class="eq">subject to  P1 ≤ a,  Pᵀ1 ≤ b,  P ≥ 0</div>Moving costs less than discarding and recreating (2λ = D²) only when |x − y| &lt; D.</li>
+    <li><b>Solver.</b> The partial problem becomes a balanced one by adding a reservoir bin with mass Σb to the reference side and Σa to today's side. Its cost is λ to any real bin and 0 to itself (Figalli 2010; Chapel et al. 2020). This is solved with log-domain entropic Sinkhorn iterations (Cuturi 2013), with ε annealed from D²/2 to 2·Δt², on a band |x − y| ≤ √(D² + 40ε). It runs in a Web Worker: 400 iterations while the demo plays or you drag (about 0.2 s), then 1 000 iterations once you let go (about 0.5 s).</li>
+    <li><b>Balanced reference.</b> The exact 1D Wasserstein-2 distance compares quantile functions:<div class="eq">W₂² = ∫₀¹ |F<sub>a</sub>⁻¹(u) − F<sub>b</sub>⁻¹(u)|² du</div>The "Balanced OT" button solves it exactly with the north-west-corner rule on cumulative signal (today's run rescaled to the reference area). The optimal map T = F<sub>b</sub>⁻¹∘F<sub>a</sub> is monotone, so parcels never cross.</li>
+    <li><b>Verdict.</b> New share = created / Σb and missing share = discarded / Σa, compared with the flag threshold. Typical drift = √(transport cost / moved signal).</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Verification (node, same code as the page)</h3>
+   <ul id="verif">
+    <li><span class="okc">✓</span> <b>Exact W₂ for a pure Gaussian shift</b> d = 0.05 / 0.2 / 0.6 min: 0.0500 / 0.2000 / 0.6000, as expected. With a width change (σ 0.05→0.12 min, shift 0.3 min), theory √(d² + Δσ²) = 0.3081, obtained 0.3080.</li>
+    <li><span class="okc">✓</span> <b>Brute force.</b> Partial assignment of 5 + 5 unit masses, enumerating all 1 546 partial matchings, 6 random cases. Exact optimum vs Sinkhorn: 2.2650/2.2650, 1.4525/1.4525, 2.2125/2.2125, 3.2500/3.2500, 1.3100/1.3100, 1.9800/1.9802. The matched counts agree (3, 4, 3, 1, 5, 3).</li>
+    <li><span class="okc">✓</span> <b>Drift below D</b> (3 peaks, shift 0.1 min, D = 0.3 min): created signal 0.00 %, RMS drift 0.1012 min (expected 0.1), marginal error 1.6·10⁻⁵. <b>Drift far beyond D</b> (0.6 vs 0.15 min): 100 % reported as new and missing.</li>
+    <li><span class="okc">✓</span> <b>Isolated impurity</b> on top of a 0.1 min drift: created signal / impurity area = 1.000, discarded 0.00 %. Balanced W₂ inflates the same case to 0.79 min, the "explain everything as drift" trap.</li>
+    <li><span class="okc">✓</span> <b>Exact balanced plan.</b> North-west-corner W₂ 1.1270 min vs quantile-integral W₂ 1.1258 min, a 0.1 % within-bin discretisation difference.</li>
+    <li><span class="okc">✓</span> <b>Page presets</b> (D = 24 s, 1 000 iterations). Pure drift of ±3.6 s and ±7.2 s: new 0.00 %, missing ≤ 0.05 %. Lost peak: 6.07 % missing at 1.52 min (expected peak at 1.52). Column ageing (1.6× broader, tailing, −4 s): 0.00 % new, 0.00 % missing. Impurity: 3.6 % new at 2.58 min (impurity at 2.58 min, 4.1 % of area).</li>
+    <li><span class="okc">✓</span> <b>Balanced limit.</b> Sinkhorn with D = 3 min gives W₂ = 0.2135 min vs the exact quantile value of 0.2121 min (0.7 % entropic bias).</li>
+    <li><span class="okc">✓</span> <b>Correlation cliff</b> for a Gaussian shifted by d: r = 0.776 / 0.358 at d = σ / 2σ, close to the continuous-limit exp(−d²/4σ²) = 0.779 / 0.368.</li>
+   </ul>
+   <h3 style="margin-top:12px">Limits</h3>
+   <ul><li>One dimension only. GC×GC and LC–MS need 2D or 3D transport (as in Alignstein), and order swaps between co-eluting compounds cannot be told from a creation plus a loss. Entropic smoothing blurs the plan by about √ε ≈ 1.4 s. Area changes count as new or missing signal unless you normalise, so a detector response drift looks like a quantitative change. D is a judgement you supply. The method makes that judgement explicit, but it cannot choose it for you. When the drift approaches D, crowded regions show an end effect: the tails of a peak cluster are discarded at one end and created at the other, which is cheaper than moving the whole cluster. Keep D at about two to three times the drift you expect. A created compound that partly overlaps an existing peak is located at the edge of that cluster, not necessarily at its true apex.</li></ul>
+  </div>
+ </div>
+ <div class="card tbl" style="margin-top:16px">
+  <h3>References</h3>
+  <table>
+   <thead><tr><th>Year</th><th>Source</th><th>Used for</th></tr></thead>
+   <tbody>
+    <tr><td>1781</td><td>G. Monge, <i>Mémoire sur la théorie des déblais et des remblais</i>, Hist. Acad. Roy. Sci. Paris</td><td>The original earth-moving problem</td></tr>
+    <tr><td>1942</td><td>L. V. Kantorovich, "On the translocation of masses", <i>Dokl. Akad. Nauk SSSR</i> 37, 199–201</td><td>Plans P instead of maps; linear-programming form</td></tr>
+    <tr><td>1998</td><td>N.-P. V. Nielsen, J. M. Carstensen, J. Smedsgaard, "Aligning of single and multiple wavelength chromatographic profiles…", <i>J. Chromatogr. A</i> 805, 17–35</td><td>Correlation-optimised warping, the usual alignment baseline</td></tr>
+    <tr><td>2010</td><td>A. Figalli, "The optimal partial transport problem", <i>Arch. Ration. Mech. Anal.</i> 195, 533–560</td><td>Partial transport theory</td></tr>
+    <tr><td>2013</td><td>M. Cuturi, "Sinkhorn distances: lightspeed computation of optimal transport", <i>NeurIPS</i> 26</td><td>Entropic solver</td></tr>
+    <tr><td>2018</td><td>L. Chizat, G. Peyré, B. Schmitzer, F.-X. Vialard, "Scaling algorithms for unbalanced optimal transport problems", <i>Math. Comp.</i> 87, 2563–2609</td><td>Unbalanced Sinkhorn, log-domain stabilisation</td></tr>
+    <tr><td>2018</td><td>S. Majewski, M. A. Ciach, M. Startek, W. Niemyska, B. Miasojedow, A. Gambin, "The Wasserstein distance as a dissimilarity measure for mass spectra…", <i>WABI 2018</i>, LIPIcs 113, 25</td><td>OT for mass spectra</td></tr>
+    <tr><td>2019</td><td>G. Peyré, M. Cuturi, <i>Computational Optimal Transport</i>, Found. Trends Mach. Learn. 11, 355–607</td><td>1D closed form, numerics</td></tr>
+    <tr><td>2020</td><td>L. Chapel, M. Z. Alaya, G. Gasso, "Partial optimal transport with applications on positive-unlabeled learning", <i>NeurIPS</i> 33</td><td>Dummy-point (reservoir) construction</td></tr>
+    <tr><td>2022</td><td>G. Skoraczyński, A. Gambin, B. Miasojedow, "Alignstein: optimal transport for improved LC-MS retention time alignment", <i>GigaScience</i> 11, giac101</td><td>Partial OT with a distance penalty for LC-MS features</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools · All chromatograms on this page are synthetic</footer>
+</div>
+
+<script type="text/plain" id="coreSrc">
+/*CORE*/
+// Mass Transit numerical core: chromatogram synthesis, exact 1D balanced OT, and
+// partial (unbalanced, TV-penalised) entropic OT solved by log-domain Sinkhorn on an
+// augmented problem with one "reservoir" bin (Figalli 2010; Chapel et al. 2020).
+function makeGrid(T, N) { const x = new Float64Array(N); for (let i = 0; i < N; i++) x[i] = T * (i + 0.5) / N; return x; }
+// peaks: [{t, h, s, tau}] Gaussian (s = sigma, min) optionally exponentially tailed (tau, min)
+function makeTrace(x, peaks) {
+  const N = x.length, y = new Float64Array(N);
+  for (const p of peaks) {
+    for (let i = 0; i < N; i++) {
+      const z = (x[i] - p.t) / p.s; let v;
+      if (p.tau && p.tau > 1e-4) { // exponentially modified Gaussian (unit area * h * s*sqrt(2pi))
+        const l = 1 / p.tau, arg = (p.s * l - z) / Math.SQRT2;
+        v = 0.5 * l * Math.exp(0.5 * (p.s * l) ** 2 - l * (x[i] - p.t)) * erfc(arg) * p.s * Math.sqrt(2 * Math.PI);
+        if (!isFinite(v)) v = 0;
+      } else v = Math.exp(-0.5 * z * z);
+      y[i] += p.h * v;
+    }
+  }
+  return y;
+}
+function erfc(z) { // Numerical Recipes erfcc, rel err < 1.2e-7
+  const t = 1 / (1 + 0.5 * Math.abs(z));
+  const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+  return z >= 0 ? r : 2 - r;
+}
+const sum = a => { let s = 0; for (const v of a) s += v; return s; };
+function pearson(a, b) {
+  const n = a.length; let ma = 0, mb = 0; for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; } ma /= n; mb /= n;
+  let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { const p = a[i] - ma, q = b[i] - mb; sab += p * q; saa += p * p; sbb += q * q; }
+  return sab / Math.sqrt(saa * sbb || 1);
+}
+// exact balanced W_p in 1D via quantile functions (both normalised to unit mass)
+function quantiles(x, w, M) { // returns Q(u) at M midpoints, piecewise-constant mass at grid centres spread uniformly over each cell
+  const N = x.length, dx = x[1] - x[0], W = sum(w), Q = new Float64Array(M); let i = 0, c = 0;
+  for (let k = 0; k < M; k++) {
+    const u = (k + 0.5) / M * W;
+    while (i < N - 1 && c + w[i] < u) { c += w[i]; i++; }
+    const frac = w[i] > 0 ? (u - c) / w[i] : 0.5; Q[k] = x[i] - dx / 2 + frac * dx;
+  }
+  return Q;
+}
+function wassersteinExact(x, a, b, p = 2, M = 20000) {
+  const Qa = quantiles(x, a, M), Qb = quantiles(x, b, M); let s = 0;
+  for (let k = 0; k < M; k++) s += Math.abs(Qa[k] - Qb[k]) ** p;
+  return Math.pow(s / M, 1 / p);
+}
+// monotone OT map T(t) = Qb(Fa(t)) evaluated on grid (balanced, normalised): the "free" alignment warp
+function otMap(x, a, b) {
+  const N = x.length, A = sum(a), B = sum(b), M = 4000, Qb = quantiles(x, b, M), T = new Float64Array(N); let c = 0;
+  for (let i = 0; i < N; i++) { const u = (c + a[i] / 2) / A; c += a[i]; T[i] = Qb[Math.min(M - 1, Math.max(0, Math.floor(u * M)))]; }
+  return T;
+}
+function lse(arr, n) { let m = -Infinity; for (let k = 0; k < n; k++) if (arr[k] > m) m = arr[k]; if (m === -Infinity) return -Infinity; let s = 0; for (let k = 0; k < n; k++) s += Math.exp(arr[k] - m); return m + Math.log(s); }
+/* Partial OT. a (reference), b (sample) on grid x. D = largest believable drift (min):
+   moving mass over d costs d^2, discarding+creating costs D^2 (lambda = D^2/2 each way),
+   so mass is moved iff d < D. Returns band-sparse plan + per-bin destroyed/created mass. */
+function partialOT(x, a, b, D, opt = {}) {
+  const N = x.length, dx = x[1] - x[0], lam = D * D / 2;
+  const epsT = opt.eps || Math.max(2 * dx * dx, 1e-6), iters = opt.iters || 600;
+  const A = sum(a), B = sum(b), tiny = 1e-300;
+  const la = new Float64Array(N + 1), lb = new Float64Array(N + 1);
+  for (let i = 0; i < N; i++) { la[i] = Math.log(a[i] + tiny * 0 + 1e-14 * A); lb[i] = Math.log(b[i] + 1e-14 * A); }
+  la[N] = Math.log(B + 1e-14); lb[N] = Math.log(A + 1e-14);
+  const R = Math.ceil(Math.sqrt(D * D + 40 * epsT) / dx); // band half-width (bins)
+  const f = new Float64Array(N + 1), g = new Float64Array(N + 1), buf = new Float64Array(2 * R + 3);
+  const C = k => (k * dx) * (k * dx);
+  let eps = Math.max(epsT, D * D * 0.5), err = 0, it = 0;
+  const decay = Math.pow(epsT / eps, 1 / Math.max(1, Math.floor(iters * 0.6)));
+  for (it = 0; it < iters; it++) {
+    // f update (rows): real rows see band of real cols + dummy col
+    for (let i = 0; i < N; i++) {
+      let n = 0; const j0 = Math.max(0, i - R), j1 = Math.min(N - 1, i + R);
+      for (let j = j0; j <= j1; j++) buf[n++] = (g[j] - C(j - i)) / eps;
+      buf[n++] = (g[N] - lam) / eps;
+      f[i] = eps * la[i] - eps * lse(buf, n);
+    }
+    { let n = 0; const tmp = new Float64Array(N + 1); for (let j = 0; j < N; j++) tmp[n++] = (g[j] - lam) / eps; tmp[n++] = g[N] / eps; f[N] = eps * la[N] - eps * lse(tmp, n); }
+    for (let j = 0; j < N; j++) {
+      let n = 0; const i0 = Math.max(0, j - R), i1 = Math.min(N - 1, j + R);
+      for (let i = i0; i <= i1; i++) buf[n++] = (f[i] - C(j - i)) / eps;
+      buf[n++] = (f[N] - lam) / eps;
+      g[j] = eps * lb[j] - eps * lse(buf, n);
+    }
+    { let n = 0; const tmp = new Float64Array(N + 1); for (let i = 0; i < N; i++) tmp[n++] = (f[i] - lam) / eps; tmp[n++] = f[N] / eps; g[N] = eps * lb[N] - eps * lse(tmp, n); }
+    if (eps > epsT) eps = Math.max(epsT, eps * decay);
+  }
+  // assemble plan
+  const W = 2 * R + 1, P = new Float32Array(N * W), destroyed = new Float64Array(N), created = new Float64Array(N);
+  const rowSum = new Float64Array(N), colSum = new Float64Array(N), shift = new Float64Array(N);
+  let moved = 0, cost = 0, dd = 0;
+  for (let i = 0; i < N; i++) {
+    for (let k = -R; k <= R; k++) { const j = i + k; if (j < 0 || j >= N) continue; const v = Math.exp((f[i] + g[j] - C(k)) / eps); P[i * W + k + R] = v; rowSum[i] += v; colSum[j] += v; moved += v; cost += v * C(k); shift[i] += v * k * dx; }
+    destroyed[i] = Math.exp((f[i] + g[N] - lam) / eps);
+  }
+  for (let j = 0; j < N; j++) created[j] = Math.exp((f[N] + g[j] - lam) / eps);
+  dd = Math.exp((f[N] + g[N]) / eps);
+  for (let i = 0; i < N; i++) shift[i] = rowSum[i] > 1e-12 ? shift[i] / rowSum[i] : 0;
+  // marginal error
+  for (let i = 0; i < N; i++) err += Math.abs(rowSum[i] + destroyed[i] - a[i]);
+  for (let j = 0; j < N; j++) err += Math.abs(colSum[j] + created[j] - b[j]);
+  return { R, W, P, destroyed, created, shift, moved, cost, A, B, dd, err: err / (A + B), eps: epsT,
+    destroyedTotal: sum(destroyed), createdTotal: sum(created), rmsShift: Math.sqrt(cost / Math.max(moved, 1e-12)), D };
+}
+// exact balanced 1D plan by the north-west-corner rule on cumulative masses (today's run rescaled to the
+// reference total). In 1D with a convex cost this monotone coupling is optimal for every p >= 1.
+function balancedPlan(x, a, b) {
+  const N = x.length, dx = x[1] - x[0], A = sum(a), B = sum(b), k = A / (B || 1), trip = [];
+  let i = 0, j = 0, ra = a[0], rb = b[0] * k, R = 0;
+  while (i < N && j < N) {
+    const m = Math.min(ra, rb); if (m > 0) { trip.push(i, j, m); R = Math.max(R, Math.abs(j - i)); }
+    ra -= m; rb -= m;
+    if (ra <= 1e-15 * A) { i++; ra = i < N ? a[i] : 0; }
+    if (rb <= 1e-15 * A) { j++; rb = j < N ? b[j] * k : 0; }
+  }
+  const W = 2 * R + 1, P = new Float32Array(N * W), shift = new Float64Array(N), rowSum = new Float64Array(N); let moved = 0, cost = 0;
+  for (let q = 0; q < trip.length; q += 3) { const ii = trip[q], jj = trip[q + 1], m = trip[q + 2]; P[ii * W + (jj - ii) + R] += m; moved += m; const d = (jj - ii) * dx; cost += m * d * d; shift[ii] += m * d; rowSum[ii] += m; }
+  for (let q = 0; q < N; q++) shift[q] = rowSum[q] > 0 ? shift[q] / rowSum[q] : 0;
+  return { R, W, P, destroyed: new Float64Array(N), created: new Float64Array(N), shift, moved, cost, A, B: A, err: 0, eps: 0,
+    destroyedTotal: 0, createdTotal: 0, rmsShift: Math.sqrt(cost / Math.max(moved, 1e-12)), D: Infinity, scale: k };
+}
+// exact partial assignment (brute force) for verification: unit masses, cost d^2, unmatched penalty lam each side
+function bruteForcePartial(xs, ys, lam) {
+  const n = xs.length, m = ys.length; let best = Infinity, bestK = 0;
+  const used = new Array(m).fill(false);
+  (function rec(i, acc, k) {
+    if (acc >= best) return;
+    if (i === n) { const tot = acc + (m - k) * lam; if (tot < best) { best = tot; bestK = k; } return; }
+    rec(i + 1, acc + lam, k);
+    for (let j = 0; j < m; j++) if (!used[j]) { used[j] = true; rec(i + 1, acc + (xs[i] - ys[j]) ** 2, k + 1); used[j] = false; }
+  })(0, 0, 0);
+  return { cost: best, matched: bestK };
+}
+if (typeof module !== 'undefined') module.exports = { balancedPlan, makeGrid, makeTrace, pearson, wassersteinExact, otMap, partialOT, bruteForcePartial, sum, erfc };
+/*ENDCORE*/
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const coreSrc = $('coreSrc').textContent;
+const CORE = new Function(coreSrc + '\nreturn {makeGrid,makeTrace,pearson,wassersteinExact,partialOT,balancedPlan,sum};')();
+const workerSrc = coreSrc + `
+self.onmessage = e => { const m = e.data; const r = m.balanced ? balancedPlan(m.x, m.a, m.b) : partialOT(m.x, m.a, m.b, m.D, { iters: m.iters });
+  self.postMessage({ id: m.id, r: { R: r.R, W: r.W, P: r.P, destroyed: r.destroyed, created: r.created, shift: r.shift, moved: r.moved, cost: r.cost, A: r.A, B: r.B, rmsShift: r.rmsShift, destroyedTotal: r.destroyedTotal, createdTotal: r.createdTotal, D: r.D, err: r.err } }, [r.P.buffer]); };`;
+const worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' })));
+
+const TMAX = 6, NB = 360, X = CORE.makeGrid(TMAX, NB), DX = X[1] - X[0];
+const REF = [
+ { t: 0.72, h: 0.50, s: 0.022 }, { t: 1.30, h: 0.92, s: 0.024 }, { t: 1.52, h: 0.38, s: 0.025 }, { t: 2.18, h: 0.66, s: 0.026 },
+ { t: 2.86, h: 1.00, s: 0.028 }, { t: 3.04, h: 0.34, s: 0.028 }, { t: 3.72, h: 0.58, s: 0.030 }, { t: 4.42, h: 0.80, s: 0.032 }, { t: 5.18, h: 0.48, s: 0.034 }];
+const cl = o => JSON.parse(JSON.stringify(o));
+const PRESETS = {
+ drift: () => ({ peaks: cl(REF), shift: 0.12, stretch: 0.02 }),
+ impurity: () => ({ peaks: [...cl(REF), { t: 2.52, h: 0.26, s: 0.026 }], shift: 0.06, stretch: 0.01 }),
+ shoulder: () => ({ peaks: [...cl(REF), { t: 2.93, h: 0.16, s: 0.026 }], shift: 0.08, stretch: 0 }),
+ lost: () => ({ peaks: cl(REF).filter((p, i) => i !== 2), shift: 0.09, stretch: 0.015 }),
+ ageing: () => ({ peaks: cl(REF).map(p => ({ ...p, s: p.s * 1.6, h: p.h / 1.6, tau: 0.018 })), shift: -0.07, stretch: -0.03 }),
+ other: () => ({ peaks: [{ t: 0.95, h: .7, s: .022 }, { t: 1.7, h: .5, s: .025 }, { t: 2.05, h: .9, s: .026 }, { t: 3.3, h: .6, s: .028 }, { t: 3.95, h: 1, s: .03 }, { t: 4.8, h: .55, s: .033 }], shift: 0, stretch: 0 })
+};
+let S = PRESETS.drift(), D = 0.4, THR = 1.0, balanced = false, normalise = false, demo = true, demoT0 = performance.now();
+let refTrace = CORE.makeTrace(X, REF), smpTrace = null, res = null, lastSolvedShift = 0;
+const tf = (t, s = S) => t + s.shift + s.stretch * (t - 3);
+const itf = (t, s = S) => (t - s.shift + 3 * s.stretch) / (1 + s.stretch);
+function buildSample() {
+ let tr = CORE.makeTrace(X, S.peaks.map(p => ({ ...p, t: tf(p.t), s: p.s * (1 + S.stretch), h: p.h / (1 + S.stretch) })));
+ if (normalise) { const k = CORE.sum(refTrace) / Math.max(1e-9, CORE.sum(tr)); tr = tr.map(v => v * k); }
+ smpTrace = Float64Array.from(tr);
+}
+// ---- solver queue (latest wins) ----
+let busy = false, pending = false, reqId = 0;
+function solve() { if (busy) { pending = true; return; } busy = true; pending = false; buildSample();
+ worker.postMessage({ id: ++reqId, x: X, a: refTrace, b: smpTrace, D, balanced, iters: (demo || drag) ? 400 : 1000 }); }
+worker.onmessage = e => { busy = false; res = e.data.r; res.a = refTrace; res.b = smpTrace; onResult(); if (pending || demo) setTimeout(solve, demo ? 30 : 0); };
+
+// ---- result post-processing ----
+let cdf = null, newLoc = null, lostLoc = null;
+function onResult() {
+ const { R, W, P } = res; const colSum = new Float64Array(NB), srcPos = new Float64Array(NB), rowSum = new Float64Array(NB);
+ const cm = new Float64Array(NB * W); let acc = 0;
+ for (let i = 0; i < NB; i++) for (let k = -R; k <= R; k++) { const j = i + k; if (j < 0 || j >= NB) continue; const v = P[i * W + k + R]; acc += v; cm[i * W + k + R] = acc; colSum[j] += v; srcPos[j] += v * X[i]; rowSum[i] += v; }
+ for (let j = 0; j < NB; j++) srcPos[j] = colSum[j] > 1e-12 ? srcPos[j] / colSum[j] : X[j];
+ const cumD = new Float64Array(NB), cumC = new Float64Array(NB); let ad = 0, ac = 0;
+ for (let i = 0; i < NB; i++) { ad += res.destroyed[i]; cumD[i] = ad; ac += res.created[i]; cumC[i] = ac; }
+ cdf = { cm, total: acc, cumD, cumC, colSum, srcPos, rowSum };
+ newLoc = peakOf(res.created, res.B); lostLoc = peakOf(res.destroyed, res.A);
+ updatePanel(); drawPlan(); drawProfile(); drawAlign(); writeStory(); drawCliff();
+}
+function peakOf(arr, total) { // biggest contiguous region of created/discarded signal
+ let best = null, cur = null; const thr = total * 2e-4;
+ for (let i = 0; i < NB; i++) { if (arr[i] > thr) { if (!cur) cur = { i0: i, m: 0, mx: 0, im: i }; cur.m += arr[i]; if (arr[i] > cur.mx) { cur.mx = arr[i]; cur.im = i; } cur.i1 = i; } else if (cur) { if (!best || cur.m > best.m) best = cur; cur = null; } }
+ if (cur && (!best || cur.m > best.m)) best = cur;
+ if (!best || best.m / total < 0.002) return null; best.frac = best.m / total; best.t = X[best.im]; return best;
+}
+const fmtS = v => (Math.abs(v) < 10 ? v.toFixed(1) : Math.round(v)) + ' s';
+const pct = v => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' %';
+function countTo(el, v, fmt, ms = 450) { const from = parseFloat(el.dataset.v || 0) || 0; el.dataset.v = v; const t0 = performance.now(); const st = now => { const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3); el.textContent = fmt(from + (v - from) * e); if (t < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
+let verdictState = {};
+function verdictOf() {
+ const newP = 100 * res.createdTotal / res.B, lostP = 100 * res.destroyedTotal / res.A, drift = res.rmsShift * 60;
+ const n = newP > THR, l = lostP > THR; let cls = '', title, text;
+ if (!n && !l) { title = 'Drift only'; text = `All signal is explained by a ${fmtS(drift)} retention shift. Realign and accept.`; }
+ else if (n && !l) { cls = 'new'; title = 'New signal'; text = `${pct(newP)} of today's area has no source within ${fmtS(res.D * 60)}${newLoc ? `, mainly at ${newLoc.t.toFixed(2)} min` : ''}. Investigate.`; }
+ else if (!n && l) { cls = 'lost'; title = 'Missing signal'; text = `${pct(lostP)} of the reference area has no match${lostLoc ? `, mainly at ${lostLoc.t.toFixed(2)} min` : ''}. Investigate.`; }
+ else { cls = 'new'; title = 'Composition changed'; text = `${pct(newP)} new and ${pct(lostP)} missing signal beyond ${fmtS(res.D * 60)} of drift.`; }
+ if (balanced) text = 'Balanced transport has no reservoir, so it must explain everything as movement. Typical drift: ' + fmtS(drift) + '.';
+ return { cls, title, text, newP, lostP, drift, r: CORE.pearson(res.a, res.b) };
+}
+function updatePanel() {
+ const v = verdictOf(); verdictState = v;
+ const el = $('verdict'); el.className = 'verdict ' + v.cls; if ($('vTitle').textContent !== v.title) $('vTitle').textContent = balanced ? 'Everything moved' : v.title; $('vText').textContent = v.text;
+ countTo($('sR'), v.r, x => x.toFixed(3)); $('sRt').innerHTML = v.r >= 0.95 ? '<span class="ok">passes</span> an r ≥ 0.95 rule' : '<span class="bad">fails</span> an r ≥ 0.95 rule';
+ countTo($('sDrift'), v.drift, fmtS);
+ const moved = 100 * res.moved / Math.max(res.A, res.B); countTo($('sMoved'), moved, pct); $('mMoved').style.width = Math.min(100, moved) + '%';
+ $('sNM').textContent = `${pct(v.newP)} · ${pct(v.lostP)}`; $('mNM').style.width = Math.min(100, (v.newP + v.lostP) * 4) + '%';
+}
+
+// ---- stage rendering ----
+const cv = $('cStage'); let G, CW = 0, CH = 0, DPR = 1;
+function fitStage() { const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1); CW = r.width; CH = r.height; cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); G = cv.getContext('2d'); G.setTransform(DPR, 0, 0, DPR, 0, 0); }
+const geo = () => { const L = 18, Rr = 18, refBase = CH * 0.43, smpBase = CH * 0.57, amp = CH * 0.31; return { L, Rr, refBase, smpBase, amp, PX: t => L + t / TMAX * (CW - L - Rr) }; };
+function sprite(r, g, b) { const s = 32, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'), gr = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); gr.addColorStop(0, `rgba(255,255,255,1)`); gr.addColorStop(0.25, `rgba(${r},${g},${b},.9)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, s, s); return c; }
+const SPR = { move: sprite(170, 160, 255), lost: sprite(255, 160, 90), add: sprite(255, 70, 130) };
+let parts = [];
+const NPART = () => CW < 600 ? 520 : 1100;
+function vmax() { let m = 0; for (let i = 0; i < NB; i++) { m = Math.max(m, refTrace[i], smpTrace ? smpTrace[i] : 0); } return m || 1; }
+function pickIdx(cum, u) { let lo = 0, hi = cum.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < u) lo = mid + 1; else hi = mid; } return lo; }
+function spawn(p) {
+ if (!res || !cdf) { p.k = -1; return; }
+ const tm = cdf.total, td = res.destroyedTotal, tc = res.createdTotal, tot = Math.max(res.A, res.B);
+ const wd = td / tot > 0.002 ? Math.max(td, 0.06 * tot) : 0, wc = tc / tot > 0.002 ? Math.max(tc, 0.06 * tot) : 0;
+ const u = Math.random() * (tm + wd + wc);
+ p.t = 0; p.sp = 0.0045 + Math.random() * 0.004; p.r0 = Math.random(); p.r1 = Math.random(); p.jit = (Math.random() - 0.5);
+ if (u < tm) { const idx = pickIdx(cdf.cm, Math.random() * tm), i = Math.floor(idx / res.W), k = idx % res.W - res.R; p.k = 0; p.i = i + Math.random() - 0.5; p.j = i + k + Math.random() - 0.5; }
+ else if (u < tm + wd) { p.k = 1; p.i = pickIdx(cdf.cumD, Math.random() * td) + Math.random() - 0.5; p.sp *= 0.8; }
+ else { p.k = 2; p.j = pickIdx(cdf.cumC, Math.random() * tc) + Math.random() - 0.5; p.sp *= 0.8; }
+}
+function trAt(tr, f) { const i = Math.max(0, Math.min(NB - 1, Math.round(f))); return tr[i]; }
+let handles = [], drag = null, lastFrame = 0;
+function drawStage(now) {
+ if (!G) return; const g = G, { L, refBase, smpBase, amp, PX } = geo(); g.clearRect(0, 0, CW, CH);
+ if (!smpTrace) return; const vm = vmax() * 1.05, yR = v => refBase - v / vm * amp, yS = v => smpBase + v / vm * amp, bx = f => PX((f + 0.5) * DX);
+ // time grid
+ g.strokeStyle = 'rgba(255,255,255,0.05)'; g.fillStyle = 'rgba(201,211,245,0.55)'; g.font = '10px Inter, sans-serif'; g.textAlign = 'center';
+ for (let m = 0; m <= TMAX; m++) { const x = PX(m); g.beginPath(); g.moveTo(x, 34); g.lineTo(x, CH - 60); g.stroke(); if (m > 0 && m < TMAX) g.fillText(m + ' min', x, (refBase + smpBase) / 2 + 4); }
+ // ribbons (coarse)
+ if (res && cdf) {
+  g.lineWidth = 1; const step = 2; const tot = Math.max(res.A, res.B);
+  for (let i = 0; i < NB; i += step) { let m = 0, sh = 0; for (let q = 0; q < step; q++) { m += cdf.rowSum[i + q] || 0; sh += (res.shift[i + q] || 0) * (cdf.rowSum[i + q] || 0); } if (m < tot * 1e-4) continue; sh /= m;
+   const x0 = PX(X[i] + DX / 2), x1 = PX(X[i] + DX / 2 + sh), a = Math.min(0.5, 0.04 + m / tot * 18);
+   g.strokeStyle = `rgba(170,160,255,${a})`; g.beginPath(); g.moveTo(x0, refBase); g.bezierCurveTo(x0, refBase + (smpBase - refBase) * 0.6, x1, smpBase - (smpBase - refBase) * 0.6, x1, smpBase); g.stroke(); }
+ }
+ // traces
+ const area = (tr, Y, base, fill, line, glow) => { g.beginPath(); g.moveTo(PX(0), base); for (let i = 0; i < NB; i++) g.lineTo(bx(i), Y(tr[i])); g.lineTo(PX(TMAX), base); g.closePath(); g.fillStyle = fill; g.fill();
+  g.beginPath(); for (let i = 0; i < NB; i++) { const x = bx(i), y = Y(tr[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.strokeStyle = line; g.lineWidth = 1.6; g.shadowColor = glow; g.shadowBlur = 10; g.stroke(); g.shadowBlur = 0; };
+ const gr1 = g.createLinearGradient(0, refBase - amp, 0, refBase); gr1.addColorStop(0, 'rgba(138,124,240,0.42)'); gr1.addColorStop(1, 'rgba(138,124,240,0.05)');
+ const gr2 = g.createLinearGradient(0, smpBase, 0, smpBase + amp); gr2.addColorStop(0, 'rgba(224,82,126,0.05)'); gr2.addColorStop(1, 'rgba(224,82,126,0.42)');
+ area(refTrace, yR, refBase, gr1, '#d6d0ff', '#8a7cf0'); area(smpTrace, yS, smpBase, gr2, '#ffc2d6', '#ff6f9f');
+ // decomposition overlays
+ if (res && res.a === refTrace) {
+  g.fillStyle = 'rgba(255,160,80,0.75)'; g.beginPath(); g.moveTo(PX(0), refBase); for (let i = 0; i < NB; i++) g.lineTo(bx(i), yR(Math.min(refTrace[i], res.destroyed[i]))); g.lineTo(PX(TMAX), refBase); g.fill();
+  g.fillStyle = 'rgba(255,70,130,0.85)'; g.beginPath(); g.moveTo(PX(0), smpBase); for (let i = 0; i < NB; i++) g.lineTo(bx(i), yS(Math.min(smpTrace[i], res.created[i]))); g.lineTo(PX(TMAX), smpBase); g.fill();
+ }
+ g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(PX(0), refBase); g.lineTo(PX(TMAX), refBase); g.moveTo(PX(0), smpBase); g.lineTo(PX(TMAX), smpBase); g.stroke();
+ // particles
+ g.globalCompositeOperation = 'lighter';
+ const n = NPART(); while (parts.length < n) { const p = {}; spawn(p); p.t = Math.random(); parts.push(p); } if (parts.length > n) parts.length = n;
+ const dt = Math.min(3, (now - lastFrame) / 16.7 || 1); lastFrame = now;
+ for (const p of parts) {
+  if (p.k === -1) { spawn(p); continue; }
+  p.t += p.sp * dt; if (p.t >= 1) { spawn(p); continue; }
+  const e = p.t < 0.5 ? 2 * p.t * p.t : 1 - Math.pow(-2 * p.t + 2, 2) / 2; let x, y, a = 1, sz = 5, sp = SPR.move;
+  if (p.k === 0) { const x0 = bx(p.i), y0 = refBase - p.r0 * (refBase - yR(trAt(refTrace, p.i))), x3 = bx(p.j), y3 = smpBase + p.r1 * (yS(trAt(smpTrace, p.j)) - smpBase);
+   const u = e, v = 1 - u, c1y = refBase + (smpBase - refBase) * 0.7, c2y = smpBase - (smpBase - refBase) * 0.7;
+   x = v * v * v * x0 + 3 * v * v * u * x0 + 3 * v * u * u * x3 + u * u * u * x3; y = v * v * v * y0 + 3 * v * v * u * c1y + 3 * v * u * u * c2y + u * u * u * y3; a = Math.sin(Math.PI * Math.min(1, p.t * 1.05)) * 0.8 + 0.2; }
+  else if (p.k === 1) { sp = SPR.lost; const x0 = bx(p.i), y0 = refBase - p.r0 * (refBase - yR(trAt(refTrace, p.i))); x = x0 + p.jit * 40 * e; y = y0 - e * (y0 - 10 + 30 * p.r1); a = 1 - e; sz = 6 + 6 * e; }
+  else { sp = SPR.add; const x3 = bx(p.j), y3 = smpBase + p.r1 * (yS(trAt(smpTrace, p.j)) - smpBase), y0 = CH - 4; x = x3 + p.jit * 40 * (1 - e); y = y0 + (y3 - y0) * e; a = Math.min(1, e * 1.6); sz = 7 - 2 * e; }
+  g.globalAlpha = a; g.drawImage(sp, x - sz, y - sz, 2 * sz, 2 * sz);
+ }
+ g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+ // handles
+ handles = S.peaks.map((p, idx) => { const t = tf(p.t), i = Math.round(t / DX - 0.5); return { idx, x: PX(t), y: yS(i >= 0 && i < NB ? smpTrace[i] : 0) }; });
+ for (const h of handles) { const act = drag && drag.idx === h.idx; g.beginPath(); g.arc(h.x, h.y, act ? 9 : 6, 0, 7); g.fillStyle = act ? '#fff' : 'rgba(255,255,255,0.85)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ff6f9f'; g.stroke(); }
+ placeCallouts(PX, yR, yS);
+}
+function placeCallouts(PX, yR, yS) {
+ const cn = $('coNew'), clo = $('coLost');
+ if (res && newLoc && !balanced && newLoc.frac * 100 > THR * 0.5) { cn.style.opacity = 1; cn.innerHTML = `new signal <b>${pct(newLoc.frac * 100)}</b> at ${newLoc.t.toFixed(2)} min`; const w = cn.offsetWidth; cn.style.left = Math.min(CW - w / 2 - 8, Math.max(w / 2 + 8, PX(newLoc.t))) + 'px'; cn.style.top = Math.min(CH - 70, yS(smpTrace[newLoc.im]) + 12) + 'px'; } else cn.style.opacity = 0;
+ if (res && lostLoc && !balanced && lostLoc.frac * 100 > THR * 0.5) { clo.style.opacity = 1; clo.innerHTML = `missing <b>${pct(lostLoc.frac * 100)}</b> at ${lostLoc.t.toFixed(2)} min`; const w = clo.offsetWidth; clo.style.left = Math.min(CW - w / 2 - 8, Math.max(w / 2 + 8, PX(lostLoc.t))) + 'px'; clo.style.top = Math.max(34, yR(refTrace[lostLoc.im]) - 44) + 'px'; } else clo.style.opacity = 0;
+}
+function frame(now) {
+ if (demo) { const s = 0.12 * Math.sin((now - demoT0) / 2400); S.shift = s; $('rS').value = (s * 60).toFixed(1); $('vS').textContent = fmtS(s * 60); }
+ drawStage(now); requestAnimationFrame(frame);
+}
+// ---- interaction ----
+function stopDemo() { if (!demo) return; demo = false; $('bDemo').textContent = 'Play demo'; $('bDemo').setAttribute('aria-pressed', 'false'); $('hintbar').style.opacity = 0.0; }
+const evPos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+cv.addEventListener('pointerdown', e => {
+ const { x, y } = evPos(e), { smpBase, amp, PX } = geo(); let best = null, bd = 22;
+ for (const h of handles) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } }
+ if (!best && y > smpBase + 4) { // add a peak
+  const t = itf((x - 18) / (CW - 36) * TMAX), hgt = Math.max(0.05, Math.min(1.1, (y - smpBase) / amp * vmax() * 1.05));
+  S.peaks.push({ t, h: hgt, s: 0.026 }); best = { idx: S.peaks.length - 1 };
+ }
+ if (best) { stopDemo(); drag = { idx: best.idx }; cv.setPointerCapture(e.pointerId); setPreset(null); solve(); }
+});
+cv.addEventListener('pointermove', e => {
+ const { x, y } = evPos(e);
+ if (!drag) { let near = false; for (const h of handles) if (Math.hypot(h.x - x, h.y - y) < 22) near = true; cv.style.cursor = near ? 'grab' : 'crosshair'; return; }
+ const { smpBase, amp } = geo(), p = S.peaks[drag.idx]; if (!p) return;
+ const tShown = Math.max(0.1, Math.min(TMAX - 0.1, (x - 18) / (CW - 36) * TMAX)); p.t = itf(tShown);
+ const area = p.tau ? 1 : 1; p.h = Math.max(0, Math.min(1.25, (y - smpBase) / amp * vmax() * 1.05)); cv.style.cursor = 'grabbing'; solve();
+});
+const endDrag = () => { if (drag) { const p = S.peaks[drag.idx]; if (p && p.h < 0.03) S.peaks.splice(drag.idx, 1); drag = null; solve(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+function setPreset(name) { document.querySelectorAll('#presets .pill').forEach(b => b.classList.toggle('on', b.dataset.p === name)); }
+document.querySelectorAll('#presets .pill').forEach(b => b.onclick = () => { stopDemo(); S = PRESETS[b.dataset.p](); setPreset(b.dataset.p); $('rS').value = (S.shift * 60).toFixed(1); $('vS').textContent = fmtS(S.shift * 60); parts.forEach(p => p.t = Math.random() * 0.4); solve(); });
+$('rD').oninput = () => { D = +$('rD').value / 60; $('vD').textContent = $('rD').value + ' s'; if (balanced) toggleBal(); solve(); };
+$('rS').oninput = () => { stopDemo(); S.shift = +$('rS').value / 60; $('vS').textContent = fmtS(+$('rS').value); solve(); };
+$('rT').oninput = () => { THR = +$('rT').value; $('vT').textContent = THR.toFixed(1) + ' %'; if (res) { updatePanel(); writeStory(); } };
+function toggleBal() { balanced = !balanced; $('bBal').classList.toggle('on', balanced); $('bBal').setAttribute('aria-pressed', balanced); }
+$('bBal').onclick = () => { toggleBal(); solve(); };
+$('bNorm').onclick = () => { normalise = !normalise; $('bNorm').classList.toggle('on', normalise); $('bNorm').setAttribute('aria-pressed', normalise); solve(); };
+$('bDemo').onclick = () => { if (demo) stopDemo(); else { demo = true; demoT0 = performance.now(); $('bDemo').textContent = 'Pause demo'; $('bDemo').setAttribute('aria-pressed', 'true'); solve(); } };
+
+// ---- light-card charts ----
+function fit(c) { const r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); return { g, W: r.width, H: r.height }; }
+let cliffCache = null, cliffAnim = 0;
+function cliffData() {
+ if (cliffCache) return cliffCache; const pts = [];
+ for (let s = 0; s <= 30; s += 0.5) { const b = CORE.makeTrace(X, REF.map(p => ({ ...p, t: p.t + s / 60 }))); pts.push({ s, r: CORE.pearson(refTrace, b), w: s === 0 ? 0 : CORE.wassersteinExact(X, refTrace, b, 2, 6000) * 60 }); }
+ let s95 = null; for (let k = 1; k < pts.length; k++) if (pts[k].r < 0.95 && pts[k - 1].r >= 0.95) s95 = pts[k - 1].s + (pts[k - 1].r - 0.95) / (pts[k - 1].r - pts[k].r) * 0.5;
+ cliffCache = { pts, s95 }; $('cliffV').textContent = s95 ? s95.toFixed(1) + ' s' : '—'; return cliffCache;
+}
+function drawCliff() {
+ const { g, W, H } = fit($('cCliff')), { pts } = cliffData(), P = { l: 44, r: 44, t: 14, b: 34 };
+ const Xs = s => P.l + s / 30 * (W - P.l - P.r), Yr = r => H - P.b - (Math.max(-0.25, r) + 0.25) / 1.25 * (H - P.t - P.b) * 0.95, Yw = w => H - P.b - w / 30 * (H - P.t - P.b) * 0.95;
+ g.font = '11px Inter, sans-serif';
+ const dS = balanced ? 30 : Math.min(30, D * 60); g.fillStyle = 'rgba(138,124,240,0.14)'; g.fillRect(Xs(0), P.t, Xs(dS) - Xs(0), H - P.t - P.b);
+ g.strokeStyle = '#0b1f4b12'; g.fillStyle = '#42537e';
+ for (let k = 0; k <= 5; k++) { const r = -0.25 + k * 0.25, y = Yr(r); g.beginPath(); g.moveTo(P.l, y); g.lineTo(W - P.r, y); g.stroke(); g.textAlign = 'right'; g.fillStyle = '#e0527e'; g.fillText(r.toFixed(2), P.l - 6, y + 4); g.textAlign = 'left'; g.fillStyle = '#5b5bd6'; g.fillText(Math.round(k * 6), W - P.r + 6, Yw(k * 6) + 4); }
+ g.fillStyle = '#42537e'; g.textAlign = 'center'; for (let s = 0; s <= 30; s += 5) g.fillText(s + ' s', Xs(s), H - 16); g.fillText('retention shift →', P.l + (W - P.l - P.r) / 2, H - 2);
+ const prog = Math.min(1, (performance.now() - cliffAnim) / 900), npt = Math.max(2, Math.ceil(pts.length * (1 - Math.pow(1 - prog, 3))));
+ const line = (key, Y, col) => { g.beginPath(); for (let k = 0; k < npt; k++) { const p = pts[k]; k ? g.lineTo(Xs(p.s), Y(p[key])) : g.moveTo(Xs(p.s), Y(p[key])); } g.strokeStyle = col; g.lineWidth = 2.6; g.stroke(); };
+ line('r', Yr, '#e0527e'); line('w', Yw, '#5b5bd6');
+ g.setLineDash([4, 4]); g.strokeStyle = '#e0527e88'; g.beginPath(); g.moveTo(P.l, Yr(0.95)); g.lineTo(W - P.r, Yr(0.95)); g.stroke(); g.setLineDash([]); g.fillStyle = '#e0527e'; g.textAlign = 'right'; g.fillText('r = 0.95', W - P.r - 40, Yr(0.95) + 14);
+ { const dd = Math.min(30, D * 60), k = Math.round(dd * 2); const pp = pts[Math.min(pts.length - 1, k)]; $('kpD').textContent = 'r = ' + pp.r.toFixed(2); $('kpW').textContent = pp.w.toFixed(1) + ' s'; }
+ const cs = Math.abs(S.shift * 60); if (cs <= 30) { g.strokeStyle = '#0b1f4b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(Xs(cs), P.t); g.lineTo(Xs(cs), H - P.b); g.stroke(); }
+ if (prog < 1) requestAnimationFrame(drawCliff);
+}
+const lerpCol = (t) => { // navy-ish → indigo → rose → peach → white
+ const st = [[11, 31, 75], [91, 91, 214], [224, 82, 126], [255, 208, 160], [255, 255, 255]]; t = Math.max(0, Math.min(0.999, t)) * (st.length - 1); const k = Math.floor(t), f = t - k; return st[k].map((v, q) => Math.round(v + (st[k + 1][q] - v) * f)); };
+function drawPlan() {
+ const { g, W, H } = fit($('cPlan')); if (!res) return; const pad = { l: 40, b: 30, t: 8, r: 8 }, strip = 10, side = Math.min(W - pad.l - pad.r - strip - 6, H - pad.t - pad.b - strip - 6);
+ const ox = pad.l + (W - pad.l - pad.r - strip - 6 - side) / 2, oy = pad.t;
+ const img = g.createImageData(NB, NB), { R, W: BW, P } = res; let mx = 0; for (let q = 0; q < P.length; q++) if (P[q] > mx) mx = P[q];
+ for (let q = 0; q < img.data.length; q += 4) { img.data[q + 3] = 255; }
+ for (let i = 0; i < NB; i++) for (let k = -R; k <= R; k++) { const j = i + k; if (j < 0 || j >= NB) continue; const v = P[i * BW + k + R]; if (v < mx * 1e-5) continue; const t = 1 + Math.log10(v / mx) / 5; const c = lerpCol(t); const o = (i * NB + j) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; }
+ const off = document.createElement('canvas'); off.width = NB; off.height = NB; off.getContext('2d').putImageData(img, 0, 0);
+ g.imageSmoothingEnabled = true; g.save(); g.beginPath(); g.roundRect ? g.roundRect(ox, oy, side, side, 12) : g.rect(ox, oy, side, side); g.clip(); g.fillStyle = '#0b1f4b'; g.fillRect(ox, oy, side, side); g.globalCompositeOperation = 'lighter'; g.filter = 'blur(5px)'; g.drawImage(off, ox, oy, side, side); g.filter = 'blur(1.5px)'; g.drawImage(off, ox, oy, side, side); g.filter = 'none'; g.drawImage(off, ox, oy, side, side); g.globalCompositeOperation = 'source-over'; g.restore();
+ g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + side, oy + side); g.stroke(); g.setLineDash([]);
+ // reservoir strips
+ const dm = Math.max(...res.destroyed, 1e-12), cm = Math.max(...res.created, 1e-12), mref = Math.max(...res.a);
+ for (let i = 0; i < NB; i++) { const v = res.destroyed[i] / mref; if (v > 0.002) { g.fillStyle = `rgba(240,149,74,${Math.min(1, 0.15 + v * 2)})`; g.fillRect(ox + side + 6, oy + i / NB * side, strip, side / NB + 0.6); } }
+ for (let j = 0; j < NB; j++) { const v = res.created[j] / mref; if (v > 0.002) { g.fillStyle = `rgba(224,82,126,${Math.min(1, 0.15 + v * 2)})`; g.fillRect(ox + j / NB * side, oy + side + 6, side / NB + 0.6, strip); } }
+ g.strokeStyle = '#0b1f4b22'; g.strokeRect(ox + side + 6, oy, strip, side); g.strokeRect(ox, oy + side + 6, side, strip);
+ g.fillStyle = '#42537e'; g.font = '11px Inter, sans-serif'; g.textAlign = 'center';
+ for (let m = 0; m <= TMAX; m += 2) { g.fillText(m, ox + m / TMAX * side, oy + side + strip + 20); g.textAlign = 'right'; g.fillText(m, ox - 6, oy + m / TMAX * side + 4); g.textAlign = 'center'; }
+ g.save(); g.translate(12, oy + side / 2); g.rotate(-Math.PI / 2); g.fillText('reference time, min', 0, 0); g.restore();
+}
+function drawProfile() {
+ const { g, W, H } = fit($('cProf')); if (!res) return; const P = { l: 46, r: 12, t: 14, b: 34 };
+ let lo = -10, hi = 10; for (let i = 0; i < NB; i++) if (cdf.rowSum[i] > res.A * 2e-4) { lo = Math.min(lo, res.shift[i] * 60); hi = Math.max(hi, res.shift[i] * 60); }
+ const span = Math.max(Math.abs(lo), Math.abs(hi)) * 1.15; lo = -span; hi = span;
+ const Xs = t => P.l + t / TMAX * (W - P.l - P.r), Ys = s => H - P.b - (s - lo) / (hi - lo) * (H - P.t - P.b);
+ g.font = '11px Inter, sans-serif'; g.strokeStyle = '#0b1f4b12'; g.fillStyle = '#42537e';
+ const stp = span > 40 ? 20 : span > 16 ? 10 : 5;
+ for (let s = Math.ceil(lo / stp) * stp; s <= hi; s += stp) { g.beginPath(); g.moveTo(P.l, Ys(s)); g.lineTo(W - P.r, Ys(s)); g.stroke(); g.textAlign = 'right'; g.fillText(s + ' s', P.l - 6, Ys(s) + 4); }
+ g.textAlign = 'center'; for (let m = 0; m <= TMAX; m++) g.fillText(m, Xs(m), H - 16); g.fillText('reference time, min', P.l + (W - P.l - P.r) / 2, H - 2);
+ g.strokeStyle = '#0b1f4b88'; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(Xs(0), Ys((tf(0) - 0) * 60)); g.lineTo(Xs(TMAX), Ys((tf(TMAX) - TMAX) * 60)); g.stroke(); g.setLineDash([]);
+ const mr = Math.max(...cdf.rowSum);
+ for (let i = 0; i < NB; i++) { const m = cdf.rowSum[i]; if (m < mr * 0.01) continue; const r = 1 + 6 * Math.sqrt(m / mr); g.beginPath(); g.arc(Xs(X[i]), Ys(res.shift[i] * 60), r, 0, 7); g.fillStyle = `rgba(91,91,214,${0.25 + 0.5 * m / mr})`; g.fill(); }
+ for (let i = 0; i < NB; i++) { const m = res.destroyed[i]; if (m < mr * 0.02) continue; g.fillStyle = 'rgba(240,149,74,0.85)'; g.fillRect(Xs(X[i]) - 1, H - P.b - 6, 2, 6); }
+}
+function drawAlign() {
+ const { g, W, H } = fit($('cAlign')); if (!res) return; const P = { l: 14, r: 14, t: 10, b: 26 };
+ const al = new Float64Array(NB); for (let j = 0; j < NB; j++) { const f = (cdf.srcPos[j] - X[0]) / DX, i0 = Math.floor(f), w = f - i0; if (i0 >= 0 && i0 < NB) al[i0] += cdf.colSum[j] * (1 - w); if (i0 + 1 >= 0 && i0 + 1 < NB) al[i0 + 1] += cdf.colSum[j] * w; }
+ let vm = 0; for (let i = 0; i < NB; i++) vm = Math.max(vm, refTrace[i], al[i] + res.created[i]); vm *= 1.08;
+ const Xs = i => P.l + (i + 0.5) / NB * (W - P.l - P.r), Y = v => H - P.b - v / vm * (H - P.t - P.b);
+ g.font = '11px Inter, sans-serif'; g.fillStyle = '#42537e'; g.textAlign = 'center'; for (let m = 0; m <= TMAX; m++) g.fillText(m + ' min', P.l + m / TMAX * (W - P.l - P.r), H - 6);
+ const fillA = (arr, base, col) => { g.beginPath(); g.moveTo(Xs(0), Y(base ? base[0] : 0)); for (let i = 0; i < NB; i++) g.lineTo(Xs(i), Y((base ? base[i] : 0) + arr[i])); for (let i = NB - 1; i >= 0; i--) g.lineTo(Xs(i), Y(base ? base[i] : 0)); g.closePath(); g.fillStyle = col; g.fill(); };
+ fillA(res.created, al, 'rgba(224,82,126,0.75)'); fillA(res.destroyed, null, 'rgba(240,149,74,0.55)');
+ const ln = (arr, col, w) => { g.beginPath(); for (let i = 0; i < NB; i++) i ? g.lineTo(Xs(i), Y(arr[i])) : g.moveTo(Xs(i), Y(arr[i])); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+ ln(refTrace, '#8a7cf0', 3); ln(al, '#0b1f4b', 1.3);
+}
+function writeStory() {
+ if (!res) return; const v = verdictState, cs = cliffData().s95, sh = S.shift * 60;
+ let h = '';
+ if (balanced) h = `<p>You switched off the reservoir. Balanced transport must move <strong>every</strong> unit of reference signal somewhere in today's run, so anything new is "explained" as a long-distance move. The typical drift jumps to <strong>${fmtS(v.drift)}</strong>, and the ribbons in the stage stretch across peaks that have nothing to do with each other. This is why plain Wasserstein distance, like correlation, cannot tell drift from composition change on its own.</p><p>Switch the reservoir back on: the same signal is then split into drift and novelty.</p>`;
+ else {
+  h += `<p>Correlation between the two runs is <em>r = ${v.r.toFixed(3)}</em>, so ${v.r >= 0.95 ? 'a correlation rule would accept the run' : 'a correlation rule such as r ≥ 0.95 would reject the run'}. ${cs ? `For these peak widths, correlation already drops below 0.95 at a shift of only ${cs.toFixed(1)} s.` : ''}</p>`;
+  h += `<p>Transport sees it differently. <strong>${pct(100 * res.moved / Math.max(res.A, res.B))}</strong> of the signal simply moved, by a typical <strong>${fmtS(v.drift)}</strong>${Math.abs(sh) > 0.5 ? ` (you imposed ${fmtS(sh)} plus ${S.stretch ? 'a small stretch' : 'no stretch'})` : ''}. `;
+  if (v.cls === '') h += `Nothing needs to be created or discarded beyond your ${fmtS(res.D * 60)} drift budget, so the verdict is <strong>drift only</strong>: realign and accept.</p>`;
+  else h += `But <em>${pct(v.newP)}</em> of today's signal had no source within ${fmtS(res.D * 60)}${newLoc ? ` (largest at ${newLoc.t.toFixed(2)} min)` : ''} and <em>${pct(v.lostP)}</em> of the reference found no destination${lostLoc ? ` (largest at ${lostLoc.t.toFixed(2)} min)` : ''}. Pulling those in from the reservoir is cheaper than any drift could explain, so they are reported as a composition change.</p>`;
+  h += `<p>Try sliding <b>Largest believable drift</b> below the imposed shift. The verdict flips because you have said drifts that large are not credible. D is the one judgement the method needs, and it is stated in seconds, the unit you already use for retention tolerance.</p>`;
+ }
+ $('story').innerHTML = h;
+}
+$('bCopy').onclick = () => {
+ if (!res) return; const v = verdictState;
+ const txt = `Mass Transit QC summary (partial optimal transport)\nVerdict: ${balanced ? 'balanced OT (no reservoir)' : v.title}\nCorrelation r: ${v.r.toFixed(3)}\nTypical drift (RMS): ${fmtS(v.drift)}\nLargest believable drift D: ${balanced ? 'none (balanced)' : fmtS(res.D * 60)}\nNew signal: ${pct(v.newP)}${newLoc ? ' (largest at ' + newLoc.t.toFixed(2) + ' min)' : ''}\nMissing signal: ${pct(v.lostP)}${lostLoc ? ' (largest at ' + lostLoc.t.toFixed(2) + ' min)' : ''}\nFlag threshold: ${THR.toFixed(1)} %\n(Synthetic demonstration data)`;
+ const done = m => $('copyOut').textContent = m;
+ try { navigator.clipboard.writeText(txt).then(() => done('Copied to clipboard.'), () => done(txt)); } catch (e) { done(txt); }
+};
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fitStage(); if (res) { drawPlan(); drawProfile(); drawAlign(); drawCliff(); } }, 80); });
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { demo = false; $('bDemo').textContent = 'Play demo'; }
+fitStage(); buildSample(); cliffAnim = performance.now(); solve(); requestAnimationFrame(frame);
+</script>
+
+</body></html>

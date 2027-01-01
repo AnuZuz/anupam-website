@@ -1,0 +1,724 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Inject in Chorus</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a lab instrument page
+   IDEA one GC run that receives 64 overlapping injections and decodes them with the code that fired them
+   PICTURE navy stage: injection code, glowing column with bands from every plug, the messy detector trace, the decoded chromatogram
+   COLOUR #fff7f9 ground with drifting blobs, navy stage, rose / lavender / indigo / peach accents
+   TYPE Inter 200 to 700
+   LAYOUT stage full width with a stats rail on desktop; on a phone the stage first, stats as a 2-column grid under it */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#2f8f63;
+--sInk:#fff;--sSoft:#c9d3f5;--sPink:#ffc9da;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:40px 22px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:28px;gap:16px}}
+.eyebrow{font-size:.78rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.7rem,7.5vw,5.6rem);line-height:.95;margin:.16em 0 .2em;font-weight:200;letter-spacing:-.05em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:660px}
+.thesis{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:470px;justify-self:end}
+.thesis b{display:block;font-size:1.18rem;font-weight:300;color:var(--ink);margin-bottom:6px;line-height:1.35}
+@media(max-width:860px){.thesis{justify-self:start}}
+@media(max-width:620px){.thesis{display:none}.promise{font-size:1rem}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1fr) 310px;color:var(--sInk)}
+@media(max-width:980px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0}
+#cv{display:block;width:100%;height:620px;touch-action:none;cursor:crosshair}
+@media(max-width:700px){#cv{height:640px}}
+.callout{position:absolute;pointer-events:none;background:#0b1f4be6;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:6px 10px;font-size:.74rem;line-height:1.3;white-space:nowrap;transform:translate(-50%,-100%);transition:opacity .3s;z-index:2}
+.callout b{color:var(--sPink);font-weight:600}
+.hintbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.72rem;color:var(--sSoft);background:#ffffff10;border:1px solid #ffffff1c;border-radius:99px;padding:5px 14px;pointer-events:none;white-space:nowrap}
+@media(max-width:620px){.hintbar{font-size:.64rem;white-space:normal;width:calc(100% - 24px);text-align:center;border-radius:14px;padding:4px 10px}}
+.panel{padding:20px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:980px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}}
+.verdict{grid-column:1/-1;border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#5b5bd655,#8a7cf022);border:1px solid #c9d3f544;transition:background .5s,border-color .5s}
+.verdict.bad{background:linear-gradient(120deg,#e0527e66,#f0954a22);border-color:#ffc9da88}
+.verdict small{font-size:.74rem;color:var(--sPink)}
+.verdict strong{display:block;font-size:3.1rem;font-weight:200;letter-spacing:-.04em;line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.verdict p{margin:0;font-size:.8rem;color:var(--sSoft);line-height:1.45}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:18px;padding:10px 14px;min-width:0}
+.stat strong{display:block;font-size:1.45rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat small{color:var(--sSoft);font-size:.72rem;display:block;line-height:1.35}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.8rem;font-weight:500;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{font-size:1.12rem;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.76rem;color:var(--soft);margin-top:4px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets{margin-top:12px}
+.presets .card{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 20px}
+.presets .card>span{font-size:.82rem;color:var(--soft);font-weight:500}
+.presets .pills{margin-top:0}
+#presetNote{flex-basis:100%;font-size:.82rem;color:var(--soft);margin:0}
+
+section{padding-top:64px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:780px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.fig{position:relative;width:100%;height:320px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.mini{height:130px;margin-top:8px}
+.story{max-width:900px}
+.story p{margin:0 0 14px;color:var(--ink);font-size:1.04rem;line-height:1.75}
+.story em{font-style:normal;font-weight:600;color:var(--rose)}
+.story strong{font-weight:600;color:var(--indigo)}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot h3{color:#fff}
+.big{font-size:clamp(2rem,8vw,3rem);font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend i.dot{width:9px;height:9px;border-radius:50%;vertical-align:0}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.okc{color:var(--good);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink);font-size:.8rem}
+td{color:var(--soft)}td:first-child{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:99px;padding:9px 16px;font:inherit;font-size:.84rem;cursor:pointer;font-weight:500}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#copyOut{font-size:.78rem;color:var(--soft)}
+svg text{font-family:Inter,Arial,sans-serif}
+#map{cursor:crosshair;touch-action:none}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding-block:56px 40px}
+</style>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Multiplexed injection</div>
+  <h1>Inject <b>in chorus</b></h1>
+  <p class="promise">Instead of one injection per run, fire sixty-four into the same column, overlapping on purpose, in a pseudo-random pattern. The detector records chaos. Correlate it with the pattern and a cleaner chromatogram than any single run falls out. Then find the cases where the trick backfires.</p>
+ </div>
+ <div class="thesis"><b>A run is not a slot for one sample. It is a channel, and a known code lets many injections share it.</b>Hadamard multiplexing, the Fellgett advantage of FT spectroscopy, applied to the injector of a chromatograph, with its failure modes made visible.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cv" aria-label="Injection code, column with overlapping bands, raw detector trace and decoded chromatogram"></canvas>
+  <div class="callout" id="tip" style="opacity:0"></div>
+  <div class="hintbar" id="hintbar">Drag a peak in the decoded lane · tap the lane to add one · drag a peak below the baseline to remove it</div>
+ </div>
+ <div class="panel">
+  <div class="verdict" id="verdict"><small id="vSmall">Signal-to-noise gain on the target peak</small><strong id="vGain">–</strong><p id="vText">Decoding…</p></div>
+  <div class="stat"><small>Target peak S/N, one injection</small><strong id="sConv">–</strong></div>
+  <div class="stat"><small>Target peak S/N, multiplexed</small><strong id="sMux">–</strong></div>
+  <div class="stat"><small>Injections per run</small><strong id="sInj">–</strong><small id="sInj2"></small></div>
+  <div class="stat"><small>Measured gain, live runs</small><strong id="sMeas">–</strong><small id="sMeas2">collecting runs…</small></div>
+ </div>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl"><label for="rN">Code length N</label><b id="vN">127</b></div><input type="range" id="rN" min="3" max="10" step="1" value="7"><div class="hint">An m-sequence of 2ⁿ−1 slots; half of them inject. White-noise theory: <b id="vTh">×5.68</b>.</div></div>
+ <div class="card"><div class="lbl"><label for="rS">Detector noise</label><b id="vS">–</b></div><input type="range" id="rS" min="-2.3" max="0.5" step="0.01" value="0"><div class="hint">Baseline noise σ as a share of the target peak height. Multiplexing beats this kind of noise.</div></div>
+ <div class="card"><div class="lbl"><label for="rC">Injection repeatability</label><b id="vC">–</b></div><input type="range" id="rC" min="0" max="6" step="0.1" value="0"><div class="hint">RSD of the amount per injection. Multiplexing spreads this noise from big peaks across the whole trace.</div></div>
+ <div class="card"><div class="lbl"><label for="rD">Retention drift over the run</label><b id="vD">–</b></div><input type="range" id="rD" min="0" max="4" step="0.05" value="0"><div class="hint">Later injections elute slightly later. The decoder assumes they don't.</div>
+  <div class="pills"><button class="pill" id="bMiss" aria-pressed="false">Valve skips one injection</button><button class="pill" id="bZoom" aria-pressed="true">Zoom to trace level</button></div></div>
+</div>
+<div class="presets"><div class="card"><span>Try a case</span><div class="pills" id="presets"></div><p id="presetNote"></p></div></div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="story card" id="story"><p>Decoding…</p></div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g3">
+  <div class="card"><h3>A run has room for more than one sample</h3><p>A conventional run spends most of its time waiting for the slowest compound. During that wait the injector sits idle. Multiplexing fires a new plug every few seconds, so plugs from different injections share the column and overlap at the detector.</p><p>Overlap is normally the enemy. Here it is deliberate, because every plug was fired on a known schedule.</p></div>
+  <div class="card"><h3>The schedule is a key with one spike</h3><p>The schedule is a maximal-length sequence. Compare it with any shifted copy of itself and the ±1 match is always −1; only at zero shift does it peak at N. That is why correlating the detector trace with the code returns one chromatogram and cancels the other copies.</p><div class="fig mini" id="acFig"><svg id="acSvg"></svg></div></div>
+  <div class="card"><h3>Which noise you have decides everything</h3><p>Detector noise is added once per sample. Spread over (N+1)/2 injections the signal grows faster than the noise: a gain of (N+1)/(2√N). Noise in the injected amount is multiplied with the signal, so the decoder spreads the noise of every large peak over the whole chromatogram, including the trace peak you care about.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Where the <b>noise goes</b></h2>
+ <p class="sub">Exact noise level along the chromatogram for the current settings, computed from the decoding matrix, not simulated. One injection puts injector noise only under the big peaks. The multiplexed decode flattens it into a uniform floor that buries small peaks anywhere in the run.</p>
+ <div class="g21">
+  <div class="card"><div class="fig" id="nFig"><svg id="nSvg"></svg></div>
+   <div class="legend"><span><i style="background:var(--rose)"></i>noise, one injection</span><span><i style="background:var(--indigo)"></i>noise, multiplexed and decoded</span><span><i style="background:#0b1f4b26;height:9px"></i>the chromatogram, scaled to fit</span></div></div>
+  <div class="card spot"><h3>At the target peak</h3><div class="big" id="nBig">–</div><p id="nTxt"></p><div id="nBars"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Should you <b>multiplex?</b></h2>
+ <p class="sub">The answer depends on two numbers you can measure on your own instrument: baseline noise relative to the smallest peak you need, and the repeatability of the injector. Indigo means the multiplexed run detects the target better; rose means one plain injection wins. Click the map to move there.</p>
+ <div class="g21">
+  <div class="card"><div class="fig" id="mFig" style="height:360px"><canvas id="map"></canvas><svg id="mSvg" style="pointer-events:none"></svg></div></div>
+  <div class="card"><h3>Reading the map</h3><p id="mTxt"></p>
+   <ul class="about"><li><b>Bottom right</b>: trace analysis on a quiet injector. This is where published gains of 5 to 10 come from.</li><li><b>Top left</b>: a strong matrix and a shaky injector. The big peaks' variability becomes everyone's noise.</li><li><b>The boundary</b> moves right as N grows, because a longer code lowers the detector term but not the injector term.</li></ul></div>
+ </div>
+</section>
+
+<section>
+ <h2>Longer codes, <b>diminishing returns</b></h2>
+ <p class="sub">Gain against code length. The S-matrix limit (N+1)/(2√N) holds for 0/1 injection codes; √N is the limit for ±1 codes. Your current settings, exact and simulated, sit on or below it. Two published experiments are marked; they used their own reference runs, so read them as orders of magnitude.</p>
+ <div class="card"><div class="fig" id="gFig" style="height:340px"><svg id="gSvg"></svg></div>
+  <div class="legend"><span><i style="background:var(--lav)"></i>S-matrix limit, white noise</span><span><i style="background:#0b1f4b55"></i>√N, ±1 code limit</span><span><i style="background:var(--rose)"></i>your settings, exact</span><span><i class="dot" style="background:var(--ink)"></i>your settings, simulated runs</span><span><i class="dot" style="background:var(--peach)"></i>published result</span></div></div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2">
+  <div class="card"><h3>Model</h3>
+   <p>One run lasts 10 min and is split into N code slots of m detector samples. Slot i injects when bit sᵢ of the m-sequence is 1, with amount aᵢ = 1 + εᵢ. The detector sees the circular sum of all injected chromatograms plus noise:</p>
+   <div class="eq">y(t) = Σᵢ sᵢ aᵢ h(t − i·m − δᵢ) + n(t)</div>
+   <p>Decoding is the inverse of the S-matrix, written as a correlation with the ±1 code cⱼ = 2sⱼ − 1:</p>
+   <div class="eq">ĥ(t) = 2/(N+1) · Σⱼ cⱼ · y(t + j·m)</div>
+   <p>Its noise has two parts, both computed exactly on this page:</p>
+   <div class="eq">var ĥ(t) = σ² · 4N/(N+1)² + RSD² · 4/(N+1)² · Σᵢ sᵢ Gᵢ(t)²</div>
+   <div class="eq">Gᵢ(t) = Σⱼ cⱼ h(t + (j − i)·m),&nbsp;&nbsp; one injection: var = σ² + RSD²·h(t)²</div>
+   <p>Drift δᵢ and a skipped injection are simulated, not modelled: their deterministic artefacts are measured from a noiseless decode around the target peak and added to its noise budget (the noise chart uses their rms over the whole run).</p></div>
+  <div class="card"><h3>Verification (run in Node before publishing)</h3>
+   <ul class="about">
+    <li><span class="okc">Pass</span> <b>m-sequences</b> for N = 7 to 1023: periodic ±1 autocorrelation is −1 at every non-zero lag; (N+1)/2 ones.</li>
+    <li><span class="okc">Pass</span> <b>Exact inversion</b> without noise: max error 4×10⁻¹⁶ (N=7) to 2×10⁻¹⁵ (N=511).</li>
+    <li><span class="okc">Pass</span> <b>White-noise gain</b>, 40 runs each: N=7 1.507 vs 1.512 theory; N=31 2.866 vs 2.874; N=127 5.668 vs 5.679; N=511 11.29 vs 11.33.</li>
+    <li><span class="okc">Pass</span> <b>Injector-noise formula</b> at a trace peak beside a large one (N=127, RSD 3 %): decoded σ 0.00976 exact vs 0.00956 from 800 runs; one injection 0.01047 vs 0.01057 from 4000 runs.</li>
+    <li><span class="okc">Pass</span> <b>Skipped injection</b>: rms ghost 0.0392 vs 0.0398 predicted by 2√N/(N+1)·rms(h).</li>
+    <li>The live "measured gain" in the stage repeats this check on every run you watch.</li>
+   </ul>
+   <div class="copy"><button class="btn" id="bCopy">Copy decoder and settings</button><span id="copyOut"></span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Sources and published numbers</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>Year</th><th>Work</th><th>What it shows</th></tr></thead>
+   <tbody>
+    <tr><td>1967</td><td>Izawa et al., process GC (cited in Trapp, LCGC Europe 2011)</td><td>First transform technique in GC: continuous gas analysis with a pseudo-random injection pattern.</td></tr>
+    <tr><td>1979</td><td>Harwit &amp; Sloane, <i>Hadamard Transform Optics</i></td><td>S-matrix theory: 0/1 encoding gives mean-square error 4N/(N+1)² per element.</td></tr>
+    <tr><td>2006</td><td>Szumlas, Ray, Hieftje, <i>Anal. Chem.</i> 78</td><td>HT-IMS with a 1023-point sequence: 50 % duty cycle, about 5-fold S/N, resolution kept.</td></tr>
+    <tr><td>2007</td><td>Belov et al., multiplexed IMS–oTOF MS (PMC3302721)</td><td>About 10-fold S/N over signal averaging for peptides.</td></tr>
+    <tr><td>2011</td><td>Trapp, <i>LCGC Europe</i> 24(4)</td><td>High-throughput multiplexing GC with pseudo-random injection sequences.</td></tr>
+    <tr><td>2013</td><td>Sutour et al., micro-GC with stochastic injection</td><td>N = 127, BTEX at 10 ppb: S/N improved 9-fold, against a quoted limit of about 11.</td></tr>
+    <tr><td>2014</td><td><i>J. Am. Soc. Mass Spectrom.</i> 25(12):2020</td><td>Intensity fluctuations and shifts in HT IMS-MS create artefacts that cut the S/N gain.</td></tr>
+    <tr><td>2015</td><td>Siegle &amp; Trapp, <i>J. Sep. Sci.</i> 38:3839</td><td>HPLC with up to 128 encoded samples; analysis time cut by 30 to 55 %.</td></tr>
+    <tr><td>2024</td><td>Antoniadou et al., <i>Molecules</i> 29:2181</td><td>Multiplexing GC injector for time-resolved emissions from lithium-ion batteries.</td></tr>
+   </tbody></table></div>
+  <p style="margin-top:10px;font-size:.84rem">The chromatograms on this page are synthetic. Gains depend only on the code, the noise types and the peak pattern, which is why the model can be checked exactly.</p>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script id="core">/* Chorus numerical core: multiplexed (Hadamard / m-sequence) injection chromatography.
+   Circular model: one cycle = N elements, each element = m detector samples, L = N*m.
+   An injection plug enters at the start of every element whose code bit is 1.
+   y(t) = sum_i s_i * a_i * h(t - i*m - shift_i) + detector noise
+   Decode (S-matrix inverse, Harwit & Sloane): h^(t) = 2/(N+1) * sum_j (2 s_j - 1) * y(t + j*m)   (indices mod L)
+*/
+var ChorusCore = (function () {
+  // primitive feedback taps for x^n + ... (Fibonacci LFSR), n = 3..10
+  var TAPS = { 3: [3, 2], 4: [4, 3], 5: [5, 3], 6: [6, 5], 7: [7, 6], 8: [8, 6, 5, 4], 9: [9, 5], 10: [10, 7] };
+
+  function mseq(n) {
+    var N = (1 << n) - 1, reg = new Array(n).fill(1), out = new Uint8Array(N), t = TAPS[n];
+    for (var k = 0; k < N; k++) {
+      out[k] = reg[n - 1];
+      var fb = 0;
+      for (var q = 0; q < t.length; q++) fb ^= reg[t[q] - 1];
+      for (var r = n - 1; r > 0; r--) reg[r] = reg[r - 1];
+      reg[0] = fb;
+    }
+    return out;
+  }
+
+  function isMseq(s) { // two-valued periodic autocorrelation of the ±1 version
+    var N = s.length;
+    for (var k = 1; k < N; k++) {
+      var c = 0;
+      for (var j = 0; j < N; j++) c += (2 * s[j] - 1) * (2 * s[(j + k) % N] - 1);
+      if (c !== -1) return false;
+    }
+    return true;
+  }
+
+  // seeded RNG + Gaussian
+  function rng(seed) {
+    var a = (seed >>> 0) ^ 0x9e3779b9; // mulberry32
+    var f = function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    f.gauss = function () { var u = 1 - f(), v = f(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    return f;
+  }
+
+  // circular Gaussian peak sum. peaks: [{pos (0..1 of cycle), h, w (sigma, fraction of cycle)}]
+  function chrom(peaks, L, shift) {
+    var out = new Float64Array(L); shift = shift || 0;
+    for (var p = 0; p < peaks.length; p++) {
+      var P = peaks[p], c = (P.pos * L + shift), sg = P.w * L, lim = Math.ceil(6 * sg);
+      var c0 = Math.round(c);
+      for (var d = -lim; d <= lim; d++) {
+        var t = c0 + d, x = (t - c) / sg;
+        out[((t % L) + L) % L] += P.h * Math.exp(-0.5 * x * x);
+      }
+    }
+    return out;
+  }
+
+  /* Simulate one multiplexed cycle.
+     o: {s (actual code), N, m, peaks, sigma (detector), cv (injection amount CV), drift (samples, linear across cycle),
+         seed, missed (index of a skipped injection or -1)} */
+  function simulate(o) {
+    var N = o.N, m = o.m, L = N * m, R = rng(o.seed || 7), y = new Float64Array(L);
+    var base = (o.drift ? null : chrom(o.peaks, L, 0));
+    for (var i = 0; i < N; i++) {
+      if (!o.s[i] || i === o.missed) continue;
+      var a = 1 + (o.cv || 0) * R.gauss();
+      var h = base || chrom(o.peaks, L, o.drift * (i / (N - 1) - 0.5));
+      var off = i * m;
+      for (var t = 0; t < L; t++) y[(t + off) % L] += a * h[t];
+    }
+    if (o.sigma) for (var t2 = 0; t2 < L; t2++) y[t2] += o.sigma * R.gauss();
+    return y;
+  }
+
+  function decode(y, s, m) {
+    var N = s.length, L = N * m, h = new Float64Array(L), k = 2 / (N + 1);
+    for (var t = 0; t < L; t++) {
+      var acc = 0;
+      for (var j = 0; j < N; j++) { var v = y[(t + j * m) % L]; acc += s[j] ? v : -v; }
+      h[t] = k * acc;
+    }
+    return h;
+  }
+
+  // conventional: one injection per cycle, same detector noise, same injection CV
+  function conventional(o) {
+    var L = o.N * o.m, R = rng((o.seed || 7) + 991), a = 1 + (o.cv || 0) * R.gauss();
+    var h = chrom(o.peaks, L, 0), y = new Float64Array(L);
+    for (var t = 0; t < L; t++) y[t] = a * h[t] + (o.sigma ? o.sigma * R.gauss() : 0);
+    return y;
+  }
+
+  /* Exact decoded-noise standard deviation at every sample t (no drift):
+     var(t) = sigma^2 * 4N/(N+1)^2  +  cv^2 * (4/(N+1)^2) * sum_i s_i * G_i(t)^2,
+     G_i(t) = sum_j c_j h(t + (j - i) m)  with c_j = 2 s_j - 1.
+     Conventional: var(t) = sigma^2 + cv^2 h(t)^2.  */
+  function noiseProfile(s, m, peaks, sigma, cv, stride) {
+    var N = s.length, L = N * m, h = chrom(peaks, L, 0), k = 4 / ((N + 1) * (N + 1));
+    stride = stride || 1;
+    var nP = Math.ceil(L / stride), mux = new Float64Array(nP), conv = new Float64Array(nP);
+    var det = sigma * sigma * k * N;
+    for (var q = 0; q < nP; q++) {
+      var t = q * stride, jit = 0;
+      if (cv) {
+        // A_d = sum_j c_j h(t + d m), d = j - i (mod N); G_i = A_{-i} up to index; compute A for all d once
+        for (var i = 0; i < N; i++) {
+          if (!s[i]) continue;
+          var G = 0;
+          for (var j = 0; j < N; j++) {
+            var idx = (t + (j - i) * m) % L; if (idx < 0) idx += L;
+            G += (s[j] ? 1 : -1) * h[idx];
+          }
+          jit += G * G;
+        }
+        jit *= cv * cv * k;
+      }
+      mux[q] = Math.sqrt(det + jit);
+      conv[q] = Math.sqrt(sigma * sigma + cv * cv * h[t] * h[t]);
+    }
+    return { mux: mux, conv: conv, stride: stride };
+  }
+
+  // gain for detecting the target peak: std_conv / std_mux at its apex (same expected height in both)
+  function gainAt(s, m, peaks, target, sigma, cv) {
+    var N = s.length, L = N * m, t = Math.round(peaks[target].pos * L) % L;
+    var one = [{ pos: t / L, h: 0, w: 1 }];
+    var np = noiseProfileAt(s, m, peaks, sigma, cv, t);
+    return np.conv / np.mux;
+  }
+  function noiseProfileAt(s, m, peaks, sigma, cv, t) {
+    var N = s.length, L = N * m, h = chrom(peaks, L, 0), k = 4 / ((N + 1) * (N + 1)), jit = 0;
+    if (cv) {
+      for (var i = 0; i < N; i++) {
+        if (!s[i]) continue;
+        var G = 0;
+        for (var j = 0; j < N; j++) { var idx = (t + (j - i) * m) % L; if (idx < 0) idx += L; G += (s[j] ? 1 : -1) * h[idx]; }
+        jit += G * G;
+      }
+      jit *= cv * cv * k;
+    }
+    return { mux: Math.sqrt(sigma * sigma * k * N + jit), conv: Math.sqrt(sigma * sigma + cv * cv * h[t] * h[t]) };
+  }
+
+  function theoryGain(N) { return (N + 1) / (2 * Math.sqrt(N)); }
+  function mFor(N) { return Math.max(2, Math.round(1024 / N)); }
+
+  return { mseq: mseq, isMseq: isMseq, rng: rng, chrom: chrom, simulate: simulate, decode: decode,
+    conventional: conventional, noiseProfile: noiseProfile, noiseProfileAt: noiseProfileAt, gainAt: gainAt,
+    theoryGain: theoryGain, mFor: mFor, TAPS: TAPS };
+})();
+
+</script>
+<script>
+{
+const C = ChorusCore;
+const RUN = 600; // seconds per run
+const COLS = ['#ff7aa2','#ffb36b','#a99bff','#7fb2ff','#7ee0c0','#ffd76b','#f3a6ff','#9fe0ff','#ffc9da'];
+const $ = id => document.getElementById(id);
+
+// ---------- worker ----------
+const wsrc = $('core').textContent + `
+self.onmessage = function(e){ var d=e.data, C=ChorusCore;
+ if(d.type==='cycle'){ var out=[];
+  for(var k=0;k<d.count;k++){ var seed=d.seed+k*7919;
+   var y=C.simulate({s:d.s,N:d.N,m:d.m,peaks:d.peaks,sigma:d.sigma,cv:d.cv,drift:d.drift,missed:d.missed,seed:seed});
+   var h=C.decode(y,d.s,d.m), c=C.conventional({N:d.N,m:d.m,peaks:d.peaks,sigma:d.sigma,cv:d.cv,seed:seed});
+   out.push({y:Float32Array.from(y),h:Float32Array.from(h),c:Float32Array.from(c)}); }
+  self.postMessage({type:'cycle',gen:d.gen,runs:out}); }
+ if(d.type==='analyze'){ var N=d.N,m=d.m,L=N*m,s=d.s,t=Math.round(d.peaks[d.target].pos*L)%L, tr=C.chrom(d.peaks,L,0);
+  var J=C.noiseProfileAt(s,m,d.peaks,0,1,t).mux; J=J*J; var kN=4*N/((N+1)*(N+1));
+  var art=0, artT=0;
+  if(d.drift||d.missed>=0){ var hh=C.decode(C.simulate({s:s,N:N,m:m,peaks:d.peaks,sigma:0,cv:0,drift:d.drift,missed:d.missed,seed:1}),s,m);
+   for(var i=0;i<L;i++) artT+=(hh[i]-tr[i])*(hh[i]-tr[i]); artT=Math.sqrt(artT/L); for(var w=-4;w<=4;w++){ var q=((t+w*2)%L+L)%L; art+=(hh[q]-tr[q])*(hh[q]-tr[q]); } art=Math.sqrt(art/9); }
+  var stride=Math.max(1,Math.ceil(L/220)), prof=C.noiseProfile(s,m,d.peaks,d.sigma,d.cv,stride);
+  var curve=[];
+  for(var n=3;n<=10;n++){ var sN=C.mseq(n),NN=sN.length,mm=C.mFor(NN),LL=NN*mm,tt=Math.round(d.peaks[d.target].pos*LL)%LL;
+   var np=C.noiseProfileAt(sN,mm,d.peaks,d.sigma,d.cv,tt);
+   var trv=C.chrom(d.peaks,LL,0)[tt], ea=0, eb=0, R=n>=9?4:12;
+   for(var r=0;r<R;r++){ var yy=C.simulate({s:sN,N:NN,m:mm,peaks:d.peaks,sigma:d.sigma,cv:d.cv,drift:0,missed:-1,seed:300+r*31+n});
+    var hd=C.decode(yy,sN,mm); var cc=C.conventional({N:NN,m:mm,peaks:d.peaks,sigma:d.sigma,cv:d.cv,seed:300+r*31+n});
+    // pool a window of samples around the target to stabilise the estimate
+    for(var w=-6;w<=6;w++){ var q=((tt+w*3)%LL+LL)%LL, tq=C.chrom(d.peaks,LL,0)[q]; ea+=(hd[q]-tq)*(hd[q]-tq); eb+=(cc[q]-tq)*(cc[q]-tq); } }
+   curve.push({N:NN,exact:np.conv/np.mux,mc:Math.sqrt(eb/ea)}); }
+  self.postMessage({type:'analyze',gen:d.gen,J:J,kN:kN,hT:tr[t],art:art,artT:artT,prof:{mux:Float32Array.from(prof.mux),conv:Float32Array.from(prof.conv),stride:prof.stride},truth:Float32Array.from(tr),curve:curve}); }
+};`;
+const worker = new Worker(URL.createObjectURL(new Blob([wsrc], {type:'text/javascript'})));
+
+// ---------- state ----------
+const P = {
+ trace:{n:7,s:0,c:.4,d:0,miss:false,zoom:true,note:'A trace impurity at 5 % of its neighbour, buried in baseline noise. One injection gives S/N about 1; the code lifts it clear.',
+  peaks:[[.10,1.2,.004],[.21,.6,.005],[.305,.9,.005],[.33,.05,.004],[.48,1.6,.006],[.62,.35,.005],[.78,.9,.007]]},
+ shaky:{n:7,s:-1.3,c:3,d:0,miss:false,zoom:true,note:'Same sample, quiet detector, but a 3 % injector RSD. The large peaks now leak their variability into the trace peak and multiplexing loses.',
+  peaks:[[.10,1.2,.004],[.21,.6,.005],[.305,.9,.005],[.33,.05,.004],[.48,1.6,.006],[.62,.35,.005],[.78,.9,.007]]},
+ drift:{n:7,s:-.5,c:0,d:2.5,miss:false,zoom:true,note:'Retention creeps 2.5 s over the run. Each copy lands slightly off its expected slot and the decoder turns the mismatch into ghost peaks.',
+  peaks:[[.12,1.4,.004],[.30,.8,.005],[.42,.06,.004],[.55,1.8,.006],[.74,.6,.006]]},
+ valve:{n:7,s:-.7,c:0,d:0,miss:true,zoom:true,note:'One of 64 injections fails. The decoder still subtracts it, so a faint negative copy of the whole chromatogram appears at many positions.',
+  peaks:[[.12,1.4,.004],[.30,.8,.005],[.42,.06,.004],[.55,1.8,.006],[.74,.6,.006]]},
+ short:{n:3,s:0,c:0,d:0,miss:false,zoom:true,note:'N = 7: four injections per run. The gain is only 1.5, but the decode is already exact and you can follow every plug in the column.',
+  peaks:[[.15,1,.006],[.36,.12,.006],[.55,1.4,.008],[.8,.7,.008]]},
+ long:{n:10,s:.3,c:.2,d:0,miss:false,zoom:true,note:'N = 1023: 512 injections in one 10-minute run, one every 0.6 s. Detector-limited gain is ×16, enough to see a peak at twice the noise level.',
+  peaks:[[.10,1.2,.004],[.21,.6,.005],[.305,.9,.005],[.33,.05,.004],[.48,1.6,.006],[.62,.35,.005],[.78,.9,.007]]}
+};
+const PN = {trace:'Trace in the noise',shaky:'Big neighbour, shaky injector',drift:'Drifting column',valve:'Valve hiccup',short:'Short code',long:'Long code'};
+let st = {}; let gen = 0;
+let seq, N, m, L, peaks = [], target = 0;
+let cur = null, queue = [], shown = null, prevShown = null, fadeT = 1;
+let truthNow = null, ana = null, meas = {a:0,b:0,k:0};
+let t0 = performance.now(), cycStart = t0, CYC = 7000;
+
+function sigmaAbs(){ return peaks[target].h * Math.pow(10, st.s); }
+function cvAbs(){ return st.c/100; }
+function driftSamples(){ return st.d / RUN * L; }
+function missedIdx(){ return st.miss ? seq.indexOf(1, Math.floor(N*0.37)) : -1; }
+function pickTarget(){ let k=0; peaks.forEach((p,i)=>{ if(p.h<peaks[k].h) k=i; }); target=k; }
+
+function loadPreset(name){
+ const p=P[name]; st={n:p.n,s:p.s,c:p.c,d:p.d,miss:p.miss,zoom:p.zoom,preset:name};
+ peaks=p.peaks.map(a=>({pos:a[0],h:a[1],w:a[2]}));
+ $('presetNote').textContent=p.note;
+ document.querySelectorAll('#presets .pill').forEach(b=>b.classList.toggle('on',b.dataset.p===name));
+ syncUI(); rebuild(true);
+}
+function syncUI(){
+ $('rN').value=st.n; $('rS').value=st.s; $('rC').value=st.c; $('rD').value=st.d;
+ $('bMiss').classList.toggle('on',st.miss); $('bMiss').setAttribute('aria-pressed',st.miss);
+ $('bZoom').classList.toggle('on',st.zoom); $('bZoom').setAttribute('aria-pressed',st.zoom);
+}
+function labels(){
+ $('vN').textContent=N; $('vTh').textContent='×'+C.theoryGain(N).toFixed(2);
+ $('vS').textContent=(Math.pow(10,st.s)*100).toFixed(Math.pow(10,st.s)<.1?1:0)+' %';
+ $('vC').textContent=st.c.toFixed(1)+' % RSD'; $('vD').textContent=st.d.toFixed(2)+' s';
+ $('sInj').textContent=(N+1)/2; $('sInj2').textContent='one slot every '+(RUN/N).toFixed(RUN/N<10?1:0)+' s, 10-min run';
+}
+function rebuild(resetMeas){
+ seq=C.mseq(st.n); N=seq.length; m=C.mFor(N); L=N*m; pickTarget(); labels(); truthNow=C.chrom(peaks,L,0); prevShown=null;
+ gen++; queue=[]; cur=null; if(resetMeas) meas={a:0,b:0,k:0};
+ const base={s:seq,N,m,peaks,sigma:sigmaAbs(),cv:cvAbs(),drift:driftSamples(),missed:missedIdx(),gen};
+ worker.postMessage(Object.assign({type:'cycle',count:3,seed:(Math.random()*1e9)|0},base));
+ worker.postMessage(Object.assign({type:'analyze',target},base));
+}
+let reqPending=false;
+function requestMore(){
+ if(reqPending) return; reqPending=true;
+ worker.postMessage({type:'cycle',count:2,seed:(Math.random()*1e9)|0,s:seq,N,m,peaks,sigma:sigmaAbs(),cv:cvAbs(),drift:driftSamples(),missed:missedIdx(),gen});
+}
+worker.onmessage=e=>{
+ const d=e.data; if(d.gen!==gen) { reqPending=false; return; }
+ if(d.type==='cycle'){ reqPending=false;
+  if(!cur){ const first=d.runs.shift(); showDecoded(first,true); cur=d.runs.shift(); cycStart=performance.now(); }
+  queue.push(...d.runs); }
+ if(d.type==='analyze'){ ana=d; updatePanel(); drawNoise(); drawMap(); drawGain(); drawAC(); writeStory(); }
+};
+function showDecoded(run,instant){
+ const t=Math.round(peaks[target].pos*L)%L, tr=truthNow;
+ { let ea=0,eb=0; for(let w=-4;w<=4;w++){ const q=((t+w*2)%L+L)%L; ea+=(run.h[q]-tr[q])**2; eb+=(run.c[q]-tr[q])**2; } meas.a+=ea; meas.b+=eb; meas.k++; }
+ prevShown=shown; shown=run; fadeT=instant?1:0; updateMeas();
+}
+function updateMeas(){
+ if(meas.k<2){ $('sMeas').textContent='–'; $('sMeas2').textContent='collecting runs…'; return; }
+ const g=Math.sqrt(meas.b/meas.a); $('sMeas').textContent='×'+g.toFixed(2); $('sMeas2').textContent='from '+meas.k+' simulated runs, near the target';
+}
+function sds(){
+ const sg=sigmaAbs(), cv=cvAbs();
+ const mux=Math.sqrt(sg*sg*ana.kN+cv*cv*ana.J+ana.art*ana.art), conv=Math.sqrt(sg*sg+cv*cv*ana.hT*ana.hT);
+ return {mux,conv,g:conv/mux};
+}
+let shownGain=0, gainAnim=null;
+function updatePanel(){
+ const r=sds(), A=peaks[target].h;
+ const from=shownGain, to=r.g, t1=performance.now();
+ cancelAnimationFrame(gainAnim);
+ const step=()=>{ const k=Math.min(1,(performance.now()-t1)/700), e=1-Math.pow(1-k,3), v=from+(to-from)*e;
+  $('vGain').textContent='×'+v.toFixed(2); if(k<1) gainAnim=requestAnimationFrame(step); else shownGain=to; };
+ step();
+ $('verdict').classList.toggle('bad',r.g<1);
+ $('vText').textContent=r.g>=1?'Multiplexing detects the target better than one injection in the same 10 minutes.':'One plain injection wins: the code spreads more noise onto the target than it removes.';
+ $('sConv').textContent=(A/r.conv).toFixed(1); $('sMux').textContent=(A/r.mux).toFixed(1);
+}
+
+// ---------- stage ----------
+const cv=$('cv'), ctx=cv.getContext('2d'); let W=0,H=0,DPR=1, sprites=[];
+function size(){ DPR=Math.min(2,window.devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); makeSprites(); }
+function makeSprites(){ sprites=COLS.map(c=>{ const s=document.createElement('canvas'); s.width=64; s.height=8; const g=s.getContext('2d');
+ const gr=g.createLinearGradient(0,0,64,0); for(let i=0;i<=16;i++){ const x=(i/16-.5)*6; gr.addColorStop(i/16,hexA(c,Math.exp(-.5*x*x))); } g.fillStyle=gr; g.fillRect(0,0,64,8); return s; }); }
+function hexA(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a.toFixed(3)})`; }
+const ro=new ResizeObserver(()=>{ size(); }); ro.observe(cv);
+function layout(){ const pad=W<520?12:20, top=30, barH=W<520?18:24;
+ const colTop=top+barH+30, colH=Math.max(64,H*.15), detTop=colTop+colH+32, detH=Math.max(56,H*.13), decTop=detTop+detH+34, decH=H-decTop-(W<620?76:60);
+ return {pad,top,barH,colTop,colH,detTop,detH,decTop,decH,x0:pad,x1:W-pad}; }
+function lab(t,x,y,al){ ctx.fillStyle='#c9d3f5'; ctx.font='500 11px Inter,Arial,sans-serif'; ctx.textAlign=al||'left'; ctx.fillText(t,x,y); }
+
+function frame(now){
+ requestAnimationFrame(frame);
+ if(!W) return;
+ let u=(now-cycStart)/CYC;
+ if(u>=1 && cur){ // run finished: decode it, start the next
+  showDecoded(cur,false); cur=queue.shift()||null; cycStart=now; u=0; if(queue.length<2) requestMore(); }
+ if(!cur){ u=Math.min(u,.999); }
+ if(fadeT<1) fadeT=Math.min(1,fadeT+.035);
+ const G=layout(); ctx.clearRect(0,0,W,H);
+ if(!seq) return;
+ // --- code bar
+ const sm=W<560; lab(sm?'Code · '+((N+1)/2)+' of '+N+' slots inject':'Injection code · '+N+' slots, '+((N+1)/2)+' injections',G.x0,G.top-10);
+ lab('run '+(u*10).toFixed(1)+' / 10 min',G.x1,G.top-10,'right');
+ const cw=(G.x1-G.x0)/N, mi=missedIdx(), now_i=Math.floor(u*N);
+ for(let i=0;i<N;i++){ if(!seq[i]) continue; const past=i<=now_i;
+  ctx.fillStyle= i===mi ? '#f0954a' : (past?'#a99bff':'#a99bff55'); ctx.fillRect(G.x0+i*cw+(cw>3?.6:0),G.top,Math.max(.8,cw-(cw>3?1.2:0)),G.barH); }
+ ctx.fillStyle='#ffffff'; ctx.fillRect(G.x0+u*(G.x1-G.x0)-1,G.top-4,2,G.barH+8);
+ // --- column
+ const cx0=G.x0+26, cx1=G.x1-26, cy=G.colTop+G.colH/2;
+ lab(sm?'Column · plugs overlap on purpose':'Column · every plug separates while the next ones are already on their way',G.x0,G.colTop-10);
+ ctx.fillStyle='#ffffff08'; ctx.strokeStyle='#ffffff26'; ctx.lineWidth=1; rr(cx0,G.colTop,cx1-cx0,G.colH,G.colH/2); ctx.fill(); ctx.stroke();
+ ctx.save(); rr(cx0,G.colTop,cx1-cx0,G.colH,G.colH/2); ctx.clip(); ctx.globalCompositeOperation='lighter';
+ const dS=driftSamples()/L, bandH=G.colH*.78, totalH=Math.max(...peaks.map(p=>p.h));
+ for(let i=0;i<N;i++){ if(!seq[i]||i===mi) continue; let age=u-i/N; if(age<0) age+=1;
+  for(let p=0;p<peaks.length;p++){ const P0=peaks[p], r=P0.pos+dS*(i/(N-1)-.5); if(r<=0) continue; const f=age/r; if(f>1) continue;
+   const x=cx0+f*(cx1-cx0), wpx=(1.2+4.5*Math.sqrt(f)*(P0.w/.005))*Math.max(.6,W/1000), a=.25+.75*Math.sqrt(P0.h/totalH);
+   ctx.globalAlpha=a*Math.min(.5,13/((N+1)/2)); ctx.drawImage(sprites[p%COLS.length],x-wpx*3,cy-bandH/2,wpx*6,bandH); } }
+ ctx.restore(); ctx.globalAlpha=1;
+ // injector and detector
+ const inj=seq[now_i]&&now_i!==mi, ph=(u*N)%1;
+ ctx.fillStyle=inj?hexA('#a99bff',1-ph*.8):'#ffffff22'; ctx.beginPath(); ctx.arc(cx0-12,cy,9,0,7); ctx.fill();
+ ctx.strokeStyle='#ffffff44'; ctx.beginPath(); ctx.moveTo(cx0-3,cy); ctx.lineTo(cx0+2,cy); ctx.stroke();
+ const yi=cur?cur.y[Math.min(L-1,Math.floor(u*L))]:0, ymax=cur?maxArr(cur.y):1, glow=Math.max(0,Math.min(1,yi/ymax));
+ ctx.fillStyle=hexA('#ff7aa2',.25+.75*glow); rr(cx1+4,cy-14,12,28,4); ctx.fill();
+ // --- raw detector
+ lab(sm?'Raw detector trace':'What the detector records · every compound, from every injection, at once',G.x0,G.detTop-10);
+ if(cur){ const ys=G.detH/ (ymax*1.08), yb=G.detTop+G.detH;
+  if(prevShown||shown){ const old=shown; if(old){ ctx.strokeStyle='#ffc9da26'; ctx.lineWidth=1; path(old.y,Math.floor(u*L),L,yb,ys,G); ctx.stroke(); } }
+  ctx.strokeStyle='#ff7aa255'; ctx.lineWidth=4; path(cur.y,0,Math.floor(u*L),yb,ys,G); ctx.stroke();
+  ctx.strokeStyle='#ffd1de'; ctx.lineWidth=1.2; path(cur.y,0,Math.floor(u*L),yb,ys,G); ctx.stroke();
+  const px=G.x0+u*(G.x1-G.x0); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(px,yb-yi*ys,3,0,7); ctx.fill(); }
+ // --- decoded
+ drawDecoded(G);
+}
+function maxArr(a){ let m=-1e9; for(let i=0;i<a.length;i++) if(a[i]>m) m=a[i]; return m; }
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function path(a,i0,i1,yb,ys,G){ ctx.beginPath(); const n=a.length, step=Math.max(1,Math.floor(n/(G.x1-G.x0)/1.5));
+ for(let i=i0;i<i1;i+=step){ let v=a[i]; if(step>1){ let mn=v,mx=v; for(let k=1;k<step&&i+k<n;k++){ mn=Math.min(mn,a[i+k]); mx=Math.max(mx,a[i+k]); } v=(i/step)%2?mn:mx; }
+  const x=G.x0+i/n*(G.x1-G.x0), y=yb-v*ys; i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y); } }
+function decScale(){ const A=peaks[target].h, sg=sigmaAbs(); return st.zoom ? Math.max(A*4, sg*5.5) : Math.max(...peaks.map(p=>p.h))*1.15; }
+function lanes(G){ const gap=W<560?30:32, hh=(G.decH-gap)/2; const mk=(y0)=>({y0,yb:y0+hh,h:hh,z:y0+hh*.82,sh:hh*.78}); return {top:mk(G.decTop),bot:mk(G.decTop+hh+gap)}; }
+function drawDecoded(G){
+ const Ls=lanes(G), ymax=decScale(), sm=W<560;
+ const blend=(k)=>{ if(!shown) return null; if(fadeT>=1||!prevShown||prevShown.h.length!==shown.h.length) return shown[k]; const o=new Float32Array(shown[k].length); for(let i=0;i<o.length;i++) o[i]=prevShown[k][i]+(shown[k][i]-prevShown[k][i])*ease(fadeT); return o; };
+ const c=blend('c'), h=blend('h');
+ [[Ls.top,c,'one injection, 10 min'],[Ls.bot,h,(sm?'decoded, same 10 min':'decoded from '+((N+1)/2)+' overlapping injections, same 10 min')]].forEach(([ln,arr,t],li)=>{
+  const ys=ln.sh/ymax; lab(t+(st.zoom&&!li&&!sm?' · zoomed to trace level':''),G.x0,ln.y0-12);
+  ctx.strokeStyle='#ffffff12'; ctx.lineWidth=1;
+  for(let k=0;k<=10;k+=2){ const x=G.x0+k/10*(G.x1-G.x0); ctx.beginPath(); ctx.moveTo(x,ln.y0); ctx.lineTo(x,ln.yb); ctx.stroke(); }
+  ctx.strokeStyle='#ffffff30'; ctx.beginPath(); ctx.moveTo(G.x0,ln.z); ctx.lineTo(G.x1,ln.z); ctx.stroke();
+  if(!arr) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(G.x0,ln.y0-2,G.x1-G.x0,ln.h+4); ctx.clip();
+  if(li){ ctx.strokeStyle='#a99bff66'; ctx.lineWidth=5; path(arr,0,arr.length,ln.z,ys,G); ctx.stroke(); ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.4; }
+  else { ctx.strokeStyle='#ff7aa255'; ctx.lineWidth=4; path(arr,0,arr.length,ln.z,ys,G); ctx.stroke(); ctx.strokeStyle='#ffb3c8'; ctx.lineWidth=1.2; }
+  path(arr,0,arr.length,ln.z,ys,G); ctx.stroke(); ctx.restore(); });
+ for(let k=0;k<10;k+=2) lab(k+' min',G.x0+k/10*(G.x1-G.x0)+4,Ls.bot.yb+14);
+ // handles on the decoded lane
+ const ln=Ls.bot, ys=ln.sh/ymax;
+ peaks.forEach((p,i)=>{ const x=G.x0+p.pos*(G.x1-G.x0), cap=(ln.z-ln.y0-9)/ys, clipped=p.h>cap, y=ln.z-Math.min(p.h,cap)*ys;
+  ctx.strokeStyle=i===target?'#ffc9da':'#ffffffaa'; ctx.lineWidth=i===target?2:1.4; ctx.fillStyle='#0b1f4b';
+  ctx.beginPath(); ctx.arc(x,y,i===target?8:6,0,7); ctx.fill(); ctx.stroke();
+  if(clipped&&!sm){ lab('▲ '+p.h.toFixed(2),x+9,y+4); } });
+ const tp=peaks[target], tx=G.x0+tp.pos*(G.x1-G.x0), ty=ln.z-Math.min(tp.h,(ln.z-ln.y0-9)/ys)*ys;
+ const tip=$('tip'); if(ana){ const r=sds(); tip.innerHTML='target · S/N <b>'+(tp.h/r.conv).toFixed(1)+'</b> → <b>'+(tp.h/r.mux).toFixed(1)+'</b>'; tip.style.opacity=1;
+  tip.style.left=Math.max(80,Math.min(W-80,tx))+'px'; tip.style.top=(ty-14)+'px'; }
+}
+function ease(k){ return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; }
+
+// interaction on the decoded lane
+let drag=-1, moved=false;
+function pos(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+cv.addEventListener('pointerdown',e=>{ const G=layout(), q=pos(e), ln=lanes(G).bot; if(q.y<ln.y0-20) return;
+ const yb=ln.z, ymax=decScale(), ys=ln.sh/ymax; let best=-1,bd=26;
+ peaks.forEach((p,i)=>{ const x=G.x0+p.pos*(G.x1-G.x0), y=yb-Math.min(p.h,(ln.z-ln.y0-9)/ys)*ys, d=Math.hypot(q.x-x,q.y-y); if(d<bd){bd=d;best=i;} });
+ if(best<0 && peaks.length<9){ const pv=(q.x-G.x0)/(G.x1-G.x0); if(pv>.02&&pv<.98){ peaks.push({pos:pv,h:Math.max(.02,(yb-q.y)/ys),w:.005}); best=peaks.length-1; } }
+ drag=best; moved=true; cv.setPointerCapture(e.pointerId); $('hintbar').style.opacity=.35; });
+cv.addEventListener('pointermove',e=>{ if(drag<0) return; const G=layout(), q=pos(e), ln=lanes(G).bot, yb=ln.z, ys=ln.sh/decScale();
+ const p=peaks[drag]; p.pos=Math.max(.02,Math.min(.98,(q.x-G.x0)/(G.x1-G.x0))); p.h=Math.max(-1,(yb-q.y)/ys); });
+cv.addEventListener('pointerup',()=>{ if(drag<0) return; const p=peaks[drag];
+ if(p.h<=0.004 && peaks.length>1) peaks.splice(drag,1); else p.h=Math.max(.01,p.h);
+ drag=-1; st.preset=null; document.querySelectorAll('#presets .pill').forEach(b=>b.classList.remove('on')); $('presetNote').textContent='Your own chromatogram. The smallest peak is the target.'; rebuild(true); });
+
+// ---------- charts ----------
+const NS='http://www.w3.org/2000/svg';
+function svgSize(id){ const s=$(id), b=s.parentNode; return {s,W:b.clientWidth,H:b.clientHeight}; }
+function drawAC(){ const {s,W,H}=svgSize('acSvg'); if(!W) return; const n=Math.min(st.n,5), q=C.mseq(n), M=q.length; const bars=[];
+ const lags=[]; for(let k=-(M-1);k<=M-1;k++) lags.push(k);
+ const ac=lags.map(k=>{ let c=0; for(let j=0;j<M;j++) c+=(2*q[j]-1)*(2*q[((j+k)%M+M)%M]-1); return c; });
+ const x=i=>8+i/(lags.length-1)*(W-16), z=H*.72, sc=(z-14)/M;
+ let g=`<line x1="8" x2="${W-8}" y1="${z}" y2="${z}" stroke="#0b1f4b33"/>`;
+ ac.forEach((v,i)=>{ const top=v>0; g+=`<rect x="${x(i)-1.5}" y="${top?z-v*sc:z}" width="3" height="${Math.max(2.5,Math.abs(v)*sc)}" fill="${top?'#e0527e':'#5b5bd6'}" rx="1"/>`; });
+ g+=`<text x="${x(M-1)+8}" y="18" font-size="12" fill="#0b1f4b">N = ${M} at zero shift</text><text x="8" y="${H-6}" font-size="12" fill="#42537e">−1 at every other shift</text>`;
+ s.innerHTML=g; }
+function drawNoise(){ if(!ana) return; const {s,W,H}=svgSize('nSvg'); if(!W) return; const pr=ana.prof, n=pr.mux.length, ml=36, mb=26, mt=10, mr=10;
+ const sg=sigmaAbs(), art=ana.art, artG=ana.artT; const mux=Array.from(pr.mux,v=>Math.sqrt(v*v+artG*artG)), conv=Array.from(pr.conv);
+ const ymax=Math.max(...mux,...conv)*1.15, X=i=>ml+i/(n-1)*(W-ml-mr), Y=v=>H-mb-(v/ymax)*(H-mb-mt);
+ const tr=ana.truth, tmax=maxArr(tr); let chrom=`M${ml},${H-mb}`; for(let i=0;i<n;i++){ chrom+=`L${X(i).toFixed(1)},${(H-mb-tr[Math.min(tr.length-1,i*pr.stride)]/tmax*(H-mb-mt)*.9).toFixed(1)}`; } chrom+=`L${W-mr},${H-mb}Z`;
+ const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ let g=`<path d="${chrom}" fill="#0b1f4b14"/>`;
+ for(let k=0;k<=4;k++){ const v=ymax*k/4, y=Y(v); g+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#0b1f4b14"/><text x="${ml-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#42537e">${v.toFixed(v<.1?3:2)}</text>`; }
+ for(let k=0;k<=10;k+=(W<520?5:2)){ g+=`<text x="${ml+k/10*(W-ml-mr)}" y="${H-8}" font-size="11" text-anchor="${k===10?'end':'middle'}" fill="#42537e">${k} min</text>`; }
+ g+=`<path d="${line(conv)}" fill="none" stroke="#e0527e" stroke-width="2"/><path d="${line(mux)}" fill="none" stroke="#5b5bd6" stroke-width="2.4"/>`;
+ const tx=X(peaks[target].pos*(n-1)); g+=`<line x1="${tx}" x2="${tx}" y1="${mt}" y2="${H-mb}" stroke="#e0527e" stroke-dasharray="3 4"/><text x="${Math.min(W-60,tx+6)}" y="${mt+12}" font-size="12" fill="#e0527e">target</text>`;
+ s.innerHTML=g;
+ const r=sds(); $('nBig').textContent='σ '+r.conv.toFixed(3)+' → '+r.mux.toFixed(3);
+ const jitShare=cvAbs()**2*ana.J/(r.mux*r.mux), detShare=sg*sg*ana.kN/(r.mux*r.mux), artShare=art*art/(r.mux*r.mux);
+ const bars=[['Detector',detShare,'#a99bff'],['Injector spread',jitShare,'#ff7aa2'],['Drift / skipped',artShare,'#ffb36b']];
+ $('nBars').innerHTML=bars.map(b=>`<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:.8rem;color:#dfe6ffcc"><span>${b[0]}</span><span>${(b[1]*100).toFixed(0)} %</span></div><div style="height:8px;border-radius:9px;background:#ffffff18;margin-top:4px;overflow:hidden"><div style="height:100%;width:${(b[1]*100).toFixed(1)}%;background:${b[2]};border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)"></div></div></div>`).join('');
+ $('nTxt').textContent=`Of the multiplexed noise at the target, ${(detShare*100).toFixed(0)} % comes from the detector, ${(jitShare*100).toFixed(0)} % from injector variability spread by the decoder${artShare>.005?`, and ${(artShare*100).toFixed(0)} % from drift or a skipped injection`:''}. Target height ${peaks[target].h.toFixed(3)}, so S/N goes from ${(peaks[target].h/r.conv).toFixed(1)} to ${(peaks[target].h/r.mux).toFixed(1)}.`;
+}
+const mapX=[-2.3,.5], mapY=[0,8];
+function gainFor(lx,cvp){ const A=peaks[target].h, sg=A*Math.pow(10,lx), c=cvp/100; return Math.sqrt(sg*sg+c*c*ana.hT*ana.hT)/Math.sqrt(sg*sg*ana.kN+c*c*ana.J+ana.art*ana.art); }
+function drawMap(){ if(!ana) return; const cvs=$('map'), b=cvs.parentNode, W=b.clientWidth, H=b.clientHeight; if(!W) return;
+ const ml=48, mb=34, mt=10, mr=12, pw=W-ml-mr, ph=H-mb-mt; const dpr=Math.min(2,devicePixelRatio||1); cvs.width=W*dpr; cvs.height=H*dpr; const g=cvs.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+ const nx=Math.ceil(pw/3), ny=Math.ceil(ph/3), img=g.createImageData(nx,ny);
+ for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const lx=mapX[0]+(i+.5)/nx*(mapX[1]-mapX[0]), cy=mapY[1]-(j+.5)/ny*(mapY[1]-mapY[0]); const gl=Math.log10(gainFor(lx,cy));
+  const t=Math.max(-1,Math.min(1,gl/1.1)); let c; if(t>=0){ c=mix([255,247,249],[91,91,214],Math.pow(t,.7)); } else { c=mix([255,247,249],[224,82,126],Math.pow(-t,.6)); }
+  const k=(j*nx+i)*4; img.data[k]=c[0]; img.data[k+1]=c[1]; img.data[k+2]=c[2]; img.data[k+3]=255; }
+ const tmp=document.createElement('canvas'); tmp.width=nx; tmp.height=ny; tmp.getContext('2d').putImageData(img,0,0);
+ g.imageSmoothingEnabled=true; g.drawImage(tmp,ml,mt,pw,ph);
+ // break-even contour by marching along columns
+ const X=lx=>ml+(lx-mapX[0])/(mapX[1]-mapX[0])*pw, Y=c=>mt+(mapY[1]-c)/(mapY[1]-mapY[0])*ph; let d='';
+ for(let i=0;i<=120;i++){ const lx=mapX[0]+i/120*(mapX[1]-mapX[0]); let lo=0,hi=mapY[1]; if(gainFor(lx,0)<1){ continue; } if(gainFor(lx,hi)>=1) continue; for(let it=0;it<30;it++){ const md=(lo+hi)/2; gainFor(lx,md)>=1?lo=md:hi=md; } d+=(d?'L':'M')+X(lx).toFixed(1)+','+Y(lo).toFixed(1); }
+ let sv=''; if(d) sv+=`<path d="${d}" fill="none" stroke="#0b1f4b" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ for(const v of [0.01,0.03,.1,.3,1,3]){ const lx=Math.log10(v); if(lx<mapX[0]||lx>mapX[1]) continue; sv+=`<text x="${X(lx)}" y="${H-14}" font-size="11" text-anchor="middle" fill="#42537e">${v*100<1?(v*100).toFixed(0):(v*100).toFixed(0)} %</text>`; }
+ sv+=`<text x="${ml+pw/2}" y="${H-1}" font-size="11" text-anchor="middle" fill="#0b1f4b">detector noise / target height</text>`;
+ for(let c=0;c<=8;c+=2) sv+=`<text x="${ml-6}" y="${Y(c)+4}" font-size="11" text-anchor="end" fill="#42537e">${c}%</text>`;
+ sv+=`<text transform="translate(12 ${mt+ph/2}) rotate(-90)" font-size="11" text-anchor="middle" fill="#0b1f4b">injector RSD</text>`;
+ const cx=X(st.s), cyy=Y(Math.min(8,st.c)); sv+=`<circle cx="${cx}" cy="${cyy}" r="9" fill="none" stroke="#0b1f4b" stroke-width="2"/><circle cx="${cx}" cy="${cyy}" r="3" fill="#0b1f4b"/>`;
+ sv+=`<text x="${W-mr-8}" y="${mt+ph-10}" font-size="13" font-weight="600" text-anchor="end" fill="#fff" style="paint-order:stroke;stroke:#5b5bd6;stroke-width:3px">multiplex</text><text x="${ml+8}" y="${mt+18}" font-size="13" font-weight="600" fill="#fff" style="paint-order:stroke;stroke:#e0527e;stroke-width:3px">inject once</text>`;
+ $('mSvg').innerHTML=sv; $('mSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const g0=gainFor(st.s,st.c); $('mTxt').textContent=`For N = ${N} and your peak pattern, the dashed line is break-even. Your instrument (ring) gains ×${g0.toFixed(2)}. With a perfect injector the best you can get here is ×${gainFor(st.s,0).toFixed(2)}; at 2 % RSD it is ×${gainFor(st.s,2).toFixed(2)}.`;
+}
+function mix(a,b,t){ return [0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)); }
+$('map').addEventListener('pointerdown',e=>{ const b=$('map').getBoundingClientRect(), W=b.width, H=b.height, ml=48, mb=34, mt=10, mr=12;
+ const lx=mapX[0]+(e.clientX-b.left-ml)/(W-ml-mr)*(mapX[1]-mapX[0]), c=mapY[1]-(e.clientY-b.top-mt)/(H-mb-mt)*(mapY[1]-mapY[0]);
+ st.s=Math.max(-2.3,Math.min(.5,lx)); st.c=Math.max(0,Math.min(6,Math.round(c*10)/10)); syncUI(); rebuild(true); });
+function drawGain(){ if(!ana) return; const {s,W,H}=svgSize('gSvg'); if(!W) return; const ml=40, mb=30, mt=14, mr=W<520?16:120;
+ const ymax=34, X=n=>ml+(Math.log2(n+1)-3)/7*(W-ml-mr), Y=v=>H-mb-v/ymax*(H-mb-mt);
+ let g=''; for(const v of [0,5,10,15,20,25,30]){ g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0b1f4b14"/><text x="${ml-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#42537e">×${v}</text>`; }
+ ana.curve.forEach((c,i)=>{ if(W<520&&i%2) return; g+=`<text x="${X(c.N)}" y="${H-8}" font-size="11" text-anchor="middle" fill="#42537e">${c.N}</text>`; });
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(1)}" y2="${Y(1)}" stroke="#e0527e" stroke-dasharray="2 4"/><text x="${ml+6}" y="${Y(1)-6}" font-size="11" fill="#e0527e">break-even</text>`;
+ const pts=[]; for(let n=7;n<=1023;n=n*1.08+1) pts.push(n); pts.push(1023);
+ g+=`<path d="${pts.map((n,i)=>(i?'L':'M')+X(n).toFixed(1)+','+Y(Math.sqrt(n)).toFixed(1)).join('')}" fill="none" stroke="#0b1f4b55" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+ g+=`<path d="${pts.map((n,i)=>(i?'L':'M')+X(n).toFixed(1)+','+Y(C.theoryGain(n)).toFixed(1)).join('')}" fill="none" stroke="#8a7cf0" stroke-width="3"/>`;
+ const art=ana.art; g+=`<path d="${ana.curve.map((c,i)=>(i?'L':'M')+X(c.N).toFixed(1)+','+Y(c.exact).toFixed(1)).join('')}" fill="none" stroke="#e0527e" stroke-width="2.2"/>`;
+ ana.curve.forEach(c=>{ g+=`<circle cx="${X(c.N)}" cy="${Y(Math.min(ymax,c.mc))}" r="4" fill="#0b1f4b"/>`; if(c.N===N) g+=`<circle cx="${X(c.N)}" cy="${Y(c.exact)}" r="9" fill="none" stroke="#e0527e" stroke-width="2"/>`; });
+ const lit=[{N:127,v:9,t:'micro-GC, 2013'},{N:1023,v:5,t:'HT-IMS, 2006'}];
+ lit.forEach(l=>{ g+=`<rect x="${X(l.N)-5}" y="${Y(l.v)-5}" width="10" height="10" fill="#f0954a" transform="rotate(45 ${X(l.N)} ${Y(l.v)})"/><text x="${X(l.N)+(l.N>500?-10:10)}" y="${Y(l.v)+4}" font-size="11" text-anchor="${l.N>500?'end':'start'}" fill="#0b1f4b" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${l.t}</text>`; });
+ if(W>=520){ g+=`<text x="${W-mr+8}" y="${Y(Math.sqrt(1023))+4}" font-size="11" fill="#42537e">√N</text><text x="${W-mr+8}" y="${Y(C.theoryGain(1023))+4}" font-size="11" fill="#8a7cf0">(N+1)/2√N</text><text x="${W-mr+8}" y="${Y(ana.curve[7].exact)+14}" font-size="11" fill="#e0527e">your settings</text>`; }
+ g+=`<text x="${ml+(W-ml-mr)/2}" y="${H+0}" font-size="11" text-anchor="middle" fill="#0b1f4b"></text>`;
+ s.innerHTML=g; }
+
+function writeStory(){ const r=sds(), A=peaks[target].h, inj=(N+1)/2, g=r.g;
+ const jit=cvAbs()**2*ana.J, det=sigmaAbs()**2*ana.kN;
+ let p=`<p>In one 10-minute run the injector fired <strong>${inj} times</strong>, one code slot every ${(RUN/N).toFixed(RUN/N<10?1:0)} s. Up to ${Math.min(inj,Math.round(inj*Math.max(...peaks.map(p=>p.pos))))} plugs were inside the column at the same time, which is why the column glows with stripes and the detector trace in the third lane looks like noise. It is not noise. It is ${inj} chromatograms stacked with known offsets.</p>`;
+ p+=`<p>Correlating that trace with the code recovers one chromatogram whose signal is the average of ${inj} injections. Detector noise is averaged too, so the target peak at height ${A.toFixed(3)} goes from S/N <em>${(A/r.conv).toFixed(1)}</em> to <em>${(A/r.mux).toFixed(1)}</em>, a gain of <strong>×${g.toFixed(2)}</strong> where white-noise theory promises ×${C.theoryGain(N).toFixed(2)}.</p>`;
+ if(jit>det*.3) p+=`<p>The gap comes from the injector. A ${st.c.toFixed(1)} % variation in each plug is multiplied with the signal, and the decoder, which assumes every plug is identical, redistributes the error of every large peak over the whole run. A plain injection keeps that error under the large peaks, far from your trace compound. <em>Multiplexing helps detector-limited methods and hurts injector-limited ones.</em></p>`;
+ if(ana.art>0.0005) p+=`<p>${st.miss?'A skipped injection':'Retention drift'} breaks the assumption that every copy is identical and on schedule. The decoder converts the mismatch into structured artefacts with an rms of ${ana.artT.toFixed(4)} over the run: ghosts that a peak-picker would report. Real systems lock retention time and monitor the valve for exactly this reason.</p>`;
+ p+=`<p>The new way of thinking: <strong>a separation is a communication channel</strong>. A single injection uses it at a duty cycle of a few percent. A code fills it to 50 % and lets mathematics, not the column, keep the messages apart.</p>`;
+ $('story').innerHTML=p; }
+
+// ---------- controls ----------
+let tmr=null; function later(){ clearTimeout(tmr); tmr=setTimeout(()=>rebuild(true),160); }
+function clearPreset(){ document.querySelectorAll('#presets .pill').forEach(b=>b.classList.remove('on')); }
+$('rN').addEventListener('input',e=>{ st.n=+e.target.value; N=(1<<st.n)-1; $('vN').textContent=N; clearPreset(); later(); });
+$('rS').addEventListener('input',e=>{ st.s=+e.target.value; labels(); clearPreset(); later(); });
+$('rC').addEventListener('input',e=>{ st.c=+e.target.value; labels(); clearPreset(); later(); });
+$('rD').addEventListener('input',e=>{ st.d=+e.target.value; labels(); clearPreset(); later(); });
+$('bMiss').addEventListener('click',()=>{ st.miss=!st.miss; syncUI(); clearPreset(); rebuild(true); });
+$('bZoom').addEventListener('click',()=>{ st.zoom=!st.zoom; syncUI(); });
+$('presets').innerHTML=Object.keys(PN).map(k=>`<button class="pill" data-p="${k}">${PN[k]}</button>`).join('');
+$('presets').addEventListener('click',e=>{ const b=e.target.closest('.pill'); if(b) loadPreset(b.dataset.p); });
+$('bCopy').addEventListener('click',async()=>{ const txt=`// Chorus decoder (S-matrix inverse) - AI developed tools
+// y: detector samples for one full code cycle (N*m), s: 0/1 m-sequence of length N, m: samples per slot
+function decode(y, s, m){ const N=s.length, L=N*m, h=new Float64Array(L), k=2/(N+1);
+  for(let t=0;t<L;t++){ let a=0; for(let j=0;j<N;j++){ const v=y[(t+j*m)%L]; a+= s[j]?v:-v; } h[t]=k*a; } return h; }
+// settings: ${JSON.stringify({N,samplesPerSlot:m,code:Array.from(seq).join(''),detectorNoiseOverTarget:+Math.pow(10,st.s).toFixed(4),injectorRSDpercent:st.c,driftSeconds:st.d,skippedInjection:st.miss,peaks:peaks.map(p=>({retention_min:+(p.pos*10).toFixed(3),height:+p.h.toFixed(4)}))})}`;
+ try{ await navigator.clipboard.writeText(txt); $('copyOut').textContent='Copied decoder and current settings.'; }catch(err){ $('copyOut').textContent='Copy is blocked here; select the code in the How it works panel instead.'; } });
+let rz=null; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ drawNoise(); drawMap(); drawGain(); drawAC(); },150); });
+
+size(); loadPreset('trace'); requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

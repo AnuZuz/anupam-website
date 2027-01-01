@@ -1,0 +1,1218 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penumbra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the edge of a wall is a camera. The floor beside a corner is lit by a sliver of the hidden room
+   that widens with angle, so its brightness is a running integral of the hidden scene; subtract the past,
+   differentiate with a smoothness prior, and people you cannot see appear as tracks.
+   PICTURE: dark plan view (block, corridor, hidden room); a glowing floor fan near the corner shows the
+   amplified penumbra stripes; beams from the corner point at hidden walkers; a space-time strip writes their tracks. */
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#2f8f63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+header{padding:44px 0 22px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:14px}}
+.eyebrow{font-size:.8rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:.98;margin:.16em 0 .18em;font-weight:200;letter-spacing:-.045em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:690px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:450px;justify-self:end}
+.quote b{display:block;font-size:1.12rem;font-weight:300;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+@media(max-width:860px){.quote{justify-self:start}}
+@media(max-width:600px){.quote{display:none}.promise{font-size:1rem}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:#0b1f4b;box-shadow:0 30px 80px -30px #0b1f4b88;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);color:#fff}
+.scene{position:relative;background:#081738;aspect-ratio:16/11;min-height:320px}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.side{border-left:1px solid #ffffff14;background:linear-gradient(180deg,#0e2558,#0b1f4b);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.st-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.78rem;color:#c9d3f5}
+.st-head b{color:#fff;font-weight:600;font-size:.92rem}
+.stbox{position:relative;flex:1;min-height:250px;border-radius:16px;overflow:hidden;background:#0a1a40}
+.stbox canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:960px){.stage{grid-template-columns:1fr;border-radius:24px}.side{border-left:0;border-top:1px solid #ffffff14}.stbox{min-height:230px;flex:none;height:250px}}
+@media(max-width:600px){.scene{aspect-ratio:auto;height:330px;min-height:0}}
+.hud{position:absolute;left:18px;top:14px;pointer-events:none;display:flex;gap:24px;flex-wrap:wrap;text-shadow:0 1px 12px #0b1f4b}
+.hud div{line-height:1.05}
+.hud small{display:block;color:#dfe6ff;font-size:.74rem;margin-bottom:3px}
+.hud strong{font-size:1.9rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hud .big strong{color:#ffc9da;font-size:2.4rem}
+.hud em{font-style:normal;font-size:.76rem;color:#dfe6ff;display:block;margin-top:3px}
+.tip{position:absolute;right:14px;bottom:14px;font-size:.76rem;color:#dfe6ff;background:#0b1f4b99;border:1px solid #ffffff22;border-radius:99px;padding:5px 14px;pointer-events:none}
+@media(max-width:600px){.hud{left:12px;top:10px;gap:14px}.hud strong{font-size:1.3rem}.hud .big strong{font-size:1.65rem}.hud small{font-size:.66rem}.hud em{font-size:.66rem}.tip{display:none}}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.readout div{background:#ffffff0d;border:1px solid #ffffff14;border-radius:14px;padding:8px 10px;line-height:1.15}
+.readout small{display:block;font-size:.68rem;color:#c9d3f5}
+.readout b{font-size:1.15rem;font-weight:300;font-variant-numeric:tabular-nums}
+.verdict{border-radius:18px;padding:10px 14px;background:linear-gradient(120deg,#e0527e44,#8a7cf022);border:1px solid #ffc9da66;font-size:.82rem;color:#dfe6ff;line-height:1.45}
+.verdict strong{display:block;color:#fff;font-size:1rem;font-weight:500;margin-bottom:2px}
+
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px}
+.controls{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px 30px}
+@media(max-width:900px){.controls{grid-template-columns:1fr}}
+.lbl{font-size:.78rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:.82rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;min-height:36px}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:12px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+.hint{font-size:.8rem;color:var(--soft);margin-top:8px}
+.sl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px;margin-top:6px}
+.sl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 22px;margin-top:6px}
+@media(max-width:600px){.sl2,.sl3{grid-template-columns:1fr}}
+
+section{padding:62px 0 0}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.95rem}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--rose),var(--lav))}
+.step svg{width:100%;height:auto;display:block;margin:8px 0 2px}
+.anat{display:flex;flex-direction:column;gap:10px}
+.anat .row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:700px){.anat .row{grid-template-columns:1fr;gap:4px}}
+.anat .row b{display:block;font-size:.92rem}
+.anat .row span{font-size:.8rem;color:var(--soft);line-height:1.35;display:block}
+.anat .cv{position:relative;height:92px;border-radius:16px;overflow:hidden;background:#0b1f4b}
+.anat canvas{position:absolute;inset:0;width:100%;height:100%}
+.dark{background:#0b1f4b;border-radius:28px;position:relative;overflow:hidden}
+.dark canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.door{height:440px}
+@media(max-width:600px){.door{height:360px}}
+.plan{height:340px;position:relative}
+.plan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stat small{display:block;font-size:.78rem;color:var(--soft)}
+.stat strong{display:block;font-size:2rem;font-weight:200;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.facts li{padding-left:16px;border-left:2px solid var(--lav)}
+.facts b{display:block;font-weight:600}
+.facts span{color:var(--soft);font-size:.92rem}
+.eq{font-size:1rem;background:#0b1f4b0a;border-radius:14px;padding:10px 14px;margin:8px 0;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--good);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:.8rem}
+td.n{white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.copy{margin-top:10px}
+footer{padding:60px 0 40px;color:var(--soft);font-size:.85rem}
+a{color:var(--indigo)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">AI developed tools · Light and imaging</div>
+    <h1>Every corner is a <b>camera</b></h1>
+    <p class="promise">Two people are walking in a room you cannot see. The only clue is the floor at the foot of the wall edge, where the light changes by a thousandth or so. Penumbra turns that faint change into their bearings, live.</p>
+  </div>
+  <div class="quote"><b>Hidden information is rarely absent. It is usually just small, smeared and buried under something static.</b>The same three moves recover it here: subtract the past, undo the smear, and say honestly how noisy each answer is.</div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="scene" id="scene">
+    <canvas id="hero" aria-label="Plan view: a wall corner, a hidden room with walkers, and the floor fan that acts as a camera"></canvas>
+    <div class="hud">
+      <div class="big"><small>Signal on the floor</small><strong id="hSig">0.00%</strong><em>of its brightness</em></div>
+      <div><small>Walkers found</small><strong id="hFound">0 / 0</strong><em>from the floor alone</em></div>
+      <div><small>Bearing error</small><strong id="hErr">–</strong><em>vs. ground truth</em></div>
+    </div>
+    <div class="tip">Drag a walker · tap the room to send one there · hover the floor fan</div>
+  </div>
+  <div class="side">
+    <div class="st-head"><b>What the corner sees</b><span>angle around the edge, newest at the top</span></div>
+    <div class="stbox"><canvas id="st" aria-label="Space-time reconstruction: bearing angle versus time"></canvas></div>
+    <div class="readout">
+      <div><small>Noise per frame</small><b id="rNoise">–</b></div>
+      <div><small>Best SNR</small><b id="rSnr">–</b></div>
+      <div><small>Memory</small><b id="rMem">–</b></div>
+    </div>
+    <div class="verdict" id="verdict"><strong>Tracking</strong>Warming up.</div>
+  </div>
+</div>
+
+<div class="card controls">
+  <div>
+    <div class="lbl">Scenarios</div>
+    <div class="pills" id="presets">
+      <button class="pill on" data-p="two">Two walkers</button>
+      <button class="pill" data-p="cross">Crossing paths</button>
+      <button class="pill" data-p="still">Stand still and vanish</button>
+      <button class="pill" data-p="window">Walk past the window</button>
+      <button class="pill" data-p="phone">Phone at dusk</button>
+      <button class="pill" data-p="three">Three at once</button>
+    </div>
+    <div class="hint" id="presetHint">Two walkers wander in the hidden room. Watch the striped fan on the floor turn as they move.</div>
+    <div class="lbl" style="margin-top:14px">Camera watching the floor</div>
+    <div class="pills" id="cams">
+      <button class="pill" data-c="phone">Phone</button>
+      <button class="pill on" data-c="mirrorless">Mirrorless</button>
+      <button class="pill" data-c="scientific">Cooled sCMOS</button>
+      <button class="pill" id="addW">Add walker</button>
+      <button class="pill" id="remW">Remove walker</button>
+      <button class="pill on" id="truthT">Show truth</button>
+    </div>
+  </div>
+  <div>
+    <div class="sl2">
+      <div><div class="lbl">Frames averaged <b id="vF">1</b></div><input type="range" id="sF" min="0" max="5" step="1" value="0" aria-label="Frames averaged"></div>
+      <div><div class="lbl">Smoothness prior <b id="vS">0.02</b></div><input type="range" id="sS" min="-4" max="0" step="0.1" value="-1.7" aria-label="Smoothness prior"></div>
+      <div><div class="lbl">Memory of the past <b id="vM">12 s</b></div><input type="range" id="sM" min="2" max="40" step="1" value="12" aria-label="Background memory in seconds"></div>
+      <div><div class="lbl">Light from the hidden room <b id="vA">14%</b></div><input type="range" id="sA" min="2" max="25" step="1" value="14" aria-label="Hidden room light as percent of visible light"></div>
+    </div>
+    <div class="lbl" style="margin-top:6px">Amplify the floor <b id="vG">×600</b></div>
+    <input type="range" id="sG" min="0" max="3.4" step="0.05" value="2.78" aria-label="Floor amplification">
+    <div class="hint">Slide amplification to ×1 to see the floor as the camera really sees it.</div>
+  </div>
+</div>
+
+<section>
+  <h2>The idea <b>behind it</b></h2>
+  <p class="sub">A wall edge blocks part of the hidden room from each point of floor next to it. Points close to the wall see a thin sliver; points further round see more. That simple occlusion turns the floor into a one-dimensional camera that looks around the corner, as Bouman and colleagues showed at MIT in 2017.</p>
+  <div class="g3">
+    <div class="card step"><div class="n">1</div><div><h3>The floor adds things up</h3><p>A floor point at angle θ is lit by every hidden direction φ beyond θ. Its brightness is a running total of the hidden scene, plus the 99.9% of light that comes from your own side.</p>
+      <svg viewBox="0 0 220 90" aria-hidden="true"><rect x="0" y="0" width="220" height="90" rx="12" fill="#0b1f4b0a"/><path d="M20 70 L90 70 L90 18" stroke="#0b1f4b" stroke-width="5" fill="none"/><path d="M90 70 L200 70 A110 110 0 0 0 175 0 L90 70Z" fill="#e0527e22"/><path d="M90 70 L196 32" stroke="#e0527e" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="62" cy="78" r="4" fill="#5b5bd6"/><text x="30" y="88" font-size="9" fill="#42537e">floor point at θ</text><text x="128" y="62" font-size="9" fill="#e0527e">sees φ ≥ θ</text></svg></div></div>
+    <div class="card step"><div class="n">2</div><div><h3>Subtract the past</h3><p>Divide every pixel by its own average over the last few seconds. The floor pattern, the furniture and the bright window cancel; only what changed is left, a step of about 0.1%.</p>
+      <svg viewBox="0 0 220 90" aria-hidden="true"><rect x="0" y="0" width="220" height="90" rx="12" fill="#0b1f4b0a"/><path d="M12 30 C60 29 80 31 110 30 S170 29 208 31" stroke="#42537e" stroke-width="2" fill="none"/><path d="M12 66 L80 66 L95 52 L130 52 L140 72 L208 72" stroke="#e0527e" stroke-width="2.5" fill="none"/><text x="12" y="20" font-size="9" fill="#42537e">raw: looks flat</text><text x="12" y="86" font-size="9" fill="#e0527e">after subtraction, ×1000</text></svg></div></div>
+    <div class="card step"><div class="n">3</div><div><h3>Undo the running total</h3><p>The hidden scene is the slope of that staircase. A plain derivative drowns in noise, so the inversion asks for the smoothest answer that fits, and reports its own noise for every angle.</p>
+      <svg viewBox="0 0 220 90" aria-hidden="true"><rect x="0" y="0" width="220" height="90" rx="12" fill="#0b1f4b0a"/><path d="M12 45 l6 -9 l5 16 l6 -20 l5 25 l6 -13 l5 6 l6 -18 l5 22 l6 -10 l5 7 l6 -12 l5 9 l6 -3 l5 8 l6 -14 l5 10 l6 -6 l5 9 l6 -11 l5 7" stroke="#42537e66" stroke-width="1.4" fill="none"/><path d="M12 48 C70 48 80 47 95 30 C105 18 112 22 120 48 C140 49 170 48 208 48" stroke="#5b5bd6" stroke-width="3" fill="none"/><text x="128" y="20" font-size="9" fill="#5b5bd6">regularised: a walker</text></svg></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>What you <b>just saw</b></h2>
+  <div class="g2">
+    <div class="card"><ul class="facts">
+      <li><b>The stripes on the floor are shadows of people you cannot see</b><span>Each walker removes a slice of hidden light. Every floor point beyond that slice loses the same amount, so the fan shows a sharp radial edge that turns as the walker moves.</span></li>
+      <li><b>The tracks are written by the floor, not by the plan</b><span>The space-time strip uses only noisy floor pixels. The dashed lines are the true bearings, drawn only for comparison.</span></li>
+      <li><b>A person who stops disappears</b><span>The method sees change, not presence. Once someone stands still longer than the memory setting, they become part of the background. Try the scenario.</span></li>
+    </ul></div>
+    <div class="card"><ul class="facts">
+      <li><b>Colour comes for free</b><span>The inversion runs separately on red, green and blue, so a rose shirt leaves a rose track. Walking past the bright window gives the strongest signal of all, because contrast is what is measured.</span></li>
+      <li><b>Twice as far, an eighth of the signal</b><span>A walker's width shrinks as 1/d, and because the floor is horizontal it barely feels light arriving from low angles, so her height counts as 1/d² once she is a few metres away. Together that is 1/d³, and it is why the planner below finds such sharp range limits.</span></li>
+      <li><b>Averaging trades speed for range</b><span>Eight frames averaged cut the noise by √8 ≈ 2.8. In the verified model that takes a phone at 2.5 m from 0% to 100% detection.</span></li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Anatomy of <b>one frame</b></h2>
+  <p class="sub">The same frame, four ways. This is the whole thought process: a signal you cannot see, made visible by subtraction, wrecked by naive differentiation, and rescued by a prior. Shown for the <span id="anCh">red</span> channel, where the hidden change is largest right now.</p>
+  <div class="card anat">
+    <div class="row"><div><b>Raw floor brightness</b><span>Average over the floor at each angle θ. A smooth ramp from the static room; the walkers are 0.1% wiggles you cannot see.</span></div><div class="cv"><canvas id="a1"></canvas></div></div>
+    <div class="row"><div><b>Minus its own past</b><span>Relative change, ×1000. Walkers become steps in a staircase.</span></div><div class="cv"><canvas id="a2"></canvas></div></div>
+    <div class="row"><div><b>Naive slope</b><span>Finite differences. Mathematically right, practically pure noise.</span></div><div class="cv"><canvas id="a3"></canvas></div></div>
+    <div class="row"><div><b>Regularised inversion</b><span>Smoothest answer that fits (indigo), ±2σ band, against the truth (rose).</span></div><div class="cv"><canvas id="a4"></canvas></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Two edges <b>see depth</b></h2>
+  <p class="sub">A doorway has two edges, so two cameras and two bearings. Crossing them locates the walker in the room, like a pilot fixing position from two VOR radials. The dots are the last estimates, the ellipse their predicted 1σ error, and the colour map the predicted depth error everywhere in the room. Drag the walker away from the door and watch the depth error grow roughly with distance squared.</p>
+  <div class="g21">
+    <div class="dark door"><canvas id="door" aria-label="Doorway plan with stereo triangulation"></canvas></div>
+    <div class="card">
+      <div class="lbl">Doorway width <b id="vB">0.90 m</b></div>
+      <input type="range" id="sB" min="0.6" max="2.0" step="0.05" value="0.9" aria-label="Doorway width">
+      <div class="stats">
+        <div class="stat"><small>Depth error, 1σ</small><strong id="dZ">–</strong><span>along the line of sight</span></div>
+        <div class="stat"><small>Sideways error, 1σ</small><strong id="dX">–</strong><span>across it</span></div>
+        <div class="stat"><small>Distance from door</small><strong id="dD">–</strong><span>true</span></div>
+        <div class="stat"><small>Bearing noise</small><strong id="dS">–</strong><span>per edge, measured</span></div>
+      </div>
+      <div class="lbl" style="margin-top:4px">Camera at the doorway</div>
+      <div class="pills" id="dcams"><button class="pill" data-c="phone" data-f="8">Phone, 8 frames</button><button class="pill on" data-c="mirrorless" data-f="4">Mirrorless, 4 frames</button><button class="pill" data-c="scientific" data-f="8">sCMOS, 8 frames</button></div>
+      <p class="hint">Uses the hero's smoothness prior and room light. Here the background is a reference frame of the empty room, the paper's alternative to the running average, so a walker who stands still stays visible.</p>
+      <div class="pills"><button class="pill on" id="doorAuto">Walker moves by itself</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Will a corner <b>see me?</b></h2>
+  <p class="sub">A decision tool for anyone who deploys or worries about this: how far away can someone walk and still be tracked from a corner, for a given camera? Signal-to-noise ratio is computed from the same forward model and inverse operator as the hero, for a walker at 45° in a large room, using the hero's smoothness prior and room light. Above 4.5 the tracker reports a bearing, and it raised no false alarms in 1000 empty-room frames.</p>
+  <div class="g21">
+    <div class="card"><div class="plan" id="plan"></div>
+      <div class="legend"><span><i style="background:#e0527e"></i>Phone</span><span><i style="background:#8a7cf0"></i>Mirrorless</span><span><i style="background:#5b5bd6"></i>Cooled sCMOS</span><span><i style="background:#0b1f4b55"></i>Detection threshold</span></div></div>
+    <div class="card">
+      <div class="lbl">Clothing contrast against the wall <b id="vC">45%</b></div>
+      <input type="range" id="sC" min="5" max="90" step="1" value="45" aria-label="Clothing contrast">
+      <div class="lbl">Frames averaged <b id="vF2">1</b></div>
+      <input type="range" id="sF2" min="0" max="5" step="1" value="3" aria-label="Frames averaged for the planner">
+      <div class="stats" id="ranges"></div>
+      <p class="hint" id="planVerdict"></p>
+      <button class="pill copy" id="copyPlan">Copy this result</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How it <b>works</b></h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Forward model</h3>
+      <p>Flatland version of the corner camera. The hidden room's radiance L<sub>h</sub>(φ) is found by ray-casting from the edge to walls and walkers (720 rays per frame). A floor point at angle θ, with albedo a, receives:</p>
+      <div class="eq">y(r,θ) = a(r,θ) · [ L<sub>v</sub> + ∫<sub>θ</sub><sup>π/2</sup> L<sub>h</sub>(φ) dφ ] · (1 + ε),&nbsp;&nbsp; ε ~ N(0, f²/n<sub>e</sub>)</div>
+      <p>In plan the model is flat, but height is kept through the floor's Lambertian response: light arriving at elevation e is weighted by sin e cos e, so an object reaching up to elevation E contributes sin²E. Along each ray, a walker of height h at distance t, the wall (2.6 m) and the ceiling stack up:</p>
+      <div class="eq">L<sub>h</sub>(φ) ∝ ρ<sub>p</sub> g<sub>p</sub> + ρ<sub>w</sub> max(0, g<sub>w</sub> − g<sub>p</sub>) + ρ<sub>c</sub> (1 − max(g<sub>w</sub>, g<sub>p</sub>)),&nbsp;&nbsp; g = sin²(atan(height / distance))</div>
+      <p>n<sub>e</sub> is the number of photo-electrons per floor sample (shot noise) and f an excess-noise factor for the camera. 120 angles × 14 radii = 1680 floor samples per colour channel.</p>
+      <h3>Background removal</h3>
+      <div class="eq">u = y / ȳ − 1,&nbsp;&nbsp; ȳ ← ȳ + (y − ȳ)·Δt/τ&nbsp;&nbsp; ⇒&nbsp;&nbsp; u ≈ A·Δx / L<sub>v</sub></div>
+      <p>Dividing by the running mean ȳ cancels the floor albedo and every static thing in both rooms. The residual depends linearly on the change Δx in hidden radiance, through A<sub>kn</sub> = length of bin n inside [θ<sub>k</sub>, π/2].</p>
+    </div>
+    <div class="card">
+      <h3>Inversion (MAP with a smoothness prior)</h3>
+      <div class="eq">x̂ = (AᵀA + μDᵀD + εI)<sup>−1</sup> Aᵀ z = G z</div>
+      <p>z is u averaged over radius and over the chosen number of frames; D takes first differences between neighbouring angles. G (90 × 120) is precomputed whenever the prior changes, so each frame costs one matrix–vector product per colour.</p>
+      <div class="eq">σ<sub>x̂</sub>(n) = σ<sub>z</sub> · ‖G<sub>n,·</sub>‖,&nbsp;&nbsp; SNR(n) = √(Σ<sub>c</sub> x̂<sub>c</sub>² / σ²<sub>x̂</sub> − 3)</div>
+      <p>Bearings are local maxima above 4.5, refined with a parabola and kept at least 7° apart.</p>
+      <h3>Stereo</h3>
+      <div class="eq">P<sub>z</sub> = B / (cot θ<sub>L</sub> + cot θ<sub>R</sub>),&nbsp;&nbsp; P<sub>x</sub> = −B/2 + P<sub>z</sub> cot θ<sub>L</sub></div>
+      <p>Same formula as the paper. The ellipse comes from propagating the measured bearing noise through the Jacobian.</p>
+    </div>
+  </div>
+  <div class="g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Verification (node, separate core file)</h3>
+      <ul class="facts">
+        <li><b><span class="ok">Pass</span> · forward model vs independent quadrature</b><span>Walker (radius 0.22 m, 1.75 m tall) at 3 m in front of a plain wall: change at θ = 0 expected −1.0731×10⁻³, obtained −1.0730×10⁻³. Floor rays beyond the walker change by exactly 0.</span></li>
+        <li><b><span class="ok">Pass</span> · size of the signal</b><span>0.100% of pixel brightness. The paper reports "less than 0.1%", and its own model example gives 1.7 in 1070, or 0.16%.</span></li>
+        <li><b><span class="ok">Pass</span> · distance law</b><span>Log-log slope of floor signal against distance: −1.78 between 1 and 2 m, −2.99 between 8 and 16 m (1/d³ expected far away).</span></li>
+        <li><b><span class="ok">Pass</span> · noiseless inversion</b><span>A known profile is recovered with a relative L2 error of 2.7×10⁻⁷.</span></li>
+        <li><b><span class="ok">Pass</span> · predicted noise vs Monte Carlo</b><span>σ = σ<sub>z</sub>‖G‖ agrees with 4000 random runs within 1.6%.</span></li>
+        <li><b><span class="ok">Pass</span> · tracking</b><span>Mirrorless camera, single frame, walker at 3 m: detected in 100% of 400 trials, bearing RMS 1.4° with no measurable bias. No false alarms in 1000 empty-room frames.</span></li>
+        <li><b><span class="ok">Pass</span> · averaging</b><span>Phone at 2.5 m: 0% detection with 1 frame, 100% with 8 frames.</span></li>
+        <li><b><span class="ok">Pass</span> · stereo</b><span>Triangulation reproduces true positions to 2×10⁻¹⁵ m. With 1° bearing noise at 4 m and a 1 m door: linearised depth σ 0.41 m, Monte Carlo 0.43 m. Going from 2 m to 8 m multiplies the depth error by 14 (z² predicts 16).</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Limitations</h3>
+      <ul class="facts">
+        <li><b>Flat plan, simple heights</b><span>The paper rectifies a real floor with a homography and assumes the hidden scene is far compared with the floor patch. Here the plan is 2D and height enters only through the Lambertian elevation weight; walkers are cylinders, and a second walker behind the first is hidden entirely.</span></li>
+        <li><b>Synthetic room and cameras</b><span>Walls, walkers, light levels and camera photon counts are illustrative, chosen so the signal size matches the paper. They are not measured values.</span></li>
+        <li><b>Change, not presence</b><span>With a running-average background, anything still for longer than the memory vanishes, and the average of past walkers leaves faint negative ghosts.</span></li>
+        <li><b>No inter-reflections</b><span>Light bouncing between walls and other indirect paths are ignored, as is real camera compression.</span></li>
+      </ul>
+      <h3 style="margin-top:14px">Adopting the pattern elsewhere</h3>
+      <p>The transferable part is the reasoning, not the hardware. Wherever a sensor integrates what you care about, there are three moves. Subtract a running baseline so the static 99.9% disappears. Invert the known smear with a smoothness prior. Report a noise level for every recovered value, so a detection threshold means something. The same moves suit privacy audits of glass corridors, camera-free occupancy sensing, and any measurement where a large constant hides a small change.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Data and references</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Source</th><th>Date</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>K. L. Bouman, V. Ye, A. B. Yedidia, F. Durand, G. W. Wornell, A. Torralba, W. T. Freeman, <a href="https://openaccess.thecvf.com/content_ICCV_2017/papers/Bouman_Turning_Corners_Into_ICCV_2017_paper.pdf" target="_blank" rel="noopener">Turning Corners into Cameras: Principles and Methods</a>, ICCV</td><td class="n">2017</td><td>Forward model (integral over the visible part of the hidden scene), MAP inversion with smoothness prior, mean-frame background, signal size below 0.1%, stereo doorway formula</td></tr>
+        <tr><td>A. Torralba, W. T. Freeman, Accidental pinhole and pinspeck cameras, CVPR</td><td class="n">2012</td><td>The idea that ordinary occluders act as cameras</td></tr>
+        <tr><td>A. Velten et al., Recovering three-dimensional shape around a corner using ultrafast time-of-flight imaging, Nature Communications</td><td class="n">2012</td><td>Context: active (laser) non-line-of-sight imaging, in contrast with this passive method</td></tr>
+        <tr><td><a href="https://discourse.julialang.org/t/edgecameras-jl-imaging-around-corners/7730" target="_blank" rel="noopener">EdgeCameras.jl</a>, Julia implementation announcement</td><td class="n">2017</td><td>Novelty check: an offline code library exists; no interactive browser version was found</td></tr>
+        <tr><td>This page: room, walkers, light levels, camera photon budgets</td><td class="n">12 Dec 2026</td><td>Synthetic, chosen so the signal matches the paper's size</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script>
+/* Penumbra core — edge-camera ("corner camera") forward model and inversion.
+   Flatland version of Bouman et al., "Turning Corners into Cameras", ICCV 2017.
+   A floor point at angle theta beside a wall edge sees only the hidden-scene
+   directions phi in [theta, span]; its brightness is Lv + integral of L_h over them.
+   Works in the browser (window.PCore) and in node (module.exports). */
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+
+  // ---------- small RNG (deterministic for tests) ----------
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    const u = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+    let spare = null;
+    u.gauss = () => {
+      if (spare !== null) { const v = spare; spare = null; return v; }
+      let a = 0, b = 0; while (a === 0) a = u(); b = u();
+      const m = Math.sqrt(-2 * Math.log(a)); spare = m * Math.sin(2 * PI * b); return m * Math.cos(2 * PI * b);
+    };
+    return u;
+  }
+
+  // ---------- geometry ----------
+  // edge: {x,y, w0 (direction of phi=0, rad), s (+1 CCW / -1 CW), span}
+  function dirOf(edge, phi) { return edge.w0 + edge.s * phi; }
+
+  // ray from (ox,oy) along (dx,dy) against circle -> t or Infinity
+  function hitCircle(ox, oy, dx, dy, c) {
+    const fx = ox - c.x, fy = oy - c.y;
+    const b = fx * dx + fy * dy, cc = fx * fx + fy * fy - c.r * c.r;
+    const disc = b * b - cc; if (disc < 0) return Infinity;
+    const t = -b - Math.sqrt(disc); return t > 1e-9 ? t : Infinity;
+  }
+  // ray vs segment -> {t,u}
+  function hitSeg(ox, oy, dx, dy, s) {
+    const ex = s.x2 - s.x1, ey = s.y2 - s.y1;
+    const den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) return null;
+    const wx = s.x1 - ox, wy = s.y1 - oy;
+    const t = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den;
+    if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9) return { t, u };
+    return null;
+  }
+
+  // Hidden-scene radiance profile seen from the edge.
+  // room: {walls:[{x1,y1,x2,y2,tex(u)->[r,g,b]}]}, people:[{x,y,r,col:[r,g,b]}]
+  // returns {phi:Float64Array(S+1), L:[R,G,B] Float64Array(S) per-radian radiance (relative to Lv=1)
+  //          cum:[R,G,B] Float64Array(S+1) cum[c][i] = integral from phi_i to span}
+  function hiddenProfile(edge, room, people, amb, S) {
+    const span = edge.span, dphi = span / S;
+    const L = [new Float64Array(S), new Float64Array(S), new Float64Array(S)];
+    const k = amb / span; // amb = total hidden light / visible light for a unit-radiance scene
+    // 3D elevation model (flatland in plan, Lambertian floor): a horizontal floor patch weights light
+    // arriving at elevation e by sin(e)cos(e), so a vertical span from 0 to E contributes sin^2(E)
+    // (normalised to 1 for the full hemisphere). Walls reach H (room.H), walkers reach p.h, ceiling above.
+    const H = room.H || 2.6, cc = room.ceil || [0.7, 0.7, 0.7], G = e => { const s = Math.sin(e); return s * s; };
+    for (let i = 0; i < S; i++) {
+      const phi = (i + 0.5) * dphi, a = dirOf(edge, phi);
+      const dx = Math.cos(a), dy = Math.sin(a);
+      let tw = Infinity, cw = null;
+      for (const w of room.walls) {
+        const h = hitSeg(edge.x, edge.y, dx, dy, w);
+        if (h && h.t < tw) { tw = h.t; cw = w.tex(h.u, w); }
+      }
+      let tp = Infinity, cp = null, hp = 0;
+      for (const p of people) {
+        const t = hitCircle(edge.x, edge.y, dx, dy, p);
+        if (t < tp && t < tw) { tp = t; cp = p.col; hp = p.h || 1.75; }
+      }
+      if (!cw) { cw = [0, 0, 0]; tw = 1e9; }
+      const gw = G(Math.atan(H / tw)), gp = cp ? G(Math.atan(hp / tp)) : 0, gt = Math.max(gw, gp);
+      for (let c = 0; c < 3; c++) L[c][i] = k * ((cp ? cp[c] * gp : 0) + cw[c] * Math.max(0, gw - gp) + cc[c] * (1 - gt));
+    }
+    const cum = [new Float64Array(S + 1), new Float64Array(S + 1), new Float64Array(S + 1)];
+    for (let c = 0; c < 3; c++) for (let i = S - 1; i >= 0; i--) cum[c][i] = cum[c][i + 1] + L[c][i] * dphi;
+    return { S, dphi, L, cum };
+  }
+
+  // brightness of floor rays at angles thetas: Y = 1 + integral_{theta}^{span} L
+  function floorY(prof, thetas, out) {
+    const K = thetas.length; out = out || [new Float64Array(K), new Float64Array(K), new Float64Array(K)];
+    for (let k = 0; k < K; k++) {
+      const f = thetas[k] / prof.dphi; let i = Math.floor(f); if (i < 0) i = 0; if (i >= prof.S) i = prof.S - 1;
+      const fr = Math.min(1, Math.max(0, f - i));
+      for (let c = 0; c < 3; c++) out[c][k] = 1 + prof.cum[c][i] * (1 - fr) + prof.cum[c][i + 1] * fr;
+    }
+    return out;
+  }
+
+  // ---------- linear inverse problem ----------
+  // A[k][n] = length of (bin n) ∩ [theta_k, span]
+  function buildA(thetas, span, N) {
+    const K = thetas.length, w = span / N, A = new Float64Array(K * N);
+    for (let k = 0; k < K; k++) for (let n = 0; n < N; n++) {
+      const lo = n * w, hi = lo + w, t = thetas[k];
+      A[k * N + n] = Math.max(0, hi - Math.max(lo, t));
+    }
+    return A;
+  }
+  function invert(M, N) { // Gauss-Jordan with partial pivoting, M is N*N (copied)
+    const a = Float64Array.from(M), inv = new Float64Array(N * N);
+    for (let i = 0; i < N; i++) inv[i * N + i] = 1;
+    for (let c = 0; c < N; c++) {
+      let p = c, mx = Math.abs(a[c * N + c]);
+      for (let r = c + 1; r < N; r++) { const v = Math.abs(a[r * N + c]); if (v > mx) { mx = v; p = r; } }
+      if (p !== c) for (let j = 0; j < N; j++) {
+        let t = a[c * N + j]; a[c * N + j] = a[p * N + j]; a[p * N + j] = t;
+        t = inv[c * N + j]; inv[c * N + j] = inv[p * N + j]; inv[p * N + j] = t;
+      }
+      const d = a[c * N + c];
+      for (let j = 0; j < N; j++) { a[c * N + j] /= d; inv[c * N + j] /= d; }
+      for (let r = 0; r < N; r++) if (r !== c) {
+        const f = a[r * N + c]; if (f === 0) continue;
+        for (let j = 0; j < N; j++) { a[r * N + j] -= f * a[c * N + j]; inv[r * N + j] -= f * inv[c * N + j]; }
+      }
+    }
+    return inv;
+  }
+  // MAP / Tikhonov operator: G = (A'A + mu*D'D + eps*I)^-1 A'   (N x K)
+  // smooth = mu relative to trace ratio so the slider is dimensionless.
+  function buildG(A, K, N, smooth, ridge) {
+    const AtA = new Float64Array(N * N);
+    for (let k = 0; k < K; k++) for (let i = 0; i < N; i++) {
+      const ai = A[k * N + i]; if (!ai) continue;
+      for (let j = 0; j < N; j++) AtA[i * N + j] += ai * A[k * N + j];
+    }
+    let tr = 0; for (let i = 0; i < N; i++) tr += AtA[i * N + i];
+    const mu = smooth * tr / (2 * N), eps = (ridge || 1e-9) * tr / N;
+    const M = Float64Array.from(AtA);
+    for (let i = 0; i < N; i++) { // D'D (first differences) tridiagonal
+      const deg = (i === 0 || i === N - 1) ? 1 : 2;
+      M[i * N + i] += mu * deg + eps;
+      if (i > 0) M[i * N + i - 1] -= mu;
+      if (i < N - 1) M[i * N + i + 1] -= mu;
+    }
+    const Mi = invert(M, N), G = new Float64Array(N * K);
+    for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) {
+      let s = 0; for (let j = 0; j < N; j++) s += Mi[i * N + j] * A[k * N + j];
+      G[i * K + k] = s;
+    }
+    const gnorm = new Float64Array(N); // sqrt(sum_k G^2): noise gain per bin
+    for (let i = 0; i < N; i++) { let s = 0; for (let k = 0; k < K; k++) s += G[i * K + k] ** 2; gnorm[i] = Math.sqrt(s); }
+    return { G, K, N, gnorm, mu };
+  }
+  function applyG(Gs, z, out) {
+    const { G, K, N } = Gs; out = out || new Float64Array(N);
+    for (let i = 0; i < N; i++) { let s = 0; const o = i * K; for (let k = 0; k < K; k++) s += G[o + k] * z[k]; out[i] = s; }
+    return out;
+  }
+
+  // ---------- peaks (bearings) ----------
+  // x: [R,G,B] reconstructions; sig: per-bin noise std (per channel). Returns [{phi, snr, rgb}]
+  function findPeaks(x, sig, span, opts) {
+    const N = x[0].length, w = span / N, thr = (opts && opts.thr) || 4.5, sep = ((opts && opts.sepDeg) || 7) * PI / 180;
+    const s = new Float64Array(N);
+    for (let n = 0; n < N; n++) {
+      const v = (x[0][n] ** 2 + x[1][n] ** 2 + x[2][n] ** 2) / (sig[n] * sig[n] + 1e-30);
+      s[n] = Math.sqrt(Math.max(0, v - 3)); // debiased chi(3) -> SNR-like
+    }
+    const sm = new Float64Array(N);
+    for (let n = 0; n < N; n++) { let a = 0, c = 0; for (let j = -1; j <= 1; j++) { const m = n + j; if (m >= 0 && m < N) { a += s[m] * (j ? 0.6 : 1); c += j ? 0.6 : 1; } } sm[n] = a / c; }
+    let cand = [];
+    for (let n = 1; n < N - 1; n++) if (sm[n] > thr && sm[n] >= sm[n - 1] && sm[n] > sm[n + 1]) {
+      const y0 = sm[n - 1], y1 = sm[n], y2 = sm[n + 1], den = y0 - 2 * y1 + y2;
+      const off = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (y0 - y2) / den)) : 0;
+      cand.push({ phi: (n + 0.5 + off) * w, snr: y1, rgb: [x[0][n], x[1][n], x[2][n]] });
+    }
+    cand.sort((a, b) => b.snr - a.snr);
+    const out = [];
+    for (const c of cand) if (out.every(o => Math.abs(o.phi - c.phi) > sep)) out.push(c);
+    return out.slice(0, (opts && opts.max) || 4);
+  }
+
+  // ---------- stereo (doorway) ----------
+  // thL: angle at left jamb measured from +x (toward right jamb); thR: at right jamb from -x.
+  function triangulate(thL, thR, B) {
+    const cL = 1 / Math.tan(thL), cR = 1 / Math.tan(thR);
+    const z = B / (cL + cR); return { x: -B / 2 + z * cL, z };
+  }
+  // 1-sigma covariance of (x,z) for independent angle errors sL, sR (linearised)
+  function triCov(thL, thR, B, sL, sR) {
+    const h = 1e-6, p = triangulate(thL, thR, B);
+    const a = triangulate(thL + h, thR, B), b = triangulate(thL, thR + h, B);
+    const J = [[(a.x - p.x) / h, (b.x - p.x) / h], [(a.z - p.z) / h, (b.z - p.z) / h]];
+    const sxx = J[0][0] ** 2 * sL * sL + J[0][1] ** 2 * sR * sR;
+    const szz = J[1][0] ** 2 * sL * sL + J[1][1] ** 2 * sR * sR;
+    const sxz = J[0][0] * J[1][0] * sL * sL + J[0][1] * J[1][1] * sR * sR;
+    return { sxx, szz, sxz };
+  }
+
+  const api = { rng, dirOf, hitCircle, hitSeg, hiddenProfile, floorY, buildA, invert, buildG, applyG, findPeaks, triangulate, triCov };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PCore = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* Penumbra scenes: rooms, wall textures, cameras (shared by page and tests) */
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+  // wall texture: neutral plaster with a window, a painting and a plant (static -> subtracted away)
+  function plaster(u, w) {
+    const f = w.feat || [];
+    for (const q of f) if (u >= q.a && u <= q.b) return q.col;
+    return w.base || [0.6, 0.58, 0.56];
+  }
+  function cornerRoom() {
+    return {
+      W: 7, D: 5, H: 2.6, ceil: [0.7, 0.7, 0.72],
+      walls: [
+        { x1: 7, y1: 0, x2: 7, y2: 5, tex: plaster, base: [0.62, 0.6, 0.58], feat: [{ a: 0.18, b: 0.42, col: [1.35, 1.45, 1.6] }] }, // window (bright)
+        { x1: 7, y1: 5, x2: 0, y2: 5, tex: plaster, base: [0.6, 0.58, 0.56], feat: [{ a: 0.22, b: 0.36, col: [0.9, 0.45, 0.5] }, { a: 0.62, b: 0.7, col: [0.3, 0.5, 0.32] }] }
+      ]
+    };
+  }
+  function doorRoom(B) {
+    return {
+      H: 2.6, ceil: [0.7, 0.7, 0.72],
+      walls: [
+        { x1: -4.5, y1: 0, x2: -4.5, y2: 8, tex: plaster, base: [0.6, 0.58, 0.56] },
+        { x1: -4.5, y1: 8, x2: 4.5, y2: 8, tex: plaster, base: [0.6, 0.58, 0.56], feat: [{ a: 0.4, b: 0.6, col: [1.3, 1.4, 1.55] }] },
+        { x1: 4.5, y1: 8, x2: 4.5, y2: 0, tex: plaster, base: [0.6, 0.58, 0.56] }
+      ]
+    };
+  }
+  const cornerEdge = { x: 0, y: 0, w0: 0, s: 1, span: PI / 2 };           // block occupies x>0,y<0
+  function doorEdges(B) {
+    return {
+      L: { x: -B / 2, y: 0, w0: PI, s: -1, span: PI },                     // wall runs to -x
+      R: { x: B / 2, y: 0, w0: 0, s: 1, span: PI }                         // wall runs to +x
+    };
+  }
+  // photo-electrons collected per frame over the whole imaged floor patch (pixels used x full-well)
+  // and an excess-noise factor (compression, read noise). Per-sample photons = tot / (Ktheta*Kr).
+  const cameras = {
+    phone: { name: 'Phone', px: 4e5, well: 6000, f: 1.6 },
+    mirrorless: { name: 'Mirrorless', px: 1e6, well: 20000, f: 1.0 },
+    scientific: { name: 'Cooled sCMOS', px: 2e6, well: 30000, f: 1.0 }
+  };
+  for (const k in cameras) cameras[k].tot = cameras[k].px * cameras[k].well;
+  const api = { plaster, cornerRoom, doorRoom, cornerEdge, doorEdges, cameras };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PScene = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+(function () {
+'use strict';
+const C = window.PCore, S = window.PScene, PI = Math.PI, DEG = 180 / PI;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const R = C.rng(20261212);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------- settings ----------------
+const FR = [1, 2, 4, 8, 16, 32];
+const set = { cam: 'mirrorless', F: 1, smooth: Math.pow(10, -1.7), tau: 12, amb: 0.14, gain: Math.pow(10, 2.78), truth: true };
+const COLS = [[0.95, 0.32, 0.45], [0.3, 0.36, 0.95], [1.0, 0.74, 0.25], [0.35, 0.85, 0.7]];
+
+// ---------------- hero engine ----------------
+const Kt = 120, Kr = 14, N = 90, SUB = 720, ROWS = 260;
+const edge = S.cornerEdge, room = S.cornerRoom();
+const thetas = Float64Array.from({ length: Kt }, (_, k) => (k + 0.5) * edge.span / Kt);
+const A = C.buildA(thetas, edge.span, N);
+let Gs = C.buildG(A, Kt, N, set.smooth);
+const alb = new Float32Array(Kt * Kr);
+for (let k = 0; k < Kt; k++) for (let j = 0; j < Kr; j++) {
+  const th = thetas[k], r = 0.15 + j / Kr * 2.4, x = -r * Math.cos(th), y = -r * Math.sin(th);
+  const tile = ((Math.floor(x / 0.6) + Math.floor(y / 0.6)) & 1) ? 0.92 : 1.0;
+  alb[k * Kr + j] = tile * (0.94 + 0.08 * R());
+}
+const ybar = [new Float64Array(Kt * Kr), new Float64Array(Kt * Kr), new Float64Array(Kt * Kr)];
+const uNow = [new Float32Array(Kt * Kr), new Float32Array(Kt * Kr), new Float32Array(Kt * Kr)];
+const uDisp = [new Float32Array(Kt * Kr), new Float32Array(Kt * Kr), new Float32Array(Kt * Kr)];
+const yNow = new Float64Array(Kt); // luminance, radially averaged, albedo-free (for anatomy)
+const ring = []; for (let i = 0; i < 32; i++) ring.push([new Float64Array(Kt), new Float64Array(Kt), new Float64Array(Kt)]);
+let ringHead = 0, ringFill = 0, init = false;
+const z = [new Float64Array(Kt), new Float64Array(Kt), new Float64Array(Kt)];
+const x = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+const sig = new Float64Array(N);
+const Lb = [new Float64Array(N), new Float64Array(N), new Float64Array(N)], Lbar = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+const truthD = new Float64Array(N);
+const stBuf = new Float32Array(ROWS * N * 3); let stHead = 0;
+const stTruth = []; for (let i = 0; i < ROWS; i++) stTruth.push([]);
+let peaks = [], people = [], emptyY = null, simT = 0, sigmaS = 0, sigmaZ = 0;
+let dispScale = 0.01, hud = { sig: 0, err: 0, found: 0, total: 0, snr: 0 };
+
+function camNoise() { const c = S.cameras[set.cam]; return c.f / Math.sqrt(c.tot / (Kt * Kr)); }
+let emptyL = null;
+function refreshEmpty() {
+  const pe = C.hiddenProfile(edge, room, [], set.amb, SUB), per = SUB / N;
+  emptyY = C.floorY(pe, thetas);
+  emptyL = [0, 1, 2].map(c => Float64Array.from({ length: N }, (_, n) => { let s = 0; for (let i = 0; i < per; i++) s += pe.L[c][n * per + i]; return s / per; }));
+}
+
+function mkWalker(i, x0, y0, path) {
+  return { x: x0, y: y0, r: 0.22, col: COLS[i % COLS.length], tx: x0, ty: y0, v: 0.85 + 0.25 * R(), path: path || null, pi: 0, still: 0, stopAt: Infinity, drag: false, trail: [] };
+}
+function randTarget(p) { // keep wanderers within ~4.3 m of the corner, where a mirrorless camera tracks reliably
+  for (let i = 0; i < 50; i++) { const r = 1.3 + R() * 3.0, a = 0.12 + R() * 1.3, x = r * Math.cos(a), y = r * Math.sin(a); if (x > 0.5 && x < 6.5 && y > 0.5 && y < 4.5) { p.tx = x; p.ty = y; return; } }
+  p.tx = 2.5; p.ty = 2; }
+function moveWalkers(dt) {
+  for (const p of people) {
+    if (p.drag) { p.trail.push([p.x, p.y]); if (p.trail.length > 40) p.trail.shift(); continue; }
+    if (simT > p.stopAt) { p.still += dt; continue; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    if (d < 0.08) {
+      if (p.path) { p.pi = (p.pi + 1) % p.path.length; p.tx = p.path[p.pi][0]; p.ty = p.path[p.pi][1]; }
+      else randTarget(p);
+    } else { const s = Math.min(d, p.v * dt); p.x += dx / d * s; p.y += dy / d * s; }
+    if ((simT * 30 | 0) % 3 === 0) { p.trail.push([p.x, p.y]); if (p.trail.length > 40) p.trail.shift(); }
+  }
+}
+function trueBearings() {
+  return people.map(p => ({ phi: Math.atan2(p.y, p.x), col: p.col, p }));
+}
+
+function step(dt) {
+  simT += dt;
+  moveWalkers(dt);
+  const prof = C.hiddenProfile(edge, room, people, set.amb, SUB);
+  const Y = C.floorY(prof, thetas);
+  sigmaS = camNoise();
+  const a = Math.min(1, dt / set.tau), first = !init;
+  const zr = ring[ringHead];
+  for (let k = 0; k < Kt; k++) {
+    yNow[k] = (Y[0][k] + Y[1][k] + Y[2][k]) / 3;
+    for (let c = 0; c < 3; c++) {
+      let acc = 0; const Yk = Y[c][k];
+      for (let j = 0; j < Kr; j++) {
+        const m = k * Kr + j, y = alb[m] * Yk * (1 + sigmaS * R.gauss());
+        if (!init) ybar[c][m] = emptyY ? alb[m] * emptyY[c][k] : y;
+        const u = y / ybar[c][m] - 1; uNow[c][m] = u; uDisp[c][m] += (u - uDisp[c][m]) * 0.25; acc += u;
+        ybar[c][m] += (y - ybar[c][m]) * a;
+      }
+      zr[c][k] = acc / Kr;
+    }
+  }
+  init = true;
+  ringHead = (ringHead + 1) % 32; ringFill = Math.min(32, ringFill + 1);
+  const F = Math.min(set.F, ringFill);
+  for (let c = 0; c < 3; c++) { z[c].fill(0); for (let f = 0; f < F; f++) { const r = ring[(ringHead - 1 - f + 64) % 32][c]; for (let k = 0; k < Kt; k++) z[c][k] += r[k] / F; } C.applyG(Gs, z[c], x[c]); }
+  sigmaZ = sigmaS / Math.sqrt(Kr * F);
+  for (let n = 0; n < N; n++) sig[n] = Gs.gnorm[n] * sigmaZ;
+  peaks = C.findPeaks(x, sig, edge.span, { thr: 4.5, sepDeg: 7, max: 4 });
+  // truth: binned hidden radiance minus its running mean (same memory as the estimator)
+  const per = SUB / N;
+  for (let c = 0; c < 3; c++) for (let n = 0; n < N; n++) {
+    let s = 0; for (let i = 0; i < per; i++) s += prof.L[c][n * per + i]; s /= per;
+    Lb[c][n] = s; if (first) Lbar[c][n] = emptyL ? emptyL[c][n] : s;
+  }
+  for (let n = 0; n < N; n++) { truthD[n] = 0; for (let c = 0; c < 3; c++) { truthD[n] += (Lb[c][n] - Lbar[c][n]) / 3; Lbar[c][n] += (Lb[c][n] - Lbar[c][n]) * a; } }
+  // space-time row
+  stHead = (stHead + 1) % ROWS;
+  const o = stHead * N * 3; let mx = 0;
+  for (let n = 0; n < N; n++) for (let c = 0; c < 3; c++) { const v = x[c][n]; stBuf[o + n * 3 + c] = v; const av = Math.abs(v); if (av > mx) mx = av; }
+  const tb = trueBearings(); stTruth[stHead] = tb.map(t => [t.phi, t.col]);
+  let ms = 0; for (let n = 0; n < N; n++) ms = Math.max(ms, sig[n]);
+  dispScale += (Math.max(mx, 5 * ms) - dispScale) * 0.04;
+  // HUD stats
+  let errs = [], found = 0;
+  for (const t of tb) { const pk = peaks.find(q => Math.abs(q.phi - t.phi) < 7 / DEG); if (pk) { found++; errs.push((pk.phi - t.phi) * DEG); } }
+  let sg = 0; if (emptyY) for (let c = 0; c < 3; c++) for (let k = 0; k < Kt; k++) sg = Math.max(sg, Math.abs(Y[c][k] / emptyY[c][k] - 1));
+  hud.sigT = sg; hud.found = found; hud.total = people.length;
+  hud.errT = errs.length ? Math.sqrt(errs.reduce((s, e) => s + e * e, 0) / errs.length) : NaN;
+  hud.snr = peaks.length ? peaks[0].snr : 0;
+}
+
+// ---------------- presets ----------------
+const HINTS = {
+  two: 'Two walkers wander in the hidden room. Watch the striped fan on the floor turn as they move.',
+  cross: 'One walker near the corner, one far away, crossing in angle. The near one blocks more light, so her track is stronger; where they cross, the far one is briefly hidden behind her.',
+  still: 'One walker goes to the middle of the room and stops. Within a few seconds of memory she fades from the tracks: the corner sees change, not presence.',
+  window: 'A walker paces slowly across the line between the corner and the bright window. While she blocks the window the track flares; when she blocks only plaster it fades. Contrast, not presence, is what the floor measures.',
+  phone: 'A phone camera in dim light. The floor is now mostly noise. Raise frames averaged to 8 and watch the tracks come back, at the cost of smearing fast motion.',
+  three: 'Three walkers. Colour separates them: each shirt leaves its own tint in the tracks.'
+};
+function preset(name) {
+  people = [];
+  const sl = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('input')); };
+  let cam = 'mirrorless', F = 0, amb = 14, tau = 12;
+  if (name === 'two') { people.push(mkWalker(0, 1.8, 2.6), mkWalker(1, 3.4, 1.2)); }
+  if (name === 'three') { people.push(mkWalker(0, 1.8, 2.6), mkWalker(1, 3.4, 1.2), mkWalker(2, 1.2, 3.6)); }
+  if (name === 'cross') {
+    people.push(mkWalker(0, 1.0, 2.3, [[2.3, 0.5], [0.5, 2.3]]), mkWalker(1, 6.4, 0.8, [[6.4, 0.8], [1.6, 4.5]]));
+    people[0].v = 0.55; people[1].v = 0.9;
+    people.forEach(p => { p.tx = p.path[0][0]; p.ty = p.path[0][1]; });
+  }
+  if (name === 'still') { const p = mkWalker(2, 6.0, 4.2, [[3.6, 2.6]]); p.tx = 3.6; p.ty = 2.6; people.push(p); tau = 5; }
+  if (name === 'window') { const p = mkWalker(0, 2.4, 0.2, [[2.4, 1.25], [2.4, 0.2]]); p.tx = 2.4; p.ty = 1.25; p.v = 0.35; people.push(p); }
+  if (name === 'phone') { people.push(mkWalker(0, 2.2, 3.4), mkWalker(1, 5.2, 1.6)); cam = 'phone'; amb = 8; }
+  setCam(cam); sl('sF', F); sl('sA', amb); sl('sM', tau);
+  $('presetHint').textContent = HINTS[name];
+  document.querySelectorAll('#presets .pill').forEach(b => b.classList.toggle('on', b.dataset.p === name));
+  restart(name === 'still' ? 60 : 200);
+  if (name === 'still') people[0].stopAt = simT + 3.2;
+}
+function restart(pre) {
+  init = false; ringFill = 0; stBuf.fill(0); for (let i = 0; i < ROWS; i++) stTruth[i] = []; Lbar.forEach(a => a.fill(0));
+  refreshEmpty();
+  for (let i = 0; i < pre; i++) step(1 / 30);
+}
+function setCam(c) {
+  set.cam = c; document.querySelectorAll('#cams .pill[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  planDirty = true;
+}
+
+// ---------------- canvas helpers ----------------
+function fit(cv) {
+  const d = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  return { w, h, d, ctx: cv.getContext('2d') };
+}
+const rgb = (r, g, b, a) => `rgba(${clamp(r * 255, 0, 255) | 0},${clamp(g * 255, 0, 255) | 0},${clamp(b * 255, 0, 255) | 0},${a == null ? 1 : a})`;
+
+// ---------------- hero drawing ----------------
+const hero = $('hero');
+let view = null, probe = null, hoverFan = false;
+const FANR = 2.5;
+function heroView(w, h) {
+  const X0 = -3.3, X1 = 7.3, Y0 = -3.0, Y1 = 5.3;
+  const s = Math.min(w / (X1 - X0), h / (Y1 - Y0)) * 0.98;
+  const ox = (w - s * (X1 - X0)) / 2 - X0 * s, oy = (h + s * (Y1 - Y0)) / 2 + Y0 * s;
+  return { s, wx: X => ox + X * s, wy: Y => oy - Y * s, ix: px => (px - ox) / s, iy: py => (oy - py) / s, X0, X1, Y0, Y1 };
+}
+function drawHero() {
+  const { w, h, d, ctx } = fit(hero);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  const v = view = heroView(w, h), s = v.s, cx = v.wx(0), cy = v.wy(0);
+  ctx.fillStyle = '#081738'; ctx.fillRect(0, 0, w, h);
+  // hidden room floor
+  const g = ctx.createRadialGradient(v.wx(3.5), v.wy(2.5), 10, v.wx(3.5), v.wy(2.5), s * 6);
+  g.addColorStop(0, '#132c66'); g.addColorStop(1, '#0c1f4d');
+  ctx.fillStyle = g; ctx.fillRect(v.wx(0), v.wy(5), 7 * s, 5 * s);
+  ctx.strokeStyle = '#ffffff0a'; ctx.lineWidth = 1;
+  for (let i = 1; i < 7; i++) { ctx.beginPath(); ctx.moveTo(v.wx(i), v.wy(0)); ctx.lineTo(v.wx(i), v.wy(5)); ctx.stroke(); }
+  for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(v.wx(0), v.wy(i)); ctx.lineTo(v.wx(7), v.wy(i)); ctx.stroke(); }
+  // corridor (your side)
+  ctx.fillStyle = '#0a1c46'; ctx.fillRect(v.wx(-3.5), v.wy(5.5), 3.5 * s, 9 * s);
+  // visibility wedge from the probe floor point
+  const th = probe != null ? probe : (reduced ? 0.6 : 0.78 + 0.6 * Math.sin(simT * 0.45));
+  ctx.save(); ctx.beginPath(); ctx.rect(v.wx(0), v.wy(5), 7 * s, 5 * s); ctx.clip();
+  const wg = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 8);
+  wg.addColorStop(0, '#ffd9e455'); wg.addColorStop(1, '#ffd9e408');
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, s * 10, -PI / 2, -th, false); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // block (the wall that hides the room)
+  const bg = ctx.createLinearGradient(0, v.wy(0), 0, v.wy(-3.5));
+  bg.addColorStop(0, '#1d3a7a'); bg.addColorStop(1, '#10275c');
+  ctx.fillStyle = bg; ctx.fillRect(cx, cy, 7.4 * s, 3.5 * s);
+  ctx.save(); ctx.beginPath(); ctx.rect(cx, cy, 7.4 * s, 3.5 * s); ctx.clip(); ctx.strokeStyle = '#ffffff0d'; ctx.lineWidth = 1;
+  for (let i = -20; i < 40; i++) { ctx.beginPath(); ctx.moveTo(cx + i * 14, cy); ctx.lineTo(cx + i * 14 - 3.5 * s, cy + 3.5 * s); ctx.stroke(); } ctx.restore();
+  ctx.strokeStyle = '#dfe6ff55'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(v.wx(7.4), cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, v.wy(-3.5)); ctx.stroke();
+  // hidden room walls with their (static) texture
+  for (const wl of room.walls) {
+    const n = 40; for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, c = wl.tex(u, wl);
+      ctx.strokeStyle = rgb(c[0] * 0.75, c[1] * 0.75, c[2] * 0.8); ctx.lineWidth = Math.max(3, s * 0.12);
+      ctx.beginPath(); ctx.moveTo(v.wx(wl.x1 + (wl.x2 - wl.x1) * i / n), v.wy(wl.y1 + (wl.y2 - wl.y1) * i / n));
+      ctx.lineTo(v.wx(wl.x1 + (wl.x2 - wl.x1) * (i + 1) / n), v.wy(wl.y1 + (wl.y2 - wl.y1) * (i + 1) / n)); ctx.stroke();
+    }
+  }
+  // floor fan: amplified relative change, per colour
+  const base = [0.30, 0.33, 0.44], gain = set.gain * 0.5;
+  for (let k = 0; k < Kt; k++) {
+    const t0 = PI + k * edge.span / Kt, t1 = PI + (k + 1) * edge.span / Kt, c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+    for (let j = 0; j < Kr; j++) {
+      const m = k * Kr + j, r0 = (0.15 + j / Kr * (FANR - 0.15)), r1 = (0.15 + (j + 1) / Kr * (FANR - 0.15));
+      const a = alb[m], fade = 1 - 0.35 * j / Kr;
+      ctx.fillStyle = rgb((base[0] * a + gain * uDisp[0][m]) * fade, (base[1] * a + gain * uDisp[1][m]) * fade, (base[2] * a + gain * uDisp[2][m]) * fade);
+      ctx.beginPath(); ctx.moveTo(cx + c0 * r0 * s, cy - s0 * r0 * s); ctx.lineTo(cx + c0 * r1 * s, cy - s0 * r1 * s);
+      ctx.lineTo(cx + c1 * r1 * s, cy - s1 * r1 * s); ctx.lineTo(cx + c1 * r0 * s, cy - s1 * r0 * s); ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.strokeStyle = '#ffc9da88'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, FANR * s, PI / 2, PI, false); ctx.stroke();
+  // probe point + its sight line past the edge
+  const pr = 1.9, px = cx - Math.cos(th) * pr * s, py = cy + Math.sin(th) * pr * s;
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ffd9e4aa'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx + Math.cos(th) * s * 6, cy - Math.sin(th) * s * 6); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * PI); ctx.fill();
+  ctx.strokeStyle = '#e0527e'; ctx.lineWidth = 2; ctx.stroke();
+  // camera (you)
+  const kx = v.wx(-2.75), ky = v.wy(-2.6);
+  ctx.fillStyle = '#dfe6ff10'; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(v.wx(-FANR - 0.2), v.wy(0.1)); ctx.lineTo(v.wx(0.2), v.wy(-FANR - 0.2)); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#dfe6ff'; ctx.save(); ctx.translate(kx, ky); ctx.rotate(-PI / 4); ctx.fillRect(-11, -7, 18, 14); ctx.beginPath(); ctx.moveTo(7, -4); ctx.lineTo(14, -8); ctx.lineTo(14, 8); ctx.lineTo(7, 4); ctx.fill(); ctx.restore();
+  // walkers (truth) and trails
+  for (const p of people) {
+    for (let i = 0; i < p.trail.length; i++) { const t = p.trail[i]; ctx.fillStyle = rgb(p.col[0], p.col[1], p.col[2], 0.05 + 0.25 * i / p.trail.length); ctx.beginPath(); ctx.arc(v.wx(t[0]), v.wy(t[1]), 2, 0, 2 * PI); ctx.fill(); }
+    if (set.truth) { ctx.setLineDash([2, 5]); ctx.strokeStyle = '#ffffff40'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(v.wx(p.x), v.wy(p.y)); ctx.stroke(); ctx.setLineDash([]); }
+    const gx = v.wx(p.x), gy = v.wy(p.y), rr = Math.max(7, p.r * s);
+    const gl = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr * 3); gl.addColorStop(0, rgb(p.col[0], p.col[1], p.col[2], 0.45)); gl.addColorStop(1, rgb(p.col[0], p.col[1], p.col[2], 0));
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(gx, gy, rr * 3, 0, 2 * PI); ctx.fill();
+    ctx.fillStyle = rgb(p.col[0], p.col[1], p.col[2]); ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 2 * PI); ctx.fill();
+    ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (p.still > 0.5) { ctx.fillStyle = '#ffffffaa'; ctx.font = '500 11px Inter,Arial'; ctx.fillText('standing still ' + p.still.toFixed(0) + ' s', gx + rr + 6, gy + 4); }
+  }
+  // estimated bearings: beams from the edge
+  for (const pk of peaks) {
+    const m = Math.max(1e-12, Math.abs(pk.rgb[0]), Math.abs(pk.rgb[1]), Math.abs(pk.rgb[2]));
+    const col = [0.55 + 0.45 * pk.rgb[0] / m, 0.55 + 0.45 * pk.rgb[1] / m, 0.55 + 0.45 * pk.rgb[2] / m];
+    const ex = cx + Math.cos(pk.phi) * s * 8.5, ey = cy - Math.sin(pk.phi) * s * 8.5;
+    ctx.save(); ctx.beginPath(); ctx.rect(v.wx(0), v.wy(5), 7 * s, 5 * s); ctx.clip();
+    const bgr = ctx.createLinearGradient(cx, cy, ex, ey); bgr.addColorStop(0, rgb(col[0], col[1], col[2], 0.95)); bgr.addColorStop(1, rgb(col[0], col[1], col[2], 0));
+    ctx.strokeStyle = bgr; ctx.lineCap = 'round';
+    ctx.lineWidth = 12; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.lineWidth = 3; ctx.globalAlpha = 1; ctx.stroke(); ctx.restore();
+  }
+  // edge glow
+  const eg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22); eg.addColorStop(0, '#ffffffee'); eg.addColorStop(1, '#ffffff00');
+  ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 2 * PI); ctx.fill();
+  // labels
+  ctx.font = '500 ' + (w < 500 ? 10 : 12) + 'px Inter,Arial'; ctx.fillStyle = '#c9d3f5aa';
+  ctx.textAlign = 'right'; ctx.fillText('hidden room', v.wx(6.85), v.wy(4.6));
+  ctx.textAlign = 'center'; ctx.fillText('wall', v.wx(3.7), v.wy(-1.8));
+  ctx.textAlign = 'left'; ctx.fillText('floor the camera films', v.wx(-3.1), v.wy(0.35));
+  ctx.fillText('you', kx + 18, ky + 18);
+  ctx.textAlign = 'left';
+}
+
+// ---------------- space-time drawing ----------------
+const stc = $('st'), off = document.createElement('canvas'); off.width = N; off.height = ROWS;
+const offCtx = off.getContext('2d'), img = offCtx.createImageData(N, ROWS);
+function drawST() {
+  const { w, h, d, ctx } = fit(stc);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  const base = [0.24, 0.27, 0.40], k = 0.5 / Math.max(1e-9, dispScale);
+  for (let r = 0; r < ROWS; r++) {
+    const src = ((stHead - r) % ROWS + ROWS) % ROWS, o = src * N * 3;
+    for (let n = 0; n < N; n++) {
+      const di = (r * N + (N - 1 - n)) * 4; // 0° on the right, like the plan
+      img.data[di] = clamp((base[0] + k * stBuf[o + n * 3]) * 255, 0, 255);
+      img.data[di + 1] = clamp((base[1] + k * stBuf[o + n * 3 + 1]) * 255, 0, 255);
+      img.data[di + 2] = clamp((base[2] + k * stBuf[o + n * 3 + 2]) * 255, 0, 255);
+      img.data[di + 3] = 255;
+    }
+  }
+  offCtx.putImageData(img, 0, 0);
+  const pb = 22; // bottom axis
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, w, h - pb);
+  if (set.truth) {
+    for (let r = 0; r < ROWS; r += 4) {
+      const src = ((stHead - r) % ROWS + ROWS) % ROWS;
+      for (const t of stTruth[src]) { if (t[0] < 0 || t[0] > edge.span) continue; ctx.fillStyle = '#ffffffb0'; ctx.fillRect((1 - t[0] / edge.span) * w - 0.75, r / ROWS * (h - pb), 1.5, 1.6); }
+    }
+  }
+  ctx.fillStyle = '#0a1a40'; ctx.fillRect(0, h - pb, w, pb);
+  ctx.fillStyle = '#c9d3f5'; ctx.font = '500 11px Inter,Arial';
+  ctx.textAlign = 'left'; ctx.fillText('90°', 6, h - 7); ctx.textAlign = 'center'; ctx.fillText('45°', w / 2, h - 7); ctx.textAlign = 'right'; ctx.fillText('0° along the wall', w - 6, h - 7);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffffcc'; ctx.fillText('now', 8, 16);
+}
+
+// ---------------- anatomy ----------------
+function drawLine(cvId, series, opts) {
+  const cv = $(cvId); const { w, h, d, ctx } = fit(cv); ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.fillStyle = '#0b1f4b'; ctx.fillRect(0, 0, w, h);
+  let lo = Infinity, hi = -Infinity;
+  for (const s of series) for (const v of s.y) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (opts && opts.sym) { const m = Math.max(Math.abs(lo), Math.abs(hi)); lo = -m; hi = m; }
+  if (opts && opts.range) { lo = opts.range[0]; hi = opts.range[1]; }
+  const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const X = i => w - (i + 0.5) / series[0].y.length * w, Yp = v => h - (v - lo) / (hi - lo) * h;
+  if (lo < 0 && hi > 0) { ctx.strokeStyle = '#ffffff1f'; ctx.beginPath(); ctx.moveTo(0, Yp(0)); ctx.lineTo(w, Yp(0)); ctx.stroke(); }
+  for (const s of series) {
+    if (s.band) { ctx.fillStyle = s.band; ctx.beginPath(); s.y.forEach((v, i) => { const yy = Yp(v + s.e[i]); i ? ctx.lineTo(X(i), yy) : ctx.moveTo(X(i), yy); }); for (let i = s.y.length - 1; i >= 0; i--) ctx.lineTo(X(i), Yp(s.y[i] - s.e[i])); ctx.closePath(); ctx.fill(); continue; }
+    ctx.strokeStyle = s.c; ctx.lineWidth = s.lw || 1.6; ctx.beginPath();
+    s.y.forEach((v, i) => { const yy = Yp(v); i ? ctx.lineTo(X(i), yy) : ctx.moveTo(X(i), yy); }); ctx.stroke();
+  }
+  if (opts && opts.label) { ctx.fillStyle = '#c9d3f5'; ctx.font = '500 10.5px Inter,Arial'; ctx.textAlign = 'left'; ctx.fillText(opts.label, 8, 14); }
+}
+const CH = ['red', 'green', 'blue'];
+function drawAnatomy() {
+  // use the colour channel where the hidden change is largest right now
+  let bc = 0, bv = -1;
+  for (let c = 0; c < 3; c++) { let v = 0; for (let n = 0; n < N; n++) v += (Lb[c][n] - Lbar[c][n]) ** 2; if (v > bv) { bv = v; bc = c; } }
+  $('anCh').textContent = CH[bc];
+  const yraw = Array.from({ length: Kt }, (_, k) => { let s = 0; for (let j = 0; j < Kr; j++) s += uNow[bc][k * Kr + j] + 1; return s / Kr * (emptyY ? emptyY[bc][k] : 1) * 100; });
+  drawLine('a1', [{ y: yraw, c: '#dfe6ff' }], { label: 'brightness, % of visible light  (90° left, 0° right)' });
+  const zl = Array.from(z[bc], v => v * 1000);
+  drawLine('a2', [{ y: zl, c: '#ffc9da', lw: 2 }], { sym: true, label: 'relative change ×1000' });
+  const dth = edge.span / Kt, nd = zl.map((v, k) => k < Kt - 1 ? -(zl[k + 1] - v) / 1000 / dth : 0);
+  drawLine('a3', [{ y: nd, c: '#9aa6c9', lw: 1 }], { sym: true, label: 'finite-difference slope' });
+  const xl = Array.from(x[bc]), el = Array.from(sig, s => 2 * s);
+  const tr = Array.from({ length: N }, (_, n) => Lb[bc][n] - Lbar[bc][n]);
+  let m = 0; for (let n = 0; n < N; n++) m = Math.max(m, Math.abs(xl[n]) + el[n], Math.abs(tr[n]));
+  drawLine('a4', [{ y: xl, e: el, band: '#5b5bd655' }, { y: tr, c: '#e0527e', lw: 2.2 }, { y: xl, c: '#a9b4ff', lw: 2 }], { range: [-m, m], label: 'hidden radiance change: estimate vs truth' });
+}
+
+// ---------------- doorway (stereo) ----------------
+const door = { miss: 0, cam: 'mirrorless', F: 4, fixes: 0, tries: 0, map: null, mapAt: -99, B: 0.9, KtD: 120, ND: 120, auto: true, p: { x: 0.8, y: 2.4, r: 0.22, col: [0.16, 0.18, 0.34] }, cloud: [], vL: 0, vR: 0, est: null, drag: false, t: 0, thL: null, thR: null };
+let dTh, dA, dG, dRoom, dEdges, dY0;
+function doorSetup() {
+  dTh = Float64Array.from({ length: door.KtD }, (_, k) => (k + 0.5) * PI / door.KtD);
+  dA = dA || C.buildA(dTh, PI, door.ND);
+  dG = C.buildG(dA, door.KtD, door.ND, set.smooth);
+  dRoom = S.doorRoom(door.B); dEdges = S.doorEdges(door.B);
+  dY0 = { L: C.floorY(C.hiddenProfile(dEdges.L, dRoom, [], set.amb, SUB), dTh), R: C.floorY(C.hiddenProfile(dEdges.R, dRoom, [], set.amb, SUB), dTh) };
+  door.cloud = [];
+}
+function doorStep(dt) {
+  door.t += dt;
+  const p = door.p;
+  if (door.auto && !door.drag) { p.x = 2.2 * Math.sin(door.t * 0.23); p.y = 2.8 + 1.9 * Math.sin(door.t * 0.13 + 0.7); }
+  const cam = S.cameras[door.cam], sz = cam.f / Math.sqrt(cam.tot / door.KtD) / Math.sqrt(door.F);
+  const sg = Float64Array.from(dG.gnorm, g => g * sz);
+  const res = {};
+  for (const side of ['L', 'R']) {
+    const prof = C.hiddenProfile(dEdges[side], dRoom, [p], set.amb, SUB), Y = C.floorY(prof, dTh), Y0 = dY0[side];
+    const xs = [0, 1, 2].map(c => { const zz = new Float64Array(door.KtD); for (let k = 0; k < door.KtD; k++) zz[k] = Y[c][k] / Y0[c][k] - 1 + sz * R.gauss(); return C.applyG(dG, zz); });
+    const pk = C.findPeaks(xs, sg, PI, { thr: 4.5, max: 1 });
+    res[side] = { pk: pk[0] || null, zl: xs };
+  }
+  const tL = Math.atan2(p.y, p.x + door.B / 2), tR = Math.atan2(p.y, door.B / 2 - p.x);
+  door.trueL = tL; door.trueR = tR;
+  while (door.cloud.length && door.t - door.cloud[0][2] > 2) door.cloud.shift();
+  door.tries++;
+  if (res.L.pk && res.R.pk) {
+    door.fixes++; door.miss = 0;
+    const thL = PI - res.L.pk.phi, thR = PI - res.R.pk.phi;
+    door.thL = thL; door.thR = thR;
+    door.vL += ((thL - tL) ** 2 - door.vL) * 0.05; door.vR += ((thR - tR) ** 2 - door.vR) * 0.05;
+    const q = C.triangulate(thL, thR, door.B);
+    if (isFinite(q.x) && isFinite(q.z) && q.z > 0 && q.z < 20) { door.cloud.push([q.x, q.z, door.t]); if (door.cloud.length > 45) door.cloud.shift(); }
+  } else { door.thL = door.thR = null; door.miss++; }
+}
+const dcv = $('door'); let dView = null;
+function drawDoor() {
+  const { w, h, d, ctx } = fit(dcv); ctx.setTransform(d, 0, 0, d, 0, 0);
+  const X0 = -4.7, X1 = 4.7, Y0 = -1.6, Y1 = 8.3, s = Math.min(w / (X1 - X0), h / (Y1 - Y0)) * 0.96;
+  const ox = w / 2, oy = h - (h - s * (Y1 - Y0)) / 2 + Y0 * s;
+  const wx = X => ox + X * s, wy = Y => oy - Y * s; dView = { s, ix: px => (px - ox) / s, iy: py => (oy - py) / s };
+  ctx.fillStyle = '#081738'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#10265a'; ctx.fillRect(wx(-4.5), wy(8), 9 * s, 8 * s);
+  ctx.strokeStyle = '#ffffff0a'; for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(wx(-4.5), wy(i)); ctx.lineTo(wx(4.5), wy(i)); ctx.stroke(); }
+  // walls
+  ctx.strokeStyle = '#dfe6ff99'; ctx.lineWidth = 5; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(wx(-4.5), wy(0)); ctx.lineTo(wx(-door.B / 2), wy(0)); ctx.moveTo(wx(door.B / 2), wy(0)); ctx.lineTo(wx(4.5), wy(0)); ctx.stroke();
+  ctx.strokeStyle = '#9aa6c966'; ctx.lineWidth = 3; ctx.strokeRect(wx(-4.5), wy(8), 9 * s, 8 * s);
+  ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx(-0.9), wy(8)); ctx.lineTo(wx(0.9), wy(8)); ctx.stroke();
+  // floor fans below each jamb
+  for (const side of ['L', 'R']) {
+    const jx = side === 'L' ? -door.B / 2 : door.B / 2, fr = 0.9;
+    const fg = ctx.createRadialGradient(wx(jx), wy(0), 0, wx(jx), wy(0), fr * s);
+    fg.addColorStop(0, '#ffc9da66'); fg.addColorStop(1, '#ffc9da05');
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(wx(jx), wy(0)); ctx.arc(wx(jx), wy(0), fr * s, 0, PI, false); ctx.closePath(); ctx.fill();
+  }
+  const p = door.p;
+  const sL = Math.max(0.2 / DEG, Math.sqrt(door.vL) || 0), sR = Math.max(0.2 / DEG, Math.sqrt(door.vR) || 0);
+  // depth-error map: predicted 1σ depth error everywhere in the room for the measured bearing noise
+  if (frame - door.mapAt > 20) {
+    door.mapAt = frame; const nx = 46, ny = 40, mc = document.createElement('canvas'); mc.width = nx; mc.height = ny;
+    const mx = mc.getContext('2d'), im = mx.createImageData(nx, ny), sAvg = (sL + sR) / 2;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const X = -4.5 + (i + 0.5) / nx * 9, Y = 8 - (j + 0.5) / ny * 8;
+      const cv0 = C.triCov(Math.atan2(Y, X + door.B / 2), Math.atan2(Y, door.B / 2 - X), door.B, sAvg, sAvg);
+      const e = Math.sqrt(cv0.szz), t = clamp((Math.log10(e) + 2) / 3, 0, 1); // 1 cm .. 10 m
+      const o = (j * nx + i) * 4;
+      im.data[o] = 30 + 200 * t; im.data[o + 1] = 50 + 40 * t * (1 - t) * 4 - 30 * t; im.data[o + 2] = 120 + 40 * (1 - t); im.data[o + 3] = 120 + 90 * t;
+    }
+    mx.putImageData(im, 0, 0); door.map = mc;
+  }
+  if (door.map) { ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.75; ctx.drawImage(door.map, wx(-4.5), wy(8), 9 * s, 8 * s); ctx.globalAlpha = 1; }
+  ctx.font = '500 10.5px Inter,Arial'; ctx.fillStyle = '#ffd9e4'; ctx.textAlign = 'right';
+  ctx.fillText('redder = larger depth error', wx(4.35), wy(7.6));
+  ctx.textAlign = 'left'; ctx.fillStyle = '#ffffffcc';
+  for (const yy of [1.5, 3, 5, 7]) { const sA = (sL + sR) / 2, c0 = C.triCov(Math.atan2(yy, -3.6 + door.B / 2), Math.atan2(yy, door.B / 2 + 3.6), door.B, sA, sA), c1 = C.triCov(Math.atan2(yy, door.B / 2), Math.atan2(yy, door.B / 2), door.B, sA, sA);
+    const e = Math.sqrt(c1.szz); ctx.fillText('± ' + (e < 1 ? (e * 100).toFixed(0) + ' cm' : e.toFixed(1) + ' m'), wx(-4.3), wy(yy) + 4); ctx.fillStyle = '#ffffff22'; ctx.fillRect(wx(-4.5), wy(yy), 6, 1); ctx.fillStyle = '#ffffffcc'; }
+  const cv = C.triCov(door.trueL, door.trueR, door.B, sL, sR);
+  const tr = cv.sxx + cv.szz, det = cv.sxx * cv.szz - cv.sxz * cv.sxz, l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = Math.max(0, tr / 2 - Math.sqrt(Math.max(0, tr * tr / 4 - det)));
+  const ang = 0.5 * Math.atan2(2 * cv.sxz, cv.sxx - cv.szz);
+  door.sz = Math.sqrt(cv.szz); door.sx = Math.sqrt(cv.sxx);
+  ctx.save(); ctx.translate(wx(p.x), wy(p.y)); ctx.rotate(-ang);
+  ctx.strokeStyle = '#ffc9da'; ctx.lineWidth = 1.5; ctx.fillStyle = '#e0527e22';
+  ctx.beginPath(); ctx.ellipse(0, 0, Math.max(2, Math.sqrt(l1) * s), Math.max(2, Math.sqrt(l2) * s), 0, 0, 2 * PI); ctx.fill(); ctx.stroke(); ctx.restore();
+  // cloud
+  door.cloud.forEach((q, i) => { ctx.fillStyle = 'rgba(169,180,255,' + (0.15 + 0.7 * i / door.cloud.length) + ')'; ctx.beginPath(); ctx.arc(wx(q[0]), wy(q[1]), 2.2, 0, 2 * PI); ctx.fill(); });
+  // beams
+  if (door.thL != null) {
+    const L = 12, bx = -door.B / 2, rx = door.B / 2;
+    const beams = [[bx, Math.cos(door.thL), Math.sin(door.thL)], [rx, -Math.cos(door.thR), Math.sin(door.thR)]];
+    ctx.save(); ctx.beginPath(); ctx.rect(wx(-4.5), wy(8), 9 * s, 8 * s); ctx.clip();
+    for (const b of beams) {
+      const g = ctx.createLinearGradient(wx(b[0]), wy(0), wx(b[0] + b[1] * L), wy(b[2] * L)); g.addColorStop(0, '#ffd9e4ee'); g.addColorStop(1, '#ffd9e400');
+      ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx(b[0]), wy(0)); ctx.lineTo(wx(b[0] + b[1] * L), wy(b[2] * L)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // walker
+  const gx = wx(p.x), gy = wy(p.y);
+  const gl = ctx.createRadialGradient(gx, gy, 0, gx, gy, 26); gl.addColorStop(0, '#ffd9e4aa'); gl.addColorStop(1, '#e0527e00');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(gx, gy, 26, 0, 2 * PI); ctx.fill();
+  ctx.fillStyle = rgb(p.col[0], p.col[1], p.col[2]); ctx.beginPath(); ctx.arc(gx, gy, Math.max(7, p.r * s), 0, 2 * PI); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#c9d3f5aa'; ctx.font = '500 11px Inter,Arial'; ctx.textAlign = 'center';
+  ctx.fillText('doorway', wx(0), wy(-0.5)); ctx.fillText('two floor patches = two edge cameras', wx(0), wy(-1.1));
+  ctx.textAlign = 'left'; ctx.fillText('hidden room', wx(-4.3), wy(7.6));
+  if (door.miss > 12) { ctx.fillStyle = '#ffd9e4'; ctx.textAlign = 'center'; ctx.font = '500 12px Inter,Arial'; ctx.fillText('no fix this frame: too faint for this camera', gx, gy - 22); }
+  $('dZ').textContent = door.sz < 10 ? door.sz.toFixed(2) + ' m' : '> 10 m';
+  $('dX').textContent = door.sx.toFixed(2) + ' m';
+  $('dD').textContent = Math.hypot(p.x, p.y).toFixed(1) + ' m';
+  $('dS').textContent = (Math.sqrt((door.vL + door.vR) / 2) * DEG).toFixed(1) + '°';
+}
+
+// ---------------- planner ----------------
+let planDirty = true, planAnim = null, planCur = null;
+const PLAN_D = Array.from({ length: 40 }, (_, i) => Math.pow(10, i / 39 * Math.log10(40)));
+const bigRoom = { H: 2.6, ceil: [0.7, 0.7, 0.72], walls: [{ x1: 90, y1: 0, x2: 90, y2: 90, tex: () => [0.6, 0.6, 0.6] }, { x1: 90, y1: 90, x2: 0, y2: 90, tex: () => [0.6, 0.6, 0.6] }] };
+let planF = 1, planC = 0.45;
+function planCompute() {
+  const P0 = C.floorY(C.hiddenProfile(edge, bigRoom, [], set.amb, SUB), thetas);
+  const out = {};
+  const sigs = {};
+  for (const k in S.cameras) { const cam = S.cameras[k]; sigs[k] = cam.f / Math.sqrt(cam.tot / Kt) / Math.sqrt(planF); }
+  const amps = PLAN_D.map(dd => {
+    const a = PI / 4, p = { x: dd * Math.cos(a), y: dd * Math.sin(a), r: 0.22, col: [0.6 * (1 - planC), 0.6 * (1 - planC), 0.6 * (1 - planC)] };
+    const Y1 = C.floorY(C.hiddenProfile(edge, bigRoom, [p], set.amb, SUB), thetas);
+    const zz = Float64Array.from(Y1[0], (v, k) => v / P0[0][k] - 1), xx = C.applyG(Gs, zz);
+    let best = 0; for (let n = 0; n < N; n++) best = Math.max(best, Math.abs(xx[n]) / Gs.gnorm[n]);
+    return best;
+  });
+  for (const k in S.cameras) out[k] = amps.map(a => Math.sqrt(3) * a / sigs[k]);
+  return out;
+}
+function rangeOf(arr) {
+  for (let i = 0; i < arr.length - 1; i++) if (arr[i] >= 4.5 && arr[i + 1] < 4.5) { const f = (arr[i] - 4.5) / (arr[i] - arr[i + 1]); return PLAN_D[i] + f * (PLAN_D[i + 1] - PLAN_D[i]); }
+  return arr[0] < 4.5 ? 0 : Infinity;
+}
+const PC = { phone: '#e0527e', mirrorless: '#8a7cf0', scientific: '#5b5bd6' };
+function planDraw(data) {
+  const el = $('plan'), W = el.clientWidth, H = el.clientHeight, m = { l: 46, r: 14, t: 12, b: 34 };
+  const lx = dd => m.l + Math.log10(dd) / Math.log10(40) * (W - m.l - m.r), ly = v => { const lv = Math.log10(clamp(v, 0.3, 1000)); return m.t + (1 - (lv - Math.log10(0.3)) / (3 - Math.log10(0.3))) * (H - m.t - m.b); };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Signal-to-noise ratio versus distance for three cameras">`;
+  for (const v of [1, 3, 10, 30, 100, 300, 1000]) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${ly(v)}" y2="${ly(v)}" stroke="#0b1f4b14"/><text x="${m.l - 8}" y="${ly(v) + 4}" text-anchor="end" font-size="11" fill="#42537e">${v}</text>`;
+  for (const dd of [1, 2, 5, 10, 20, 40]) svg += `<text x="${lx(dd)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#42537e">${dd} m</text>`;
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${ly(4.5)}" y2="${ly(4.5)}" stroke="#0b1f4b66" stroke-dasharray="5 4"/><text x="${W - m.r}" y="${ly(4.5) - 6}" text-anchor="end" font-size="11" fill="#0b1f4b">tracker threshold 4.5</text>`;
+  for (const k in data) {
+    const pts = data[k].map((v, i) => `${lx(PLAN_D[i]).toFixed(1)},${ly(v).toFixed(1)}`).join(' ');
+    svg += `<polyline points="${pts}" fill="none" stroke="${PC[k]}" stroke-width="3" stroke-linejoin="round"/>`;
+    const r = rangeOf(data[k]); if (r > 1 && r < 40) svg += `<circle cx="${lx(r)}" cy="${ly(4.5)}" r="6" fill="#fff" stroke="${PC[k]}" stroke-width="3"/>`;
+  }
+  svg += `<text x="${m.l + 4}" y="${m.t + 12}" font-size="11" fill="#42537e">signal-to-noise ratio (log) vs distance (log)</text></svg>`;
+  el.innerHTML = svg;
+}
+let lastRanges = {};
+function planUpdate() {
+  const target = planCompute();
+  const from = planCur || target, t0 = performance.now();
+  planAnim = tt => {
+    const f = reduced ? 1 : clamp((tt - t0) / 450, 0, 1), e = 1 - Math.pow(1 - f, 3);
+    const cur = {}; for (const k in target) cur[k] = target[k].map((v, i) => Math.exp(Math.log(from[k][i]) * (1 - e) + Math.log(v) * e));
+    planDraw(cur); planCur = cur; if (f >= 1) planAnim = null;
+  };
+  let html = '';
+  for (const k in target) {
+    const r = rangeOf(target[k]); lastRanges[k] = r;
+    html += `<div class="stat"><small>${S.cameras[k].name}</small><strong style="color:${PC[k]}">${r === Infinity ? '> 40 m' : r === 0 ? 'none' : r.toFixed(1) + ' m'}</strong><span>tracked out to</span></div>`;
+  }
+  html += `<div class="stat"><small>Signal at 3 m</small><strong>${(planSignal(3) * 100).toFixed(3)}%</strong><span>of floor brightness</span></div>`;
+  $('ranges').innerHTML = html;
+  const best = Object.keys(target).filter(k => lastRanges[k] > 0);
+  $('planVerdict').textContent = best.length
+    ? `With ${planF} frame${planF > 1 ? 's' : ''} averaged and ${Math.round(planC * 100)}% clothing contrast, a ${S.cameras[best[0]].name.toLowerCase()} already tracks a walker to ${fmtR(lastRanges[best[0]])}. Far away the floor signal falls as 1/d³, so each doubling of range costs 16 to 64 times more light.`
+    : 'At this contrast nobody is tracked: the walker blends into the wall.';
+}
+function fmtR(r) { return r === Infinity ? 'beyond 40 m' : r.toFixed(1) + ' m'; }
+function planSignal(dd) {
+  const P0 = C.floorY(C.hiddenProfile(edge, bigRoom, [], set.amb, SUB), [0.001]);
+  const p = { x: dd * Math.SQRT1_2, y: dd * Math.SQRT1_2, r: 0.22, col: [0.6 * (1 - planC), 0.6 * (1 - planC), 0.6 * (1 - planC)] };
+  const P1 = C.floorY(C.hiddenProfile(edge, bigRoom, [p], set.amb, SUB), [0.001]);
+  return Math.abs(P1[0][0] / P0[0][0] - 1);
+}
+
+// ---------------- UI wiring ----------------
+let gDirty = false, ambDirty = false;
+function bind(id, out, fn) { const el = $(id); el.addEventListener('input', () => { $(out).textContent = fn(+el.value); }); $(out).textContent = fn(+el.value); }
+bind('sF', 'vF', v => { set.F = FR[v]; return FR[v]; });
+bind('sS', 'vS', v => { set.smooth = Math.pow(10, v); gDirty = true; return set.smooth < 0.01 ? set.smooth.toExponential(0) : set.smooth.toFixed(set.smooth < 0.1 ? 3 : 2); });
+bind('sM', 'vM', v => { set.tau = v; return v + ' s'; });
+bind('sA', 'vA', v => { set.amb = v / 100; ambDirty = true; return v.toFixed(1) + '%'; });
+bind('sG', 'vG', v => { set.gain = Math.pow(10, v); return '×' + Math.round(set.gain); });
+bind('sB', 'vB', v => { door.B = v; doorSetup(); return v.toFixed(2) + ' m'; });
+bind('sC', 'vC', v => { planC = v / 100; planDirty = true; return v + '%'; });
+bind('sF2', 'vF2', v => { planF = FR[v]; planDirty = true; return FR[v]; });
+document.querySelectorAll('#presets .pill').forEach(b => b.addEventListener('click', () => preset(b.dataset.p)));
+document.querySelectorAll('#cams .pill[data-c]').forEach(b => b.addEventListener('click', () => setCam(b.dataset.c)));
+$('addW').addEventListener('click', () => { if (people.length < 4) { const p = mkWalker(people.length, 1 + R() * 5, 1 + R() * 3); randTarget(p); people.push(p); } });
+$('remW').addEventListener('click', () => { people.pop(); });
+$('truthT').addEventListener('click', e => { set.truth = !set.truth; e.currentTarget.classList.toggle('on', set.truth); });
+document.querySelectorAll('#dcams .pill').forEach(b => b.addEventListener('click', () => { door.cam = b.dataset.c; door.F = +b.dataset.f; door.cloud = []; door.vL = door.vR = 0; document.querySelectorAll('#dcams .pill').forEach(q => q.classList.toggle('on', q === b)); }));
+$('doorAuto').addEventListener('click', e => { door.auto = !door.auto; e.currentTarget.classList.toggle('on', door.auto); });
+$('copyPlan').addEventListener('click', e => {
+  const txt = `Penumbra corner-camera planner\nContrast ${Math.round(planC * 100)}%, frames averaged ${planF}, hidden-room light ${(set.amb * 100).toFixed(1)}%\n` +
+    Object.keys(lastRanges).map(k => `${S.cameras[k].name}: tracked to ${lastRanges[k] === 0 ? 'none' : fmtR(lastRanges[k])}`).join('\n') + '\nModel: flatland corner camera after Bouman et al., ICCV 2017; synthetic camera budgets.';
+  const done = () => { e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy this result', 1500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => fallback(txt, done)); else fallback(txt, done);
+});
+function fallback(t, done) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) { } ta.remove(); done(); }
+
+// hero pointer: drag walkers, tap room to send one, hover fan to probe
+let dragP = null;
+function heroXY(e) { const r = hero.getBoundingClientRect(); return { X: view.ix(e.clientX - r.left), Y: view.iy(e.clientY - r.top) }; }
+hero.addEventListener('pointerdown', e => {
+  if (!view) return; const { X, Y } = heroXY(e);
+  let best = null, bd = 0.7; for (const p of people) { const d = Math.hypot(p.x - X, p.y - Y); if (d < bd) { bd = d; best = p; } }
+  if (best) { dragP = best; best.drag = true; best.stopAt = Infinity; best.still = 0; hero.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+  if (X > 0.2 && X < 6.8 && Y > 0.2 && Y < 4.8 && people.length) {
+    let nb = people[0], nd = 1e9; for (const p of people) { const d = Math.hypot(p.x - X, p.y - Y); if (d < nd) { nd = d; nb = p; } }
+    nb.path = [[X, Y]]; nb.pi = 0; nb.tx = X; nb.ty = Y; nb.stopAt = Infinity; nb.still = 0;
+  }
+});
+hero.addEventListener('pointermove', e => {
+  if (!view) return; const { X, Y } = heroXY(e);
+  if (dragP) { dragP.x = clamp(X, 0.3, 6.7); dragP.y = clamp(Y, 0.3, 4.7); dragP.tx = dragP.x; dragP.ty = dragP.y; return; }
+  const r = Math.hypot(X, Y); probe = (X < 0 && Y < 0 && r < FANR + 0.3) ? Math.atan2(-Y, -X) : null;
+});
+const endDrag = () => { if (dragP) { dragP.drag = false; if (!dragP.path || dragP.path.length < 2) { dragP.path = null; randTarget(dragP); } dragP = null; } };
+hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', endDrag);
+hero.addEventListener('pointerleave', () => { probe = null; });
+dcv.addEventListener('pointerdown', e => { if (!dView) return; const r = dcv.getBoundingClientRect(), X = dView.ix(e.clientX - r.left), Y = dView.iy(e.clientY - r.top); if (Math.hypot(X - door.p.x, Y - door.p.y) < 0.8) { door.drag = true; dcv.setPointerCapture(e.pointerId); e.preventDefault(); } });
+dcv.addEventListener('pointermove', e => { if (!door.drag) return; const r = dcv.getBoundingClientRect(); door.p.x = clamp(dView.ix(e.clientX - r.left), -4.1, 4.1); door.p.y = clamp(dView.iy(e.clientY - r.top), 0.5, 7.6); });
+const dEnd = () => { if (door.drag) { door.drag = false; door.auto = false; $('doorAuto').classList.remove('on'); } };
+dcv.addEventListener('pointerup', dEnd); dcv.addEventListener('pointercancel', dEnd);
+
+// ---------------- HUD ----------------
+function hudUpdate() {
+  hud.sig = hud.sig + ((hud.sigT || 0) - hud.sig) * 0.12;
+  $('hSig').textContent = (hud.sig * 100).toFixed(3) + '%';
+  $('hFound').textContent = hud.found + ' / ' + hud.total;
+  if (isFinite(hud.errT)) { hud.err = hud.err ? hud.err + (hud.errT - hud.err) * 0.08 : hud.errT; $('hErr').textContent = hud.err.toFixed(1) + '°'; } else $('hErr').textContent = '–';
+  $('rNoise').textContent = (sigmaS * 100).toFixed(sigmaS < 1e-3 ? 3 : 2) + '%';
+  $('rSnr').textContent = hud.snr ? hud.snr.toFixed(1) : '–';
+  $('rMem').textContent = set.tau + ' s';
+  const still = people.find(p => p.still > 1);
+  let t, msg;
+  if (!people.length) { t = 'Empty room'; msg = 'Nothing changes, so nothing is reported. Add a walker.'; }
+  else if (still && hud.found < hud.total) { t = 'A walker has faded into the background'; msg = `She has been still for ${still.still.toFixed(0)} s, longer than the ${set.tau} s memory. Drag her and she reappears.`; }
+  else if (still) { t = 'Still visible, but fading'; msg = `The running average is absorbing a walker who stopped ${still.still.toFixed(0)} s ago.`; }
+  else if (hud.found === hud.total) { t = `Tracking ${hud.found} of ${hud.total}`; msg = `Every bearing comes from floor pixels alone, best SNR ${hud.snr.toFixed(1)}.`; }
+  else if (hud.found > 0) { t = `Tracking ${hud.found} of ${hud.total}`; msg = 'Someone is too far, too low in contrast, or hidden behind another walker.'; }
+  else { t = 'Noise wins'; msg = 'Average more frames, raise the hidden light, or use a better camera.'; }
+  $('verdict').innerHTML = `<strong>${t}</strong>${msg}`;
+}
+
+// ---------------- main loop ----------------
+let last = performance.now(), frame = 0, visible = true;
+const io = new IntersectionObserver(es => es.forEach(en => { en.target._vis = en.isIntersecting; }), { rootMargin: '100px' });
+[$('stage'), dcv, $('a1')].forEach(el => { el._vis = true; io.observe(el); });
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t; frame++;
+  if (gDirty) { Gs = C.buildG(A, Kt, N, set.smooth); doorSetup(); gDirty = false; planDirty = true; }
+  if (ambDirty) { refreshEmpty(); doorSetup(); ambDirty = false; planDirty = true; }
+  step(dt > 0 ? dt : 1 / 60);
+  if ($('stage')._vis) { drawHero(); drawST(); if (frame % 4 === 0) hudUpdate(); }
+  if (($('a1')._vis && frame % 3 === 0) || frame % 30 === 1) drawAnatomy();
+  if (dcv._vis || frame % 30 === 1) { doorStep(dt > 0 ? dt : 1 / 60); drawDoor(); }
+  if (planDirty) { planDirty = false; planUpdate(); }
+  if (planAnim) planAnim(t);
+  requestAnimationFrame(loop);
+}
+doorSetup();
+preset('two');
+window.addEventListener('resize', () => { if (planCur) planDraw(planCur); });
+requestAnimationFrame(loop);
+window.__pen = { door, set, peaks: () => peaks, people: () => people, hud, dbg: () => { const o = []; for (let k = 0; k < Kt; k += 4) { let s = 0; for (let j = 0; j < Kr; j++) s += ybar[1][k * Kr + j] / (alb[k * Kr + j] * emptyY[1][k]) - 1; o.push(+(s / Kr * 1e4).toFixed(1)); } return o; } };
+})();
+
+</script>
+</body>
+</html>
+
+</body></html>

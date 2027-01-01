@@ -1,0 +1,702 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Silent Shock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, aviation science made tangible
+   IDEA the atmosphere as a lens: a supersonic shock bends back up before it reaches the ground
+   PICTURE live 3D shock-ray bundle under a jet, orbitable, plus a draggable "your ground speed vs the fastest sound below" diagnostic
+   COLOUR his website: #fff7f9 ground, navy ink, rose / indigo / peach / lavender
+   TYPE Inter 200-700
+   LAYOUT header; dark stage (scene left, diagnostic + verdict right); controls; story; deeper views; how it works */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#2f8f63;
+--sSoft:#c9d3f5;--sPink:#ffc9da;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:32px 20px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:26px;gap:16px}}
+.eyebrow{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:.95;margin:.18em 0 .2em;font-weight:200;letter-spacing:-.05em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:650px}
+.thesis{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:470px;justify-self:end}
+.thesis b{display:block;font-size:1.18rem;font-weight:300;color:var(--ink);margin-bottom:6px;line-height:1.35}
+@media(max-width:860px){.thesis{justify-self:start}}
+@media(max-width:600px){.thesis{display:none}.promise{font-size:1rem}header{padding-bottom:14px}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);color:#fff}
+@media(max-width:980px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0}
+#cv{display:block;width:100%;height:600px;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+@media(max-width:700px){#cv{height:400px}}
+.badge{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:calc(100% - 32px)}
+.state{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;border-radius:99px;padding:6px 13px;background:#ffffff14;border:1px solid #ffffff26;width:max-content;max-width:100%;transition:background .4s,border-color .4s}
+.state i{width:9px;height:9px;border-radius:50%;background:#a99cff;box-shadow:0 0 12px #a99cff}
+.state.boom{background:#e0527e40;border-color:#ff9dbb88}.state.boom i{background:#ff6f9a;box-shadow:0 0 14px #ff6f9a}
+.state small{font-weight:400;color:var(--sSoft)}
+.hintbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:.74rem;color:var(--sSoft);background:#ffffff10;border:1px solid #ffffff1c;border-radius:99px;padding:5px 14px;pointer-events:none;white-space:nowrap}
+@media(max-width:620px){.hintbar{font-size:.66rem;white-space:normal;width:calc(100% - 24px);text-align:center;border-radius:14px}}
+.panel{padding:18px 20px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:980px){.panel{border-left:0;border-top:1px solid #ffffff14}}
+.verdict{border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#e0527e44,#8a7cf022);border:1px solid #ffc9da66}
+.verdict small{font-size:.74rem;color:var(--sPink)}
+.verdict strong{display:block;font-size:3.1rem;font-weight:200;letter-spacing:-.04em;line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.verdict p{margin:0;font-size:.82rem;color:var(--sSoft);line-height:1.45}
+.diag{position:relative;height:250px;min-width:0}
+.stage,.strip,.fig{-webkit-user-select:none;user-select:none}
+.diag svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.dtitle{font-size:.78rem;color:var(--sSoft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dtitle b{color:#fff;font-weight:500}
+.statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:8px 12px;min-width:0}
+.stat strong{display:block;font-size:1.35rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--sSoft);font-size:.7rem;display:block;line-height:1.3}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.72rem;color:var(--sSoft)}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.8rem;font-weight:500;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{font-size:1.15rem;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.76rem;color:var(--soft);margin-top:4px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets{margin-top:12px}
+.presets .card{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 20px}
+.presets .card > span{font-size:.82rem;color:var(--soft);font-weight:500}
+.presets .pills{margin-top:0}
+#presetNote{flex-basis:100%;font-size:.82rem;color:var(--soft);margin:0}
+.draw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.draw{grid-template-columns:1fr}}
+.strip{position:relative;height:210px}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+
+section{padding-top:64px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.fig{position:relative;height:330px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.story{max-width:880px}
+.story p{margin:0 0 14px;font-size:1.04rem;line-height:1.75}
+.story em{font-style:normal;font-weight:600;color:var(--rose)}
+.story strong{font-weight:600;color:var(--indigo)}
+.rule{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:760px){.rule{grid-template-columns:1fr}}
+.rule div{border:1px solid var(--line);border-radius:20px;padding:12px 16px;background:#ffffff80}
+.rule b{display:block;font-size:1.9rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rule span{font-size:.82rem;color:var(--soft)}
+.saw ul{margin:0;padding-left:18px}.saw li{margin:6px 0;color:var(--soft)}.saw li b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.83rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:pre}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.okc{color:var(--good);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink);font-size:.8rem}
+td{color:var(--soft)}td:first-child{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+td a{color:var(--indigo)}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font:inherit;font-size:.84rem;cursor:pointer;font-weight:500}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#copyOut{font-size:.8rem;color:var(--soft);margin-left:10px}
+svg text{font-family:Inter,Arial,sans-serif}
+.ax{font-size:11px;fill:var(--soft)}
+.dk .ax{fill:#c9d3f5}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding-block:56px 40px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">AI developed tools · Aviation and acoustics</div>
+    <h1>Supersonic, <b>and not a sound</b></h1>
+    <p class="promise">Every glowing line below is a piece of a sonic boom leaving a jet. Watch the warm, fast air near the ground bend most of them back into the sky. Drag the jet's ground speed, draw your own temperature and wind, and find the fastest speed nobody below will hear.</p>
+  </div>
+  <div class="thesis"><b>Your Mach number does not decide the boom. Your ground speed against the fastest sound speed beneath you does.</b>This is Mach cutoff: the physics behind Boom's quiet XB-1 runs, and soon a question every supersonic flight plan has to answer.</div>
+</header>
+
+<div class="stage">
+  <div class="scene">
+    <canvas id="cv" aria-label="3D view of shock rays leaving a supersonic aircraft, coloured by whether they reach the ground"></canvas>
+    <div class="badge"><span class="state" id="state"><i></i><span id="stateTxt">Silent</span></span><span class="state" style="font-weight:400"><small id="cond">ISA · calm</small></span></div>
+    <div class="hintbar" id="hintbar">Drag to orbit · the rose rays reach the ground, the violet ones turn back up</div>
+  </div>
+  <div class="panel">
+    <div class="verdict"><small>Fastest quiet speed here</small><strong id="vMc">M 1.149</strong><p id="vTxt">Below this Mach number every shock ray turns around before the ground.</p></div>
+    <div class="dtitle"><span>Sound speed felt by the shock vs your <b>ground speed</b></span><span>drag the blue line</span></div>
+    <div class="diag dk"><svg id="diag"></svg></div>
+    <div class="statrow">
+      <div class="stat"><strong id="sTurn">2.1 km</strong><small>lowest point a shock reaches</small></div>
+      <div class="stat"><strong id="sWide">0 km</strong><small>boom carpet width</small></div>
+      <div class="stat"><strong id="sDelay">–</strong><small>boom arrives after flyover</small></div>
+    </div>
+    <div class="key"><span><i style="background:#ff6f9a"></i>reaches ground</span><span><i style="background:#a99cff"></i>refracted back up</span><span><i style="background:#f0954a"></i>sound speed c</span><span><i style="background:#ff9dbb"></i>c + wind along track</span></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="card"><div class="lbl">Mach number<b id="lM">1.122</b></div><input type="range" id="rM" min="1.01" max="2.2" step="0.001" value="1.122" aria-label="Mach number"><div class="hint" id="hM">Air-relative. Ground speed 1,180 km/h.</div></div>
+  <div class="card"><div class="lbl">Flight altitude<b id="lH">35,290 ft</b></div><input type="range" id="rH" min="25000" max="60000" step="10" value="35290" aria-label="Flight altitude"><div class="hint">Higher air is colder, so the same ground speed is a bigger Mach number.</div></div>
+  <div class="card"><div class="lbl">Heading<b id="lP">090°</b></div><input type="range" id="rP" min="0" max="359" step="1" value="90" aria-label="Heading"><div class="hint">The wind in the drawing blows toward 090° (east).</div></div>
+  <div class="card"><div class="lbl">Ground must stay quiet up to<b id="lG">0 ft</b></div><div class="pills"><button class="pill on" data-g="0">Ground</button><button class="pill" data-g="1524">5,000 ft buffer</button></div><div class="hint">DLR used a 5,000 ft buffer above the ground as a safety margin.</div></div>
+</div>
+<div class="presets"><div class="card"><span>Try</span><div class="pills" id="presets"></div><p id="presetNote"></p></div></div>
+<div class="draw">
+  <div class="card"><div class="lbl">Draw the temperature profile (K)<b id="tLbl">ISA</b></div><div class="strip"><svg id="stT"></svg></div><div class="hint">Drag across the plot to reshape the air. Warm air carries sound faster.</div></div>
+  <div class="card"><div class="lbl">Draw the wind (m/s toward 090°)<b id="wLbl">calm</b></div><div class="strip"><svg id="stW"></svg></div><div class="hint">Right of the centre line blows east. A jet stream near 11 km is the classic case.</div></div>
+</div>
+
+<section>
+  <h2>The idea <b>behind it</b></h2>
+  <div class="story">
+    <p>A shock wave is just sound, so it follows the same rule as light in a lens: it bends toward the slower medium. In a normal atmosphere the air is <em>warm and fast near the ground</em> and <strong>cold and slow at altitude</strong>. A shock that leaves a jet at 35,000 ft heads down into ever faster air, tilts more and more horizontal, and if the air below gets fast enough it turns around and goes back up.</p>
+    <p>The surprise is how simple the test is. Along the track, the shock's footprint slides over the ground exactly at the jet's ground speed. It can only exist where that footprint speed is faster than the local sound speed plus wind. So the boom reaches the ground only if <em>ground speed &gt; the fastest (sound speed + wind) anywhere below the jet</em>. Mach 1.12 at 35,000 ft is supersonic up there, yet subsonic compared with the warm air at sea level.</p>
+  </div>
+  <div class="rule">
+    <div><b id="r1">1,180 km/h</b><span>your ground speed now</span></div>
+    <div><b id="r2">1,225 km/h</b><span>fastest sound + wind below you</span></div>
+    <div><b id="r3">silent</b><span id="r3s">the gap decides it</span></div>
+  </div>
+</section>
+
+<section class="saw">
+  <h2>What you <b>just saw</b></h2>
+  <div class="g2">
+    <div class="card"><ul id="sawList"></ul></div>
+    <div class="card"><h3>Why it matters now</h3><p>The FAA's July 2026 proposal would allow supersonic flight over US land if no boom overpressure above 0.11 psf reaches the surface, shown by measurement or modelling. A Mach cutoff boom that never arrives is the simplest way to meet that. The catch: cutoff Mach moves with temperature and wind, so the quiet speed has to be planned from the forecast, flight by flight, heading by heading.</p><p>DLR's study of real atmospheres found mean cutoff near Mach 1.11, about 1.06 to 1.10 eastbound with the jet stream and 1.14 to 1.17 westbound against it.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Deeper <b>views</b></h2>
+  <p class="sub">Each view is recomputed from the atmosphere you drew, in a background worker that bisects the cutoff Mach over 37 shock azimuths.</p>
+  <div class="g2">
+    <div class="card"><h3 id="polT">Quiet speed by heading</h3><p>Cutoff Mach for every heading at your altitude. Click to fly that heading.</p><div class="fig"><svg id="pol"></svg></div><div class="legend"><span><i style="background:var(--indigo)"></i>cutoff Mach</span><span><i style="background:var(--rose)"></i>your Mach</span></div></div>
+    <div class="card"><h3 id="altT">Quiet speed by altitude</h3><p>How fast you may go at each flight level before the boom lands. Click to change altitude.</p><div class="fig"><svg id="alt"></svg></div><div class="legend"><span><i style="background:var(--indigo)"></i>cutoff Mach</span><span><i style="background:var(--rose)"></i>you</span></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3 id="carT">The footprint on the ground</h3><p>Where each ray lands relative to the jet, seen from above, coloured by how many seconds after the jet passes overhead the boom arrives.</p><div class="fig" style="height:300px"><svg id="car"></svg></div></div>
+</section>
+
+<section>
+  <h2>How it <b>works</b></h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Geometric acoustics in a layered, moving atmosphere</h3>
+      <p>Temperature sets the sound speed. Each shock ray carries a slowness vector s (wave normal divided by phase speed).</p>
+      <div class="eq">c(z) = √(γ R T(z)),  γ = 1.4,  R = 287.05 J/(kg K)</div>
+      <p>Leaving the jet, the wave normal sits on the Mach cone in the air frame, at azimuth φ around it.</p>
+      <div class="eq">n̂ · ê_heading = 1/M        |s| = 1 / (c_a + u_a · n̂)</div>
+      <p>In a horizontally layered atmosphere the horizontal slowness s_h is conserved (Snell's law). The dispersion relation fixes the vertical part.</p>
+      <div class="eq">1 = c|s| + u·s   →   s_z² = ((1 − u·s_h)/c)² − |s_h|²</div>
+      <p>The ray turns where s_z² reaches zero. Straight below the track this gives the one-line rule, and the cutoff Mach.</p>
+      <div class="eq">turn where  c(z) + u∥(z) = V_ground
+M_cutoff = [ max over z_g…h of (c + u∥) − u∥(h) ] / c(h)</div>
+      <p>Paths are integrated layer by layer (dz = 60 m on screen, 5–100 m in tests). Inside each layer s_z² is taken linear, so ∫dz/s_z = 2Δz/(√f_a+√f_b) holds exactly and the square-root singularity at the turning point is integrated, not stepped over. The upward leg mirrors the downward one.</p>
+    </div>
+    <div class="card about">
+      <h3>Verification (node, against analytic results)</h3>
+      <ul>
+        <li><b>ISA cutoff above the tropopause:</b> analytic c(0)/c(11 km) = 1.15327; ray bisection 1.15327 <span class="okc">0.0000%</span></li>
+        <li><b>With a 5,000 ft buffer:</b> analytic 1.13327; numeric 1.13327 <span class="okc">match</span></li>
+        <li><b>USAF rule:</b> at 30,000 ft a boom needs about Mach 1.12; model gives 1.1224 <span class="okc">match</span></li>
+        <li><b>XB-1 flight (M 1.122 at 35,290 ft):</b> ISA cutoff 1.1491, so the model predicts silence, as recorded <span class="okc">consistent</span></li>
+        <li><b>Isothermal air (straight rays):</b> landing range and travel time error 5×10⁻¹³ % <span class="okc">pass</span></li>
+        <li><b>Linear sound-speed gradient (circular arcs):</b> landing range error 2×10⁻⁶ %; turning height and turning range vs the closed form 0.000% <span class="okc">pass</span></li>
+        <li><b>Wind:</b> jet stream 45 m/s at 11 km, cutoff eastbound 1.0555 and westbound 1.2511, identical from the closed form and the all-azimuth bisection <span class="okc">pass</span></li>
+        <li><b>Mirror leg</b> returns to flight level at exactly 2.000000 × the turning range; step size 100 m vs 5 m moves a 22 km landing point by 4 cm <span class="okc">pass</span></li>
+        <li><b>Carpet width,</b> Mach 2.0 at 55,000 ft ISA: 78 km, same order as the USAF rule of thumb of one mile per 1,000 ft (88 km) <span class="okc">plausible</span></li>
+      </ul>
+      <h3 style="margin-top:14px">Limitations</h3>
+      <ul>
+        <li>Flat earth, horizontally uniform air, steady level flight. Real routes need 3D forecasts; accelerations and turns focus booms (superbooms), not modelled.</li>
+        <li>Only downward primary rays. Secondary booms bouncing off the stratosphere are not traced, and the boom's strength is not computed, only whether it arrives.</li>
+        <li>Profiles use 1 km nodes. Jet stream, inversion and desert presets are synthetic illustrations, not measured soundings.</li>
+      </ul>
+      <button class="btn" id="copyBtn">Copy current case</button><span id="copyOut"></span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Data and references</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Date</th><th>What</th><th>Value used or shown</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>1976</td><td>Standard atmosphere</td><td>288.15 K at sea level, −6.5 K/km to 11 km, 216.65 K above</td><td>US Standard Atmosphere 1976 / ICAO ISA</td></tr>
+        <tr><td>1973 · 2008</td><td>Cutoff Mach methods and US survey</td><td>Nicholls (1973); Plotkin, Matisheck &amp; Tracy (2008)</td><td>cited in <a href="https://elib.dlr.de/143260/1/Supersonic%20Overland%20Without%20a%20Sonic%20Boom.pdf">Liebhardt, Linke &amp; Knaack, DLR</a></td></tr>
+        <tr><td>DLR study</td><td>Cutoff Mach in reanalysis weather</td><td>mean 1.111 / 1.115; max on routes 1.37; eastbound 1.060–1.105, westbound 1.141–1.173; 5,000 ft buffer</td><td><a href="https://elib.dlr.de/143260/1/Supersonic%20Overland%20Without%20a%20Sonic%20Boom.pdf">DLR elib 143260</a></td></tr>
+        <tr><td>28 Jan 2025</td><td>XB-1 first supersonic flight</td><td>Mach 1.122 at 35,290 ft, Mojave</td><td><a href="https://boomsupersonic.com/press-release/boom-achieves-supersonic-flight">Boom press release</a></td></tr>
+        <tr><td>10 Feb 2025</td><td>Boomless Cruise announced</td><td>no boom reached microphones under XB-1; Overture aims for up to Mach 1.3 over land</td><td><a href="https://boomsupersonic.com/press-release/boomless-cruise-announcement">Boom press release</a></td></tr>
+        <tr><td>Jun 2025</td><td>Executive Order 14304</td><td>directs the FAA to repeal the overland supersonic ban</td><td><a href="https://www.whitehouse.gov/presidential-actions/2025/06/leading-the-world-in-supersonic-flight">White House</a></td></tr>
+        <tr><td>28 Oct 2025</td><td>NASA X-59 first flight</td><td>subsonic first flight; target Mach 1.4 at 55,000 ft</td><td><a href="https://www.nasa.gov/centers-and-facilities/armstrong/nasas-x-59-completes-first-flight-prepares-for-more-flight-testing/">NASA</a></td></tr>
+        <tr><td>2 Jul 2026</td><td>FAA proposed rule</td><td>repeal 14 CFR 91.817; ≤ 0.11 psf boom overpressure at the surface</td><td><a href="https://www.dlapiper.com/insights/publications/2026/07/proposed-faa-rule-would-allow-civil-supersonic-flight">DLA Piper summary</a></td></tr>
+        <tr><td>Fact sheet</td><td>Carpet width and threshold</td><td>about 1 mile per 1,000 ft; ~Mach 1.12 at 30,000 ft; boom 2–60 s after flyover</td><td><a href="https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104540/sonic-boom/">US Air Force</a></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script id="core">
+// Silent Shock — numerical core: shock-ray tracing through a horizontally stratified,
+// moving atmosphere (geometric acoustics, Snell invariant = conserved horizontal slowness).
+// Units: metres, seconds, kelvin. Heading psi: degrees clockwise from north. X = east, Y = north.
+var SSCore = (function () {
+  var GAMMA = 1.4, RAIR = 287.05287, FT = 0.3048;
+  var NODE_DZ = 1000, NNODE = 19;            // profile nodes every 1 km, 0..18 km
+  function soundSpeed(T) { return Math.sqrt(GAMMA * RAIR * T); }
+  function isaT(z) { var km = z / 1000; return km <= 11 ? 288.15 - 6.5 * km : 216.65; }
+  function isaNodes(dT) { var a = []; for (var i = 0; i < NNODE; i++) a.push(isaT(i * NODE_DZ) + (dT || 0)); return a; }
+  function zeros() { var a = []; for (var i = 0; i < NNODE; i++) a.push(0); return a; }
+  function interp(nodes, z) {
+    var f = z / NODE_DZ; if (f <= 0) return nodes[0]; if (f >= NNODE - 1) return nodes[NNODE - 1];
+    var i = Math.floor(f), w = f - i; return nodes[i] * (1 - w) + nodes[i + 1] * w;
+  }
+  // atmosphere: {T:[nodes K], W:[nodes m/s wind speed], wdir: deg the wind blows TOWARD}
+  // optional override cfun(z) for analytic tests
+  function makeAtm(T, W, wdirTo, cfun) {
+    var wr = (wdirTo || 90) * Math.PI / 180, wx = Math.sin(wr), wy = Math.cos(wr);
+    return {
+      c: cfun || function (z) { return soundSpeed(interp(T, z)); },
+      u: function (z) { var s = W ? interp(W, z) : 0; return [s * wx, s * wy]; }
+    };
+  }
+  // Wave-normal slowness of the shock leaving the aircraft at azimuth phi around the Mach cone.
+  // phi = -90 deg: straight below the track; 0: horizontal to the right; air-frame Mach cone cos = 1/M.
+  function sourceSlowness(atm, h, M, psiDeg, phiDeg) {
+    var ps = psiDeg * Math.PI / 180, ph = phiDeg * Math.PI / 180;
+    var e = [Math.sin(ps), Math.cos(ps), 0], r = [Math.cos(ps), -Math.sin(ps), 0];
+    var a = 1 / M, b = Math.sqrt(Math.max(0, 1 - a * a));
+    var n = [a * e[0] + b * Math.cos(ph) * r[0], a * e[1] + b * Math.cos(ph) * r[1], b * Math.sin(ph)];
+    var ca = atm.c(h), ua = atm.u(h);
+    var smag = 1 / (ca + ua[0] * n[0] + ua[1] * n[1]);
+    return [smag * n[0], smag * n[1], smag * n[2]];
+  }
+  // f(z) = |s|^2 - |s_h|^2 ; ray can exist at z only if f > 0
+  function fz(atm, sx, sy, z) {
+    var c = atm.c(z), u = atm.u(z), sm = (1 - u[0] * sx - u[1] * sy) / c;
+    return sm * sm - (sx * sx + sy * sy);
+  }
+  // Does a ray with horizontal slowness (sx,sy) leaving altitude h reach altitude zg? (pure profile test)
+  function reaches(atm, sx, sy, h, zg, dz) {
+    dz = dz || 25;
+    for (var z = h; z >= zg; z -= dz) if (fz(atm, sx, sy, z) <= 0) return false;
+    return fz(atm, sx, sy, zg) > 0;
+  }
+  // Trace a downward ray. Returns {pts:[[x,y,z,t]...], hit:bool, zt: turning altitude or null, land:[x,y,t]}
+  function trace(atm, h, M, psi, phi, zg, dz, mirror) {
+    dz = dz || 50; zg = zg || 0;
+    var s = sourceSlowness(atm, h, M, psi, phi), sx = s[0], sy = s[1];
+    var x = 0, y = 0, t = 0, z = h, pts = [[0, 0, h, 0]], hit = true, zt = null, rate = [];
+    function deriv(zz) {
+      var c = atm.c(zz), u = atm.u(zz), sm = (1 - u[0] * sx - u[1] * sy) / c;
+      var f = sm * sm - sx * sx - sy * sy; if (f <= 0) return null;
+      var sz = Math.sqrt(f), vz = c * sz / sm;               // downward speed magnitude
+      var vx = c * sx / sm + u[0], vy = c * sy / sm + u[1];
+      return [vx / vz, vy / vz, 1 / vz, f, (sx + u[0] * sm / c), (sy + u[1] * sm / c)];
+    }
+    // Each layer: dx/dz = Nx/sz, dt/dz = Nt/sz with sz = sqrt(f). f is taken linear inside the layer,
+    // so ∫dz/sz = 2*dz/(sqrt(fa)+sqrt(fb)) exactly — this handles the integrable 1/sqrt singularity at a turning point.
+    function coef(zz) {
+      var c = atm.c(zz), u = atm.u(zz), sm = (1 - u[0] * sx - u[1] * sy) / c;
+      return [sx + u[0] * sm / c, sy + u[1] * sm / c, sm / c];
+    }
+    var fa = fz(atm, sx, sy, z);
+    while (z > zg + 1e-9) {
+      var step = Math.min(dz, z - zg), fb = fz(atm, sx, sy, z - step);
+      if (fb <= 0) {
+        var lo = z - step, hi = z;
+        for (var k = 0; k < 60; k++) { var mid = (lo + hi) / 2; if (fz(atm, sx, sy, mid) > 0) hi = mid; else lo = mid; }
+        zt = (lo + hi) / 2; var del = z - zt;
+        if (del > 0 && fa > 0) { var I0 = 2 * del / Math.sqrt(fa), C0 = coef(z - del / 2); x += C0[0] * I0; y += C0[1] * I0; t += C0[2] * I0; }
+        z = zt; pts.push([x, y, z, t]); hit = false; break;
+      }
+      var I = 2 * step / (Math.sqrt(fa) + Math.sqrt(fb)), C = coef(z - step / 2);
+      x += C[0] * I; y += C[1] * I; t += C[2] * I; z -= step; fa = fb;
+      pts.push([x, y, z, t]);
+    }
+    var land = hit ? [x, y, t] : null;
+    if (!hit && mirror) { // stratified medium: the upward leg mirrors the downward leg in z
+      var n = pts.length, base = pts[n - 1];
+      for (var j = n - 2; j >= 0; j--) {
+        var p = pts[j], q = pts[j + 1];
+        var dx = q[0] - p[0], dy = q[1] - p[1], dt = q[3] - p[3];
+        var last = pts[pts.length - 1];
+        pts.push([last[0] + dx, last[1] + dy, p[2], last[3] + dt]);
+      }
+    }
+    return { pts: pts, hit: hit, zt: zt, land: land, s: s };
+  }
+  // Lowest Mach at which ANY downward ray reaches zg (cutoff Mach). Bisection on M.
+  function cutoffMach(atm, h, psi, zg, nAz) {
+    nAz = nAz || 37;
+    function anyHit(M) {
+      for (var i = 0; i < nAz; i++) {
+        var phi = -180 + 180 * (i + 0.5) / nAz;  // downward half of the cone
+        var s = sourceSlowness(atm, h, M, psi, phi);
+        if (s[2] >= 0) continue;
+        if (reaches(atm, s[0], s[1], h, zg, 25)) return true;
+      }
+      return false;
+    }
+    var lo = 1.0001, hi = 3.0;
+    if (anyHit(lo)) return lo; if (!anyHit(hi)) return Infinity;
+    for (var k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (anyHit(m)) hi = m; else lo = m; }
+    return hi;
+  }
+  // Analytic along-track cutoff (only the ray straight below the track): max_z (c+u_par)(z) - u_par(h) over c(h)
+  function cutoffAlongTrack(atm, h, psi, zg) {
+    var ps = psi * Math.PI / 180, ex = Math.sin(ps), ey = Math.cos(ps), ua = atm.u(h), best = -1e9;
+    for (var z = zg; z <= h; z += 5) { var u = atm.u(z); var v = atm.c(z) + u[0] * ex + u[1] * ey; if (v > best) best = v; }
+    return (best - (ua[0] * ex + ua[1] * ey)) / atm.c(h);
+  }
+  // Full fan for display
+  function fan(atm, h, M, psi, zg, n, mirror) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var phi = -180 + 180 * (i + 0.5) / n;
+      out.push(Object.assign(trace(atm, h, M, psi, phi, zg, 60, mirror), { phi: phi }));
+    }
+    return out;
+  }
+  return { GAMMA: GAMMA, RAIR: RAIR, FT: FT, NODE_DZ: NODE_DZ, NNODE: NNODE, soundSpeed: soundSpeed, isaT: isaT,
+    isaNodes: isaNodes, zeros: zeros, interp: interp, makeAtm: makeAtm, sourceSlowness: sourceSlowness,
+    reaches: reaches, trace: trace, cutoffMach: cutoffMach, cutoffAlongTrack: cutoffAlongTrack, fan: fan };
+})();
+if (typeof module !== 'undefined') module.exports = SSCore;
+
+</script>
+<script>
+{
+const S=SSCore, FT=0.3048, NN=S.NNODE;
+const st={T:S.isaNodes(0),W:S.zeros(),M:1.122,hft:35290,psi:90,zg:0,yaw:-0.62,pitch:0.36,auto:true};
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+let atm, fan=[], info={}, tStart=performance.now(), mcKey='', mcVal=0, lastAuto=0;
+function atmNow(){return S.makeAtm(st.T,st.W,90);}
+function trackBasis(){const p=st.psi*Math.PI/180;return {e:[Math.sin(p),Math.cos(p)],r:[Math.cos(p),-Math.sin(p)]};}
+function uPar(z){const u=atm.u(z),b=trackBasis();return u[0]*b.e[0]+u[1]*b.e[1];}
+function groundSpeed(){const h=st.hft*FT,b=trackBasis();return st.M*atm.c(h)+uPar(h);}
+
+// ---------- compute the fan ----------
+function compute(){
+  atm=atmNow(); const h=st.hft*FT, b=trackBasis(), ua=atm.u(h), ca=atm.c(h);
+  const Vg=[st.M*ca*b.e[0]+ua[0], st.M*ca*b.e[1]+ua[1]];
+  const raw=S.fan(atm,h,st.M,st.psi,st.zg,61,true);
+  let wide=0, lowest=h, hits=0, delays=[];
+  fan=raw.map(R=>{
+    const P=R.pts.map(q=>{const rx=q[0]-Vg[0]*q[3], ry=q[1]-Vg[1]*q[3];return [ (rx*b.e[0]+ry*b.e[1])/1000, (rx*b.r[0]+ry*b.r[1])/1000, q[2]/1000, q[3]];});
+    if(R.hit){hits++;const l=P[P.length-1];wide=Math.max(wide,Math.abs(l[1]));
+      const along=R.land[0]*b.e[0]+R.land[1]*b.e[1], vgs=Vg[0]*b.e[0]+Vg[1]*b.e[1];
+      delays.push({x:l[0],y:l[1],d:R.land[2]-along/vgs});}
+    else lowest=Math.min(lowest,R.zt);
+    return {P,hit:R.hit,T:P[P.length-1][3]};
+  });
+  const ground=st.zg;
+  const key=st.T.join()+'|'+st.W.join()+'|'+st.hft+'|'+st.psi+'|'+st.zg;
+  if(key!==mcKey){mcKey=key;mcVal=S.cutoffMach(atm,h,st.psi,st.zg,37);}
+  info={hits,wide:hits?2*wide:0,lowest:hits?ground:lowest,delays,Vg:Math.hypot(Vg[0],Vg[1]),vgPar:Vg[0]*b.e[0]+Vg[1]*b.e[1],mc:mcVal};
+  let best=-1e9,zb=0;for(let z=st.zg;z<=h;z+=10){const v=atm.c(z)+uPar(z);if(v>best){best=v;zb=z;}}
+  info.best=best;info.zb=zb;
+}
+
+// ---------- 3D scene ----------
+const cv=$('cv'),cx=cv.getContext('2d');let CW=0,CH=0,DPR=1;
+function sizeCv(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);}
+const roCv=new ResizeObserver(()=>{sizeCv();});roCv.observe(cv);
+function proj(p,V){ // p=[along,right,z] km
+  const x=p[0]-V.c[0],y=p[1]-V.c[1],z=p[2]-V.c[2];
+  const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pitch),sp=Math.sin(st.pitch);
+  const X=x*cy-y*sy, Y=x*sy+y*cy;      // rotate about vertical
+  const depth=-(Y*cp+z*sp), up=z*cp-Y*sp;  // tilt
+  const f=V.d/(V.d+depth);
+  return [CW/2+X*V.s*f, CH*0.53-up*V.s*f, f];
+}
+function sceneView(){
+  let ax0=0,ax1=0,ay=8;fan.forEach(R=>R.P.forEach(q=>{if(q[0]<ax0)ax0=q[0];if(q[0]>ax1)ax1=q[0];ay=Math.max(ay,Math.abs(q[1]));}));
+  ax0=Math.max(ax0,-160);ay=Math.min(ay,90);
+  const h=st.hft*FT/1000, span=Math.max(ax1-ax0,2*ay,h*2.2);
+  return {c:[(ax0+ax1)/2,0,h*0.48],s:Math.min(CW,CH*1.5)/(span*1.05),d:span*4.2,ax0,ax1,ay,h};
+}
+function cColor(c,a){ // sound speed -> cold indigo .. warm peach
+  const t=Math.max(0,Math.min(1,(c-290)/55));
+  const r=Math.round(70+t*(240-70)),g=Math.round(80+t*(149-80)),b=Math.round(200+t*(74-200));
+  return `rgba(${r},${g},${b},${a})`;
+}
+function draw(now){
+  if(!CW){requestAnimationFrame(draw);return;}
+  if(st.auto&&now-lastAuto>70){lastAuto=now;const k=(now-tStart)/1000;st.M=1.19+0.11*Math.sin(k*0.45-0.9);syncM();compute();updateUI(false);}
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,CW,CH);
+  const V=sceneView(), h=V.h, gx0=Math.floor(V.ax0/10)*10-10, gx1=Math.ceil(V.ax1/10)*10+10, gy=Math.ceil(V.ay/10)*10+10;
+  // atmosphere curtain on the far side
+  const dep=yv=>{const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw);return (((gx0+gx1)/2-V.c[0])*sy+(yv-V.c[1])*cy)*Math.cos(st.pitch);};
+  const side=dep(gy)<dep(-gy)?gy:-gy, bx=badgeBox();
+  for(let z=0;z<18;z+=0.5){
+    const c=atm.c(z*1000+250);const a=proj([gx0,side,z],V),b=proj([gx1,side,z],V),c2=proj([gx1,side,z+0.5],V),d=proj([gx0,side,z+0.5],V);
+    cx.fillStyle=cColor(c,0.22);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.lineTo(c2[0],c2[1]);cx.lineTo(d[0],d[1]);cx.fill();
+  }
+  // altitude ticks
+  cx.font='11px Inter,Arial';cx.fillStyle='#c9d3f5';
+  const xe=proj([gx1,side,9],V)[0]>proj([gx0,side,9],V)[0]?gx1:gx0;
+  let lastY=1e9;for(let z=0;z<=18&&CW>=520;z+=3){const p=proj([xe,side,z],V);if(lastY-p[1]<13)continue;if(p[0]<bx.r&&p[1]<bx.b)continue;lastY=p[1];if(p[0]<4||p[0]>CW-40||p[1]<12||p[1]>CH-30)continue;cx.fillText(z+' km',p[0]+6,p[1]+4);}
+  // ground plane
+  const g=[[gx0,-gy],[gx1,-gy],[gx1,gy],[gx0,gy]].map(q=>proj([q[0],q[1],st.zg/1000],V));
+  cx.fillStyle='rgba(255,255,255,0.045)';cx.beginPath();g.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.fill();
+  cx.strokeStyle='rgba(201,211,245,0.12)';cx.lineWidth=1;
+  for(let x=gx0;x<=gx1;x+=10){const a=proj([x,-gy,st.zg/1000],V),b=proj([x,gy,st.zg/1000],V);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();}
+  for(let y=-gy;y<=gy;y+=10){const a=proj([gx0,y,st.zg/1000],V),b=proj([gx1,y,st.zg/1000],V);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();}
+  // ground track
+  cx.strokeStyle='rgba(255,201,218,0.35)';cx.setLineDash([4,6]);const t0=proj([gx0,0,st.zg/1000],V),t1=proj([gx1,0,st.zg/1000],V);cx.beginPath();cx.moveTo(t0[0],t0[1]);cx.lineTo(t1[0],t1[1]);cx.stroke();cx.setLineDash([]);
+  // lowest turning altitude sheet
+  if(!info.hits){const zt=info.lowest/1000;const q=[[gx0,-gy],[gx1,-gy],[gx1,gy],[gx0,gy]].map(p=>proj([p[0],p[1],zt],V));
+    cx.fillStyle='rgba(169,156,255,0.07)';cx.strokeStyle='rgba(169,156,255,0.35)';cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();cx.stroke();
+    const lp=proj([gx0,gy,zt],V);cx.fillStyle='#d9d2ff';cx.font='12px Inter,Arial';cx.fillText('shock floor '+fmt(info.lowest/1000,1)+' km',lp[0]+8,lp[1]-6);}
+  // rays
+  const pp=fan.map(R=>R.P.filter((q,i)=>i%3===0||i===R.P.length-1).map(q=>proj(q,V)));
+  fan.forEach((R,i)=>{const P=pp[i];cx.strokeStyle=R.hit?'rgba(255,111,154,0.55)':'rgba(169,156,255,0.38)';cx.lineWidth=R.hit?1.4:1.1;
+    cx.beginPath();P.forEach((p,j)=>j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();});
+  // ground footprint line
+  const L=fan.filter(R=>R.hit).map(R=>proj(R.P[R.P.length-1],V));
+  if(L.length>1){cx.strokeStyle='#ff6f9a';cx.lineWidth=3;cx.shadowColor='#ff6f9a';cx.shadowBlur=14;cx.beginPath();L.forEach((p,j)=>j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.shadowBlur=0;}
+  // pulses
+  const tt=now/1000;
+  fan.forEach((R,i)=>{const P=R.P;if(P.length<2)return;for(let k=0;k<2;k++){const ph=((tt*0.32+k*0.5+i*0.037)%1);const tq=ph*R.T;
+    let lo=0,hi=P.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m][3]<tq)lo=m;else hi=m;}
+    const a=P[lo],b=P[hi],w=(tq-a[3])/((b[3]-a[3])||1);const q=[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w,a[2]+(b[2]-a[2])*w];const p=proj(q,V);
+    cx.fillStyle=R.hit?'#ffd3e0':'#e3ddff';cx.globalAlpha=0.9*Math.sin(Math.PI*ph);cx.beginPath();cx.arc(p[0],p[1],R.hit?2.6:2,0,7);cx.fill();cx.globalAlpha=1;}});
+  // landing sparks
+  fan.forEach((R,i)=>{if(!R.hit)return;const p=proj(R.P[R.P.length-1],V);const pulse=0.5+0.5*Math.sin(tt*4+i);cx.fillStyle=`rgba(255,111,154,${0.25+0.35*pulse})`;cx.beginPath();cx.arc(p[0],p[1],3+3*pulse,0,7);cx.fill();});
+  // jet
+  const J=proj([0,0,h],V),N=proj([2.2,0,h],V),Lw=proj([-1.2,1.2,h],V),Rw=proj([-1.2,-1.2,h],V);
+  cx.fillStyle='#fff';cx.shadowColor='#ffc9da';cx.shadowBlur=18;cx.beginPath();cx.moveTo(N[0],N[1]);cx.lineTo(Lw[0],Lw[1]);cx.lineTo(J[0],J[1]);cx.lineTo(Rw[0],Rw[1]);cx.closePath();cx.fill();cx.shadowBlur=0;
+  cx.fillStyle='#fff';cx.font='600 12px Inter,Arial';const jl='M '+fmt(st.M,3)+' · '+fmt(st.hft,0)+' ft',jw=cx.measureText(jl).width;cx.fillText(jl,J[0]+12+jw>CW-8?J[0]-jw-12:J[0]+12,J[1]-12);
+  requestAnimationFrame(draw);
+}
+function badgeBox(){const b=document.querySelector('.badge').getBoundingClientRect(),c=cv.getBoundingClientRect();return {r:b.right-c.left+8,b:b.bottom-c.top+8};}
+// orbit
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch};cv.setPointerCapture(e.pointerId);$('hintbar').style.opacity=0;});
+cv.addEventListener('pointermove',e=>{if(!drag)return;st.yaw=drag.yaw+(e.clientX-drag.x)*0.006;st.pitch=Math.max(0.02,Math.min(1.35,drag.pitch+(e.clientY-drag.y)*0.005));});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+
+// ---------- SVG helpers ----------
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function box(svg){const r=svg.getBoundingClientRect();return [r.width,r.height];}
+
+// diagnostic: speed vs altitude
+const dg=$('diag');let dgMap=null;
+function drawDiag(){
+  const [W,H]=box(dg);if(!W)return;dg.innerHTML='';const m={l:40,r:12,t:10,b:26};
+  const h=st.hft*FT, zmax=Math.max(h/1000+1,14);
+  let lo=1e9,hi=-1e9;for(let z=0;z<=zmax*1000;z+=100){const c=atm.c(z),e=c+uPar(z);lo=Math.min(lo,c,e);hi=Math.max(hi,c,e);}
+  lo=Math.min(lo,info.vgPar)-8;hi=Math.max(hi,info.vgPar)+8;
+  const X=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r), Y=z=>H-m.b-(z/(zmax*1000))*(H-m.t-m.b);
+  dgMap={lo,hi,m,W};
+  // shaded wall: where c+u > Vg below aircraft
+  let d='';for(let z=st.zg;z<=h;z+=50){const e=atm.c(z)+uPar(z);if(e>info.vgPar){d+=`M${X(info.vgPar)},${Y(z)}H${X(e)}`;}}
+  el('path',{d,stroke:'#a99cff',  'stroke-opacity':0.35,'stroke-width':2},dg);
+  const dstep=[10,20,25,50,100].find(q=>(hi-lo)/q<=(W<380?4:6))||100;
+  for(let k=Math.ceil(lo/dstep)*dstep;k<=hi;k+=dstep){const x=X(k);el('line',{x1:x,x2:x,y1:m.t,y2:H-m.b,stroke:'#ffffff14'},dg);const t=el('text',{x,y:H-8,'text-anchor':'middle',class:'ax'},dg);t.textContent=k;}
+  for(let z=0;z<=zmax;z+=3){const y=Y(z*1000);el('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'#ffffff10'},dg);const t=el('text',{x:m.l-6,y:y+4,'text-anchor':'end',class:'ax'},dg);t.textContent=z+' km';}
+  let pc='',pe='';for(let z=0;z<=zmax*1000;z+=100){pc+=(z?'L':'M')+X(atm.c(z))+','+Y(z);pe+=(z?'L':'M')+X(atm.c(z)+uPar(z))+','+Y(z);}
+  el('path',{d:pc,fill:'none',stroke:'#f0954a','stroke-width':2,'stroke-dasharray':'5 4'},dg);
+  el('path',{d:pe,fill:'none',stroke:'#ff9dbb','stroke-width':2.4},dg);
+  // aircraft
+  const ya=Y(h);el('line',{x1:m.l,x2:W-m.r,y1:ya,y2:ya,stroke:'#ffffff30','stroke-dasharray':'2 4'},dg);
+  const ta=el('text',{x:m.l+4,y:ya-5,class:'ax'},dg);ta.textContent='jet altitude';
+  // Vg line (draggable)
+  const xv=X(info.vgPar);
+  el('line',{x1:xv,x2:xv,y1:m.t,y2:H-m.b,stroke:'#8fa2ff','stroke-width':2.5},dg);
+  el('circle',{cx:xv,cy:ya,r:7,fill:'#fff',stroke:'#5b5bd6','stroke-width':2.5},dg);
+  const tv=el('text',{x:xv+(xv>W*0.7?-8:8),y:m.t+12,'text-anchor':xv>W*0.7?'end':'start',fill:'#dfe6ff','font-size':'11.5'},dg);tv.textContent='ground speed '+fmt(info.vgPar,0)+' m/s';
+  // turning point marker (along track)
+  if(info.vgPar<info.best){let zt=null;for(let z=h;z>=st.zg;z-=10){if(atm.c(z)+uPar(z)>=info.vgPar){zt=z;break;}}
+    if(zt!==null){el('circle',{cx:xv,cy:Y(zt),r:4.5,fill:'#a99cff'},dg);const t=el('text',{x:xv-8,y:Y(zt)+15,'text-anchor':'end',fill:'#d9d2ff','font-size':'11.5'},dg);t.textContent='turns at '+fmt(zt/1000,1)+' km';}}
+  else {const t=el('text',{x:xv-8,y:Y(info.zb)+4,'text-anchor':'end',fill:'#ffc9da','font-size':'11.5'},dg);t.textContent='clears every layer';}
+}
+let dgDrag=false;
+function dgSet(e){const r=dg.getBoundingClientRect(),x=e.clientX-r.left;const v=dgMap.lo+(x-dgMap.m.l)/(dgMap.W-dgMap.m.l-dgMap.m.r)*(dgMap.hi-dgMap.lo);
+  const h=st.hft*FT;st.M=Math.max(1.01,Math.min(2.2,(v-uPar(h))/atm.c(h)));stopAuto();syncM();refresh();}
+dg.addEventListener('pointerdown',e=>{dgDrag=true;dg.setPointerCapture(e.pointerId);dgSet(e);});
+dg.addEventListener('pointermove',e=>{if(dgDrag)dgSet(e);});dg.addEventListener('pointerup',()=>dgDrag=false);
+
+// drawable strips
+function strip(svg,key,lo,hi,unit,col){
+  let maps=null,down=false,last=null;
+  function render(){const [W,H]=box(svg);if(!W)return;svg.innerHTML='';const m={l:40,r:10,t:8,b:22};
+    const X=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r),Y=i=>H-m.b-i/(NN-1)*(H-m.t-m.b);maps={X,Y,m,W,H};
+    for(let k=lo;k<=hi;k+=(hi-lo)/4){const x=X(k);el('line',{x1:x,x2:x,y1:m.t,y2:H-m.b,stroke:'#0b1f4b14'},svg);const t=el('text',{x,y:H-6,'text-anchor':'middle',class:'ax'},svg);t.textContent=Math.round(k);}
+    for(let i=0;i<NN;i+=3){const t=el('text',{x:m.l-6,y:Y(i)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=i+' km';}
+    if(key==='T'){let d='';for(let i=0;i<NN;i++)d+=(i?'L':'M')+X(S.isaT(i*1000))+','+Y(i);el('path',{d,fill:'none',stroke:'#0b1f4b40','stroke-dasharray':'3 4'},svg);}
+    else el('line',{x1:X(0),x2:X(0),y1:m.t,y2:H-m.b,stroke:'#0b1f4b40','stroke-dasharray':'3 4'},svg);
+    const ya=Y(st.hft*FT/1000);el('line',{x1:m.l,x2:W-m.r,y1:ya,y2:ya,stroke:'#e0527e66','stroke-dasharray':'2 4'},svg);
+    let d='',a=st[key];for(let i=0;i<NN;i++)d+=(i?'L':'M')+X(a[i])+','+Y(i);
+    el('path',{d:d+`L${X(key==='T'?lo:0)},${Y(NN-1)}L${X(key==='T'?lo:0)},${Y(0)}Z`,fill:col,'fill-opacity':0.12},svg);
+    el('path',{d,fill:'none',stroke:col,'stroke-width':2.4},svg);
+    for(let i=0;i<NN;i++)el('circle',{cx:X(a[i]),cy:Y(i),r:3.2,fill:'#fff',stroke:col,'stroke-width':1.6},svg);
+  }
+  function set(e){const r=svg.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,M=maps;
+    let i=Math.round((M.H-M.m.b-y)/(M.H-M.m.t-M.m.b)*(NN-1));i=Math.max(0,Math.min(NN-1,i));
+    const v=Math.max(lo,Math.min(hi,lo+(x-M.m.l)/(M.W-M.m.l-M.m.r)*(hi-lo)));
+    if(last!==null&&last.i!==i){const s=Math.sign(i-last.i);for(let j=last.i+s;j!==i;j+=s)st[key][j]=last.v+(v-last.v)*(j-last.i)/(i-last.i);}
+    st[key][i]=v;last={i,v};$(key==='T'?'tLbl':'wLbl').textContent='custom';stopAuto();refresh();}
+  svg.addEventListener('pointerdown',e=>{down=true;last=null;svg.setPointerCapture(e.pointerId);set(e);});
+  svg.addEventListener('pointermove',e=>{if(down)set(e);});svg.addEventListener('pointerup',()=>{down=false;last=null;});
+  return render;
+}
+const rT=strip($('stT'),'T',190,330,'K','#f0954a'), rW=strip($('stW'),'W',-80,80,'m/s','#5b5bd6');
+
+// ---------- worker for heading & altitude curves ----------
+const coreSrc=document.getElementById('core').textContent;
+const wsrc=coreSrc+`;onmessage=function(ev){var d=ev.data,atm=SSCore.makeAtm(d.T,d.W,90),out={id:d.id,pol:[],alt:[]};
+for(var p=0;p<360;p+=10)out.pol.push([p,SSCore.cutoffMach(atm,d.h,p,d.zg,25)]);
+for(var f=25000;f<=60000;f+=1000)out.alt.push([f,SSCore.cutoffMach(atm,f*0.3048,d.psi,d.zg,25)]);postMessage(out);};`;
+let worker=null,wid=0,curves=null;
+try{worker=new Worker(URL.createObjectURL(new Blob([wsrc],{type:'text/javascript'})));worker.onmessage=e=>{if(e.data.id===wid){curves=e.data;drawPol();drawAlt();}};}catch(err){worker=null;}
+let wTimer=null;
+function askWorker(){clearTimeout(wTimer);wTimer=setTimeout(()=>{wid++;const msg={id:wid,T:st.T.slice(),W:st.W.slice(),h:st.hft*FT,psi:st.psi,zg:st.zg};
+  if(worker)worker.postMessage(msg);else{const a=atmNow();curves={pol:[],alt:[]};for(let p=0;p<360;p+=10)curves.pol.push([p,S.cutoffMach(a,msg.h,p,msg.zg,25)]);for(let f=25000;f<=60000;f+=1000)curves.alt.push([f,S.cutoffMach(a,f*FT,st.psi,st.zg,25)]);drawPol();drawAlt();}},120);}
+
+function drawPol(){const svg=$('pol');const [W,H]=box(svg);if(!W||!curves)return;svg.innerHTML='';
+  const cxp=W/2,cyp=H/2,R=Math.min(W,H)/2-26,m0=1.0;let m1=1.3;curves.pol.forEach(q=>{if(isFinite(q[1]))m1=Math.max(m1,q[1]+0.03);});m1=Math.max(m1,Math.min(st.M+0.03,2.2));
+  const rad=v=>R*Math.max(0,(v-m0)/(m1-m0));
+  for(let k=1.1;k<m1;k+=0.1){el('circle',{cx:cxp,cy:cyp,r:rad(k),fill:'none',stroke:'#0b1f4b18'},svg);const t=el('text',{x:cxp+4,y:cyp-rad(k)-3,class:'ax'},svg);t.textContent='M '+k.toFixed(1);}
+  ['N','E','S','W'].forEach((s,i)=>{const a=i*Math.PI/2;const t=el('text',{x:cxp+Math.sin(a)*(R+14),y:cyp-Math.cos(a)*(R+14)+4,'text-anchor':'middle',class:'ax','font-weight':600},svg);t.textContent=s;});
+  el('circle',{cx:cxp,cy:cyp,r:rad(st.M),fill:'#e0527e10',stroke:'#e0527e','stroke-width':1.6,'stroke-dasharray':'5 4'},svg);
+  let d='';curves.pol.concat([curves.pol[0]]).forEach((q,i)=>{const a=q[0]*Math.PI/180,r=rad(Math.min(q[1],m1));d+=(i?'L':'M')+(cxp+Math.sin(a)*r)+','+(cyp-Math.cos(a)*r);});
+  el('path',{d,fill:'#5b5bd61f',stroke:'#5b5bd6','stroke-width':2.4},svg);
+  const a=st.psi*Math.PI/180,mc=info.mc,r=rad(Math.min(mc,m1));el('line',{x1:cxp,y1:cyp,x2:cxp+Math.sin(a)*R,y2:cyp-Math.cos(a)*R,stroke:'#0b1f4b55'},svg);
+  el('circle',{cx:cxp+Math.sin(a)*r,cy:cyp-Math.cos(a)*r,r:6,fill:'#fff',stroke:'#5b5bd6','stroke-width':2.5},svg);
+  const best=curves.pol.reduce((x,y)=>y[1]>x[1]?y:x),worst=curves.pol.reduce((x,y)=>y[1]<x[1]?y:x);
+  $('polT').textContent=Math.abs(best[1]-worst[1])<0.003?'Quiet speed is the same on every heading':`Heading ${String(best[0]).padStart(3,'0')}° allows M ${fmt(best[1],3)}, heading ${String(worst[0]).padStart(3,'0')}° only M ${fmt(worst[1],3)}`;
+  svg.onclick=e=>{const b=svg.getBoundingClientRect();let ang=Math.atan2(e.clientX-b.left-cxp,-(e.clientY-b.top-cyp))*180/Math.PI;st.psi=Math.round((ang+360)%360);$('rP').value=st.psi;stopAuto();refresh();};
+}
+function drawAlt(){const svg=$('alt');const [W,H]=box(svg);if(!W||!curves)return;svg.innerHTML='';const m={l:46,r:14,t:12,b:28};
+  const ms=curves.alt.map(q=>q[1]).filter(isFinite);let lo=Math.min(...ms,st.M)-0.02,hi=Math.max(...ms,st.M)+0.02;
+  const X=f=>m.l+(f-25000)/35000*(W-m.l-m.r),Y=v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b);
+  for(let f=25000;f<=60000;f+=5000){const x=X(f);el('line',{x1:x,x2:x,y1:m.t,y2:H-m.b,stroke:'#0b1f4b12'},svg);if(W>420||f%10000===0){const t=el('text',{x,y:H-8,'text-anchor':'middle',class:'ax'},svg);t.textContent=(f/1000)+'k ft';}}
+  const step=(hi-lo)>0.3?0.1:0.05;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const y=Y(v);el('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'#0b1f4b12'},svg);const t=el('text',{x:m.l-6,y:y+4,'text-anchor':'end',class:'ax'},svg);t.textContent=v.toFixed(2);}
+  let d='',fill='';curves.alt.forEach((q,i)=>{d+=(i?'L':'M')+X(q[0])+','+Y(q[1]);});
+  el('path',{d:d+`L${X(60000)},${H-m.b}L${X(25000)},${H-m.b}Z`,fill:'#5b5bd614'},svg);
+  el('path',{d,fill:'none',stroke:'#5b5bd6','stroke-width':2.6},svg);
+  const t1=el('text',{x:X(26000),y:H-m.b-8,class:'ax',fill:'#5b5bd6'},svg);t1.textContent='quiet region';
+  const yM=Y(st.M);el('line',{x1:m.l,x2:W-m.r,y1:yM,y2:yM,stroke:'#e0527e','stroke-dasharray':'5 4'},svg);
+  el('circle',{cx:X(st.hft),cy:yM,r:6.5,fill:info.hits?'#e0527e':'#fff',stroke:'#e0527e','stroke-width':2.5},svg);
+  const pk=curves.alt.reduce((x,y)=>y[1]>x[1]+0.0005?y:x);const flat=curves.alt.filter(q=>q[0]>pk[0]&&Math.abs(q[1]-pk[1])<0.0005).length>3;
+  $('altT').textContent=`Highest quiet speed: M ${fmt(pk[1],3)} ${flat?'from '+fmt(pk[0],0)+' ft up':'at '+fmt(pk[0],0)+' ft'}`;
+  svg.onclick=e=>{const b=svg.getBoundingClientRect();const f=25000+(e.clientX-b.left-m.l)/(W-m.l-m.r)*35000;st.hft=Math.round(Math.max(25000,Math.min(60000,f))/10)*10;$('rH').value=st.hft;stopAuto();refresh();};
+}
+function drawCar(){const svg=$('car');const [W,H]=box(svg);if(!W)return;svg.innerHTML='';const m={l:44,r:14,t:14,b:28};
+  if(!info.hits){const t=el('text',{x:W/2,y:H/2,'text-anchor':'middle',fill:'#42537e','font-size':15},svg);t.textContent=W<480?'Nothing lands.':'Nothing lands. Every ray turns at or above '+fmt(info.lowest/1000,1)+' km.';
+    const t2=el('text',{x:W/2,y:H/2+22,'text-anchor':'middle',class:'ax'},svg);t2.textContent=(W<480?`Shock floor ${fmt(info.lowest/1000,1)} km. `:'')+`Push past Mach ${fmt(info.mc,3)} to see the carpet appear.`;$('carT').textContent='The footprint on the ground: empty';return;}
+  const D=info.delays;let x0=Math.min(...D.map(q=>q.x),-5),x1=Math.max(...D.map(q=>q.x),5),yy=Math.max(...D.map(q=>Math.abs(q.y)),5)*1.1;
+  x1=Math.max(x1,3);const sx=(W-m.l-m.r)/(x1-x0+4),sy=(H-m.t-m.b)/(2*yy),s=Math.min(sx,sy);const off=(W-m.l-m.r-(x1-x0+4)*s)/2;const X=v=>m.l+off+(v-x0+2)*s,Y=v=>m.t+(H-m.t-m.b)/2-v*s;
+  for(let k=Math.ceil(-yy/10)*10;k<=yy;k+=10){if(!k)continue;const t=el('text',{x:m.l-6,y:Y(k)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=Math.abs(k)+' km';el('line',{x1:m.l,x2:W-m.r,y1:Y(k),y2:Y(k),stroke:'#0b1f4b0d'},svg);}
+  el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'#0b1f4b30','stroke-dasharray':'4 5'},svg);
+  const dmin=Math.min(...D.map(q=>q.d)),dmax=Math.max(...D.map(q=>q.d));
+  D.forEach(q=>{const t=(q.d-dmin)/((dmax-dmin)||1);el('circle',{cx:X(q.x),cy:Y(q.y),r:5,fill:`hsl(${340-t*90},70%,${58-t*6}%)`},svg);});
+  el('path',{d:`M${X(0)+10},${Y(0)}l-14,-7v14z`,fill:'#0b1f4b'},svg);
+  const tj=el('text',{x:X(0)+(X(0)>W-110?-8:14),y:Y(0)-12,'text-anchor':X(0)>W-110?'end':'start',class:'ax','font-weight':600},svg);tj.textContent='jet overhead';
+  const ta=el('text',{x:m.l,y:H-8,class:'ax'},svg);ta.textContent=W<480?`← behind the jet · ${fmt(dmin,0)}–${fmt(dmax,0)} s after flyover`:`← behind the jet · width ${fmt(info.wide,1)} km · arrival ${fmt(dmin,0)}–${fmt(dmax,0)} s after flyover (rose early, violet late)`;
+  $('carT').textContent=`The footprint on the ground: ${fmt(info.wide,1)} km wide`;
+}
+
+// ---------- UI ----------
+let shown={mc:1.149};
+function tween(id,from,to,fmtf){const t0=performance.now();function f(n){const k=Math.min(1,(n-t0)/450),e=1-Math.pow(1-k,3);$(id).textContent=fmtf(from+(to-from)*e);if(k<1)requestAnimationFrame(f);}requestAnimationFrame(f);}
+function syncM(){$('rM').value=st.M;$('lM').textContent=fmt(st.M,3);}
+function updateUI(full){
+  const Vkmh=info.vgPar*3.6;
+  $('hM').textContent=`Air-relative. Ground speed ${fmt(Vkmh,0)} km/h along track.`;
+  $('lH').textContent=fmt(st.hft,0)+' ft';$('lP').textContent=String(st.psi).padStart(3,'0')+'°';$('lG').textContent=fmt(st.zg/FT,0)+' ft';
+  const boom=info.hits>0;$('state').classList.toggle('boom',boom);
+  $('stateTxt').textContent=boom?`Boom on the ground · ${info.hits} of 61 rays land`:'Silent · every shock turns back up';
+  const mc=info.mc;if(full&&Math.abs(mc-shown.mc)>0.0005)tween('vMc',shown.mc,mc,v=>'M '+fmt(v,3));else $('vMc').textContent='M '+fmt(mc,3);shown.mc=mc;
+  $('vTxt').textContent=boom?`You are ${fmt(st.M-mc,3)} Mach too fast for this air. Slow to M ${fmt(mc,3)} and the boom stays aloft.`:`You have ${fmt(mc-st.M,3)} Mach to spare before the first ray reaches ${st.zg?'the buffer':'the ground'}.`;
+  $('sTurn').textContent=boom?'ground':fmt(info.lowest/1000,1)+' km';
+  $('sWide').textContent=fmt(info.wide,0)+' km';
+  if(boom){const ds=info.delays.map(q=>q.d);$('sDelay').textContent=fmt(Math.min(...ds),0)+'–'+fmt(Math.max(...ds),0)+' s';}else $('sDelay').textContent='never';
+  $('r1').textContent=fmt(Vkmh,0)+' km/h';$('r2').textContent=fmt(info.best*3.6,0)+' km/h';
+  $('r3').textContent=boom?'boom':'silent';$('r3').style.color=boom?'var(--rose)':'var(--indigo)';
+  $('r3s').textContent=boom?`ground speed beats the fastest layer (at ${fmt(info.zb/1000,1)} km) by ${fmt((info.vgPar-info.best)*3.6,0)} km/h`:`the fastest layer (at ${fmt(info.zb/1000,1)} km) outruns you by ${fmt((info.best-info.vgPar)*3.6,0)} km/h`;
+  const ca=atm.c(st.hft*FT);
+  $('cond').textContent=`sound speed at the jet ${fmt(ca,1)} m/s · at the ground ${fmt(atm.c(st.zg),1)} m/s`;
+  $('sawList').innerHTML=[
+    `<b>${boom?'Rose rays':'Violet rays'}</b> ${boom?`reach the ground and draw the glowing footprint, a curve trailing behind the jet, ${fmt(info.wide,0)} km wide.`:`dive toward faster air, flatten, and turn back up. None gets below ${fmt(info.lowest/1000,1)} km.`}`,
+    `<b>The rule held:</b> ground speed ${fmt(info.vgPar,1)} m/s against ${fmt(info.best,1)} m/s, the fastest sound plus wind below the jet, reached at ${fmt(info.zb/1000,1)} km.`,
+    `<b>Cutoff here is M ${fmt(mc,3)}.</b> It is set by just two numbers, the sound speed at your altitude and the fastest layer under you. Nothing in between matters unless it is faster.`,
+    `<b>Wind is half the story.</b> A tailwind at altitude adds ground speed for free and lowers the quiet limit; a tailwind near the ground does the opposite. Try the two jet-stream presets.`,
+    `<b>Temperature at the ground counts most.</b> A hot afternoon makes sea-level air faster, which raises the quiet limit; a cold winter ground lowers it.`].map(s=>'<li>'+s+'</li>').join('');
+  if(full){drawDiag();rT();rW();drawCar();if(curves){drawPol();drawAlt();}}
+  else {drawDiag();}
+}
+function refresh(){compute();updateUI(true);askWorker();}
+function stopAuto(){if(st.auto){st.auto=false;$('hintbar').textContent='Drag to orbit · rose rays reach the ground, violet ones turn back up';}}
+let lastAutoDraw=0;
+$('rM').addEventListener('input',e=>{st.M=+e.target.value;stopAuto();$('lM').textContent=fmt(st.M,3);refresh();});
+$('rH').addEventListener('input',e=>{st.hft=+e.target.value;stopAuto();refresh();});
+$('rP').addEventListener('input',e=>{st.psi=+e.target.value;stopAuto();refresh();});
+document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));st.zg=+b.dataset.g;refresh();}));
+
+const jet=(peak,zc,w)=>S.zeros().map((_,i)=>peak*Math.exp(-(((i-zc)/w)**2)));
+const PRE=[
+ {n:'XB-1, 28 Jan 2025',M:1.122,h:35290,p:90,T:()=>S.isaNodes(0),W:()=>S.zeros(),note:'Mach 1.122 at 35,290 ft, as flown. In a standard atmosphere the cutoff is M 1.149, so the shock floor sits about 2 km up, which is consistent with no boom at the microphones. Real Mojave air that day is not modelled.',tl:'ISA',wl:'calm'},
+ {n:'Westbound into the jet',M:1.22,h:43000,p:270,T:()=>S.isaNodes(0),W:()=>jet(45,11,3),note:'Synthetic 45 m/s jet stream at 11 km. Flying into it slows your ground speed, which raises the quiet limit to about M 1.25.',tl:'ISA',wl:'jet 45 m/s'},
+ {n:'Eastbound with the jet',M:1.10,h:43000,p:90,T:()=>S.isaNodes(0),W:()=>jet(45,11,3),note:'Same synthetic jet, other direction. The tailwind adds ground speed at altitude, so even M 1.10 is too fast.',tl:'ISA',wl:'jet 45 m/s'},
+ {n:'Concorde, M 2.0',M:2.0,h:55000,p:90,T:()=>S.isaNodes(0),W:()=>S.zeros(),note:'Mach 2 at 55,000 ft in ISA. Every downward ray lands; the carpet is about 78 km wide.',tl:'ISA',wl:'calm'},
+ {n:'Hot desert afternoon',M:1.17,h:40000,p:90,T:()=>S.isaNodes(0).map((t,i)=>t+Math.max(0,25*(1-i/3))),W:()=>S.zeros(),note:'Synthetic: ground 25 K warmer than ISA, fading out by 3 km. Faster air below lifts the quiet limit above M 1.19.',tl:'hot ground',wl:'calm'},
+ {n:'Winter inversion',M:1.12,h:40000,p:90,T:()=>S.isaNodes(0).map((t,i)=>t-20+(i===1?14:i===2?8:i===3?3:0)+Math.min(20,i*2.2)),W:()=>S.zeros(),note:'Synthetic: frozen ground with a warm layer at 1–2 km. Now the fastest layer is aloft, not at the ground, and it sets the limit.',tl:'inversion',wl:'calm'}
+];
+const pre=$('presets');PRE.forEach((p,i)=>{const b=document.createElement('button');b.className='pill'+(i===0?' on':'');b.textContent=p.n;b.onclick=()=>applyPre(i);pre.appendChild(b);});
+function applyPre(i){const p=PRE[i];[...pre.children].forEach((b,j)=>b.classList.toggle('on',j===i));st.M=p.M;st.hft=p.h;st.psi=p.p;st.T=p.T();st.W=p.W();
+  $('rM').value=st.M;$('rH').value=st.hft;$('rP').value=st.psi;$('lM').textContent=fmt(st.M,3);$('tLbl').textContent=p.tl;$('wLbl').textContent=p.wl;$('presetNote').textContent=p.note;stopAuto();refresh();}
+$('presetNote').textContent=PRE[0].note+' The Mach number is sweeping on its own until you touch a control.';
+
+$('copyBtn').onclick=()=>{const s=`Silent Shock case: Mach ${fmt(st.M,3)}, ${fmt(st.hft,0)} ft, heading ${st.psi}°, quiet-to ${fmt(st.zg/FT,0)} ft. Cutoff Mach ${fmt(info.mc,3)}. ${info.hits?'Boom reaches ground, carpet '+fmt(info.wide,1)+' km':'Silent, shock floor '+fmt(info.lowest/1000,1)+' km'}. T nodes (K, 0-18 km): ${st.T.map(t=>t.toFixed(1)).join(', ')}. Wind toward 090 (m/s): ${st.W.map(t=>t.toFixed(1)).join(', ')}.`;
+  try{navigator.clipboard.writeText(s).then(()=>$('copyOut').textContent='Copied.',()=>$('copyOut').textContent=s);}catch(e){$('copyOut').textContent=s;}};
+const roAll=new ResizeObserver(()=>updateUI(true));[$('diag'),$('pol'),$('alt'),$('car'),$('stT'),$('stW')].forEach(x=>roAll.observe(x));
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)st.auto=false;
+compute();updateUI(true);askWorker();sizeCv();requestAnimationFrame(draw);
+// auto sweep: redraw heavy views at a gentle rate
+setInterval(()=>{if(st.auto){drawCar();if(curves){drawPol();drawAlt();}rT();rW();}},700);
+}
+</script>
+</body>
+</html>
+
+</body></html>

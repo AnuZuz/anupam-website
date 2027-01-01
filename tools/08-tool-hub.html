@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flavor Tool hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7f9; --glass:#ffffffb8; --solid:#ffffff; --ink:#0b1f4b; --soft:#42537e; --line:#0b1f4b1c; --tint:#0b1f4b0a;
+  --b1:#ffd9e4; --b2:#ffe9d9; --b3:#dfe6ff; --wave:#0b1f4b;
+  --food:#d9733b; --food-bg:#ffe9d9; --chem:#3d5bd9; --chem-bg:#dfe6ff; --poly:#b8478f; --poly-bg:#ffd9e4;
+  --acc:#3d5bd9; --ok:#1d8a5a; --warn:#b7791f; --bad:#c0392b;
+  --mono:Inter,"Helvetica Neue",Arial,sans-serif; --sans:Inter,"Helvetica Neue",Arial,sans-serif; --code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --input:#ffffffd9;
+}
+:root[data-theme="dark"]{--bg:#081638;--glass:#102a5c99;--solid:#0d2250;--ink:#fff0f4;--soft:#e8c9d4;--line:#fff0f42b;--tint:#fff0f40d;--b1:#4a2a55;--b2:#12306b;--b3:#2a2060;--wave:#fff0f4;--input:#0b1f4bcc;--food-bg:#4a2f2a;--chem-bg:#1c2d6b;--poly-bg:#4a2a55;--food:#ffab7a;--chem:#9fb3ff;--poly:#f29ac8;--acc:#9fb3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081638;--glass:#102a5c99;--solid:#0d2250;--ink:#fff0f4;--soft:#e8c9d4;--line:#fff0f42b;--tint:#fff0f40d;--b1:#4a2a55;--b2:#12306b;--b3:#2a2060;--wave:#fff0f4;--input:#0b1f4bcc;--food-bg:#4a2f2a;--chem-bg:#1c2d6b;--poly-bg:#4a2a55;--food:#ffab7a;--chem:#9fb3ff;--poly:#f29ac8;--acc:#9fb3ff}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--ink);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--acc)}
+/* animated background */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+.wave{position:absolute;left:0;width:200%;height:220px;opacity:.07;color:var(--wave)}
+.w1{bottom:6vh;animation:slide 38s linear infinite}.w2{bottom:-2vh;opacity:.05;animation:slide 60s linear infinite reverse}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.blob,.wave{animation:none}}
+/* floating pill header */
+header.top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:20;display:flex;justify-content:center;padding:0 16px}
+.pillbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:99px;padding:6px;max-width:100%}
+.pillbar a.brand{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:.82rem;font-weight:600;padding:6px 14px 6px 8px;border-radius:99px;cursor:pointer}
+.pillbar .logo{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--food) 0 120deg,var(--chem) 120deg 240deg,var(--poly) 240deg 360deg)}
+.pillbar a.sec{color:var(--soft);text-decoration:none;font-size:.82rem;padding:8px 16px;border-radius:99px;transition:.2s}
+.pillbar a.sec:hover,.pillbar a.brand:hover{background:var(--ink);color:var(--bg)}
+.pillbar input{width:230px;max-width:46vw;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:.82rem;outline:none}
+.pillbar button.theme{border:none;background:none;color:var(--soft);padding:8px 12px;border-radius:99px;font-size:.95rem;cursor:pointer}
+.pillbar button.theme:hover{background:var(--ink);color:var(--bg)}
+/* layout */
+.layout{display:grid;grid-template-columns:270px 1fr;gap:28px;max-width:1360px;margin:0 auto;padding:30px 24px 0}
+nav.side{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 112px);overflow:auto;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:14px 8px}
+nav.side .grp{margin:4px 0 12px}
+nav.side .gh{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--soft)}
+nav.side .gh i{width:9px;height:9px;border-radius:50%;display:inline-block}
+nav.side a.t{display:block;padding:6px 14px;margin:1px 0;color:var(--ink);text-decoration:none;font-size:.82rem;border-radius:99px;transition:.15s;line-height:1.35}
+nav.side a.t:hover{background:var(--tint)}
+nav.side a.t.on{background:var(--ink);color:var(--bg)}
+nav.side a.t span{color:var(--soft);font-size:.68rem;letter-spacing:.08em;margin-right:6px}
+nav.side a.t.on span{color:var(--bg);opacity:.75}
+main{min-width:0;padding-bottom:60px}
+/* home */
+.hero{padding:30px 0 40px}
+.eyebrow{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+.hero h1{font-size:clamp(2.6rem,6.5vw,5.2rem);line-height:.98;margin:.25em 0 .3em;font-weight:200;letter-spacing:-.045em}
+.hero h1 b{font-weight:700;display:block}
+.hero p{max-width:720px;color:var(--soft);margin:0}
+.hstats{display:flex;gap:44px;flex-wrap:wrap;margin-top:34px}
+.hstats div{font-size:.8rem;color:var(--soft)}
+.hstats strong{display:block;font-size:1.9rem;font-weight:300;color:var(--ink);letter-spacing:-.02em}
+.sector{padding:56px 0 18px}
+.num{font-size:.75rem;letter-spacing:.25em;color:var(--soft);text-transform:uppercase}
+.sector h2{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:200;letter-spacing:-.035em;margin:.1em 0 .3em;line-height:1.05}
+.sector p.sd{color:var(--soft);margin:0 0 26px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tc{grid-column:span 2;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:26px;cursor:pointer;transition:.2s;display:flex;flex-direction:column;gap:8px}
+.tc.w{grid-column:span 4}
+.tc:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(11,31,75,.35)}
+.tc .code{font-size:.7rem;letter-spacing:.22em;font-weight:600}
+.tc b{font-size:1.02rem;font-weight:600;line-height:1.3}
+.tc p{margin:0;color:var(--soft);font-size:.9rem}
+.tc .tags{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:.68rem;padding:3px 10px;border-radius:99px;background:var(--tint);border:1px solid var(--line);color:var(--soft)}
+.food .code{color:var(--food)} .chem .code{color:var(--chem)} .poly .code{color:var(--poly)}
+.pill{font-size:.7rem;border-radius:99px;padding:3px 11px;font-weight:600;letter-spacing:.08em}
+.pill.food{background:var(--food-bg);color:var(--food)} .pill.chem{background:var(--chem-bg);color:var(--chem)} .pill.poly{background:var(--poly-bg);color:var(--poly)}
+/* tool page */
+.toolhead{padding:30px 0 22px}
+.toolhead .num{display:flex;align-items:center;gap:10px}
+.toolhead .num i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.toolhead h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:200;letter-spacing:-.035em;margin:.15em 0 .3em;line-height:1.05}
+.toolhead p{margin:0;color:var(--soft);max-width:860px}
+.toolhead .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.card{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:26px 28px;margin-bottom:16px}
+.card h4{margin:0 0 14px;font-size:1.02rem;font-weight:600;display:flex;align-items:center;gap:10px}
+.card h4 .n{font-size:.62rem;letter-spacing:.22em;font-weight:500;background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:4px;min-width:120px}
+.f label{font-size:.72rem;color:var(--soft);font-weight:500;letter-spacing:.02em}
+.f input,.f select,textarea{font:inherit;font-size:.88rem;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--input);color:var(--ink);outline:none}
+.f input:focus,.f select:focus,textarea:focus{border-color:var(--acc)}
+.f input[type=number]{width:126px}
+textarea{width:100%;font-family:var(--code);font-size:.8rem;min-height:110px;resize:vertical;line-height:1.5}
+select option{background:var(--solid);color:var(--ink)}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}
+.chk label{display:flex;gap:6px;align-items:center;font-size:.86rem;cursor:pointer}
+input[type=checkbox]{accent-color:var(--ink)}
+button{font:inherit;font-size:.85rem;font-weight:500;border:1px solid var(--line);background:var(--input);border-radius:99px;padding:9px 20px;cursor:pointer;color:var(--ink);transition:.2s}
+button:hover{background:var(--tint)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri:hover{opacity:.88;background:var(--ink)}
+button.cl{border-color:var(--poly);color:var(--poly);background:transparent}
+button.cl:hover{background:var(--poly);color:var(--bg)}
+button.sm{padding:5px 13px;font-size:.78rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.out{margin-top:14px}
+table.t{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+table.t th{text-align:left;border-bottom:1px solid var(--line);padding:8px 10px;font-weight:500;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+table.t td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+table.t td.num,table.t th.num{text-align:right}
+table.t tr:hover td{background:var(--tint)}
+.tw{overflow:auto;max-height:560px}
+.kpis{display:flex;flex-wrap:wrap;gap:14px 34px;margin:6px 0 14px}
+.kpi{min-width:110px}
+.kpi .l{font-size:.74rem;color:var(--soft)} .kpi .v{font-size:1.75rem;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .u{font-size:.74rem;color:var(--soft);margin-left:4px;letter-spacing:0}
+.note{font-size:.8rem;color:var(--soft);background:var(--tint);border-radius:16px;padding:10px 14px;margin-top:12px}
+.warnb,.badb,.okb{font-size:.84rem;padding:10px 14px;border-radius:16px;margin:10px 0;border:1px solid}
+.warnb{background:#fff1d680;border-color:#e8b45a66} .badb{background:#fbe2df80;border-color:#e0898066} .okb{background:#e3f4ea80;border-color:#7cc19a66}
+:root[data-theme="dark"] .warnb,:root[data-theme="dark"] .badb,:root[data-theme="dark"] .okb{background:var(--tint)}
+.b-ok{color:var(--ok);font-weight:600}.b-warn{color:var(--warn);font-weight:600}.b-bad{color:var(--bad);font-weight:600}
+.chip{display:inline-block;font-size:.7rem;padding:2px 10px;border-radius:99px;font-weight:600}
+.chip.ok{background:#e3f4ea;color:#17704a} .chip.warn{background:#fff1d6;color:#8c5b0d} .chip.bad{background:#fbe2df;color:#a8322a} .chip.n{background:var(--tint);color:var(--soft);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plot svg{width:100%;height:auto;display:block}
+.plot{background:#fffffff2;border:1px solid var(--line);border-radius:20px;padding:10px;margin-top:6px}
+canvas{background:#fffffff2}
+.tabs{display:inline-flex;gap:4px;flex-wrap:wrap;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:99px;padding:5px;margin-bottom:16px}
+.tabs button{border:none;background:none;padding:8px 16px;color:var(--soft);font-size:.82rem}
+.tabs button:hover{background:var(--tint)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.res-card{border:1px solid var(--line);border-radius:20px;padding:14px 18px;margin:10px 0;background:var(--tint)}
+.res-card h5{margin:0 0 6px;font-size:.95rem;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.res-card p{margin:4px 0;font-size:.86rem;color:var(--soft)} .res-card p b{color:var(--ink)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.mono{font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:14px;height:14px;border-radius:10px;vertical-align:middle;border:1px solid var(--line)}
+details summary{cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-size:.84rem;z-index:99;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+.copybox{display:none;margin-top:12px}.copybox.on{display:block}.copybox textarea{min-height:160px}
+[contenteditable]{outline:none} td[contenteditable]:focus{background:#fffbe6;color:#0b1f4b}
+footer.foot{text-align:center;padding:70px 24px 50px;color:var(--soft);font-size:.82rem}
+@media (max-width:980px){.layout{grid-template-columns:1fr;padding-top:20px}nav.side{position:static;max-height:300px}.cols,.cols3{grid-template-columns:1fr}.tc,.tc.w{grid-column:span 6}.pillbar a.sec{display:none}}
+@media (min-width:981px) and (max-width:1200px){.tc{grid-column:span 3}.tc.w{grid-column:span 3}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <svg class="wave w1" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="currentColor" d="M0 100 C100 40 200 40 300 100 S500 160 600 100 S800 40 900 100 S1100 160 1200 100 V200 H0Z"/></svg>
+  <svg class="wave w2" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="currentColor" d="M0 120 C150 60 250 60 400 120 S650 180 800 120 S1050 60 1200 120 V200 H0Z"/></svg>
+</div>
+<header class="top"><div class="pillbar">
+  <a class="brand" href="#home"><span class="logo"></span>Flavor Tool hub</a>
+  <a class="sec" href="#home-food">Food &amp; Flavour</a>
+  <input id="q" placeholder="Search 10 tools…" aria-label="Search tools">
+  <button class="theme" id="theme" title="Light / dark" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== Shared engine ===== */
+const H = {tools:[], root:null};
+H.SECT = {
+  food:{name:'Food & Flavour', color:'var(--food)', hex:'#d9733b', desc:'Aroma analytics, off-flavour forensics, formulation, shelf life, sensory, regulatory and packaging interaction.'}
+};
+H.reg = d => H.tools.push(d);
+
+/* ---------- DOM & UI helpers ---------- */
+H.$ = (s, r) => (r || H.root).querySelector(s);
+H.$$ = (s, r) => [...(r || H.root).querySelectorAll(s)];
+H.esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+H.num = id => { const e = H.$('#' + id); if (!e) return NaN; const v = parseFloat(String(e.value).replace(',', '.')); return v; };
+H.str = id => { const e = H.$('#' + id); return e ? e.value : ''; };
+H.chk = id => { const e = H.$('#' + id); return !!(e && e.checked); };
+H.field = (id, label, val = '', o = {}) => {
+  if (o.options) {
+    const opts = o.options.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<option value="${H.esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${H.esc(t)}</option>`; }).join('');
+    return `<div class="f"${o.w ? ` style="min-width:${o.w}px"` : ''}><label for="${id}">${label}</label><select id="${id}">${opts}</select></div>`;
+  }
+  const t = o.type || (typeof val === 'number' ? 'number' : 'text');
+  return `<div class="f"><label for="${id}">${label}</label><input id="${id}" type="${t}" value="${H.esc(val)}"${o.step ? ` step="${o.step}"` : ' step="any"'}${o.w ? ` style="width:${o.w}px"` : ''}${o.ph ? ` placeholder="${H.esc(o.ph)}"` : ''}></div>`;
+};
+H.ta = (id, label, val = '', rows = 7) => `<div class="f" style="width:100%"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}">${H.esc(val)}</textarea></div>`;
+H.checks = (name, items, checked = []) => `<div class="chk">${items.map(x => { const [v, t] = Array.isArray(x) ? x : [x, x]; return `<label><input type="checkbox" name="${name}" value="${H.esc(v)}"${checked.includes(v) ? ' checked' : ''}> ${H.esc(t)}</label>`; }).join('')}</div>`;
+H.checked = name => H.$$(`input[name="${name}"]:checked`).map(e => e.value);
+H.card = (title, inner, n) => `<div class="card"><h4>${n ? `<span class="n">${n}</span>` : ''}${title}</h4>${inner}</div>`;
+H.kpi = (l, v, u = '') => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}<span class="u">${u}</span></div></div>`;
+H.table = (head, rows, numCols = []) => `<div class="tw"><table class="t"><thead><tr>${head.map((h, i) => `<th class="${numCols.includes(i) ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols.includes(i) ? 'num' : ''}">${c ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+H.tabs = (id, names) => `<div class="tabs" id="${id}">${names.map((n, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${n}</button>`).join('')}</div>`;
+H.bindTabs = (id, cb) => { const el = H.$('#' + id); el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); cb(+b.dataset.i); }); cb(0); };
+H.on = (id, fn) => { const e = H.$('#' + id); if (e) e.onclick = () => { try { fn(); } catch (err) { console.error(err); H.toast('Error: ' + err.message); } }; };
+H.toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(H._tt); H._tt = setTimeout(() => t.classList.remove('on'), 2200); };
+H.copy = async (text) => {
+  try { await navigator.clipboard.writeText(text); H.toast('Copied to clipboard'); return true; }
+  catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); if (ok) { H.toast('Copied to clipboard'); return true; } } catch (e2) {}
+    H.toast('Clipboard blocked: select the text below and copy manually'); return false;
+  }
+};
+/* A copy-to-AI button + visible text area fallback */
+H.claudeBox = id => `<button class="cl" id="${id}">✦ Copy expert prompt for AI</button>`;
+H.claudeArea = id => `<div class="copybox" id="${id}_box"><div class="note">Paste this into an AI assistant. If your browser blocked the clipboard, select all text below and copy it.</div><textarea id="${id}_ta" rows="10"></textarea></div>`;
+H.bindAI = (id, builder) => H.on(id, () => {
+  const txt = builder(); const box = H.$('#' + id + '_box'); if (box) { box.classList.add('on'); H.$('#' + id + '_ta').value = txt; }
+  H.copy(txt);
+});
+H.copyBtn = (id, label = 'Copy table (CSV)') => `<button class="sm" id="${id}">${label}</button>`;
+H.csv = rows => rows.map(r => r.map(c => { const s = String(c ?? '').replace(/<[^>]+>/g, ''); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
+
+/* ---------- number formatting ---------- */
+H.f = (x, d = 3) => {
+  if (x === null || x === undefined || !isFinite(x)) return '–';
+  const a = Math.abs(x);
+  if (a !== 0 && (a < 1e-3 || a >= 1e6)) return x.toExponential(Math.max(1, d - 1));
+  return Number(x.toPrecision(Math.max(1, d))).toLocaleString('en-US', {maximumFractionDigits: 8});
+};
+H.fx = (x, d = 2) => (x === null || !isFinite(x)) ? '–' : x.toFixed(d);
+
+/* ---------- parsing ---------- */
+H.rows = text => String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => {
+  if (l.includes('\t')) return l.split('\t').map(s => s.trim());
+  if (l.includes(';')) return l.split(';').map(s => s.trim());
+  if (l.includes(',')) return l.split(',').map(s => s.trim());
+  return l.split(/\s+/);
+});
+H.numRows = text => H.rows(text).map(r => r.map(c => parseFloat(c.replace(/,/g, '.')))).filter(r => r.length && r.every(v => isFinite(v)));
+H.cols = (rows, n) => Array.from({length: n}, (_, i) => rows.map(r => r[i]));
+
+/* ---------- math ---------- */
+H.sum = a => a.reduce((s, v) => s + v, 0);
+H.mean = a => H.sum(a) / a.length;
+H.sd = a => { const m = H.mean(a); return Math.sqrt(H.sum(a.map(v => (v - m) ** 2)) / (a.length - 1)); };
+H.linreg = (x, y) => {
+  const n = x.length, mx = H.mean(x), my = H.mean(y);
+  let sxx = 0, sxy = 0, syy = 0; for (let i = 0; i < n; i++) { sxx += (x[i] - mx) ** 2; sxy += (x[i] - mx) * (y[i] - my); syy += (y[i] - my) ** 2; }
+  const m = sxy / sxx, b = my - m * mx; let sse = 0; for (let i = 0; i < n; i++) sse += (y[i] - (m * x[i] + b)) ** 2;
+  const s = n > 2 ? Math.sqrt(sse / (n - 2)) : 0;
+  return {m, b, r2: syy ? 1 - sse / syy : 1, s, se_m: s / Math.sqrt(sxx), se_b: s * Math.sqrt(1 / n + mx * mx / sxx), n, mx, sxx, sse};
+};
+H.solve = (A, b) => { // Gaussian elimination with partial pivoting
+  const n = A.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]]; if (Math.abs(M[c][c]) < 1e-14) return null;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+};
+H.inv = A => { const n = A.length; const cols = []; for (let j = 0; j < n; j++) { const e = Array(n).fill(0); e[j] = 1; const c = H.solve(A, e); if (!c) return null; cols.push(c); } return A.map((_, i) => cols.map(c => c[i])); };
+H.ols = (X, y) => { // returns beta, cov, stats
+  const n = X.length, p = X[0].length;
+  const XtX = Array.from({length: p}, (_, i) => Array.from({length: p}, (_, j) => H.sum(X.map(r => r[i] * r[j]))));
+  const Xty = Array.from({length: p}, (_, i) => H.sum(X.map((r, k) => r[i] * y[k])));
+  const XtXi = H.inv(XtX); if (!XtXi) return null;
+  const beta = XtXi.map(r => H.sum(r.map((v, j) => v * Xty[j])));
+  const yhat = X.map(r => H.sum(r.map((v, j) => v * beta[j]))); const res = y.map((v, i) => v - yhat[i]);
+  const sse = H.sum(res.map(r => r * r)), my = H.mean(y), sst = H.sum(y.map(v => (v - my) ** 2));
+  const df = n - p, mse = df > 0 ? sse / df : NaN;
+  const se = XtXi.map((r, i) => Math.sqrt(Math.max(0, r[i] * mse)));
+  const hat = X.map(r => { const v = XtXi.map(row => H.sum(row.map((a, j) => a * r[j]))); return H.sum(v.map((a, j) => a * r[j])); });
+  const press = H.sum(res.map((e, i) => (e / (1 - Math.min(hat[i], 0.9999))) ** 2));
+  return {beta, se, yhat, res, sse, sst, df, mse, r2: 1 - sse / sst, r2adj: 1 - (sse / df) / (sst / (n - 1)), r2pred: 1 - press / sst, XtXi};
+};
+H.polyfit = (x, y, d) => H.ols(x.map(v => Array.from({length: d + 1}, (_, k) => v ** k)), y);
+H.polyval = (c, x) => c.reduce((s, v, k) => s + v * x ** k, 0);
+/* Nelder–Mead minimiser */
+H.nm = (f, x0, o = {}) => {
+  const n = x0.length, maxIt = o.maxIt || 600 * n, tol = o.tol || 1e-10;
+  let S = [x0.slice()]; for (let i = 0; i < n; i++) { const x = x0.slice(); x[i] = x[i] !== 0 ? x[i] * (1 + (o.step || 0.1)) : (o.step0 || 0.05); S.push(x); }
+  let F = S.map(f);
+  for (let it = 0; it < maxIt; it++) {
+    const idx = F.map((v, i) => i).sort((a, b) => F[a] - F[b]); S = idx.map(i => S[i]); F = idx.map(i => F[i]);
+    if (Math.abs(F[n] - F[0]) <= tol * (Math.abs(F[0]) + tol)) break;
+    const c = Array(n).fill(0); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) c[j] += S[i][j] / n;
+    const xr = c.map((v, j) => v + (v - S[n][j])), fr = f(xr);
+    if (fr < F[0]) { const xe = c.map((v, j) => v + 2 * (v - S[n][j])), fe = f(xe); if (fe < fr) { S[n] = xe; F[n] = fe; } else { S[n] = xr; F[n] = fr; } }
+    else if (fr < F[n - 1]) { S[n] = xr; F[n] = fr; }
+    else { const xc = c.map((v, j) => v + 0.5 * (S[n][j] - v)), fc = f(xc);
+      if (fc < F[n]) { S[n] = xc; F[n] = fc; } else { for (let i = 1; i <= n; i++) { S[i] = S[i].map((v, j) => S[0][j] + 0.5 * (v - S[0][j])); F[i] = f(S[i]); } } }
+  }
+  const i0 = F.indexOf(Math.min(...F)); return {x: S[i0], fx: F[i0]};
+};
+/* special functions */
+H.gammaln = x => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; for (const v of c) s += v / ++y; return -t + Math.log(2.5066282746310005 * s / x); };
+H.betacf = (a, b, x) => { let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap; if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+  for (let m = 1; m <= 200; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((qam + m2) * (a + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; };
+H.betai = (a, b, x) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(H.gammaln(a + b) - H.gammaln(a) - H.gammaln(b) + a * Math.log(x) + b * Math.log(1 - x)); return x < (a + 1) / (a + b + 2) ? bt * H.betacf(a, b, x) / a : 1 - bt * H.betacf(b, a, 1 - x) / b; };
+H.pF = (F, d1, d2) => F <= 0 ? 1 : H.betai(d2 / 2, d1 / 2, d2 / (d2 + d1 * F)); // upper tail
+H.pT = (t, df) => H.betai(df / 2, 0.5, df / (df + t * t)); // two-sided
+H.tq = (p2, df) => { let lo = 0, hi = 1000; for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (H.pT(m, df) > p2) lo = m; else hi = m; } return (lo + hi) / 2; }; // two-sided quantile
+H.ncdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989422804014327 * Math.exp(-z * z / 2); const p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return z > 0 ? 1 - p : p; };
+H.binomUpper = (k, n, p) => { let s = 0; for (let i = k; i <= n; i++) s += Math.exp(H.gammaln(n + 1) - H.gammaln(i + 1) - H.gammaln(n - i + 1) + i * Math.log(p) + (n - i) * Math.log(1 - p)); return Math.min(1, s); };
+H.jacobi = A0 => { // symmetric eigen
+  const n = A0.length, A = A0.map(r => r.slice()), V = A.map((_, i) => A.map((_, j) => +(i === j)));
+  for (let sweep = 0; sweep < 100; sweep++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2; if (off < 1e-20) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(A[p][q]) < 1e-30) continue; const th = (A[q][q] - A[p][p]) / (2 * A[p][q]); const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)); const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; } } }
+  const vals = A.map((r, i) => r[i]); const idx = vals.map((v, i) => i).sort((a, b) => vals[b] - vals[a]);
+  return {values: idx.map(i => vals[i]), vectors: idx.map(i => V.map(r => r[i]))};
+};
+H.smooth = (y, w) => { if (w < 2) return y.slice(); const h = Math.floor(w / 2); return y.map((_, i) => { let s = 0, c = 0; for (let k = i - h; k <= i + h; k++) if (k >= 0 && k < y.length) { s += y[k]; c++; } return s / c; }); };
+H.deriv = (x, y) => y.map((_, i) => { const a = Math.max(0, i - 1), b = Math.min(y.length - 1, i + 1); return (y[b] - y[a]) / ((x[b] - x[a]) || 1e-12); });
+H.trapz = (x, y) => { let s = 0; for (let i = 1; i < x.length; i++) s += (x[i] - x[i - 1]) * (y[i] + y[i - 1]) / 2; return s; };
+H.interp = (xs, ys, x) => { // xs ascending or descending
+  const n = xs.length; if (n === 0) return NaN; const asc = xs[n - 1] >= xs[0];
+  for (let i = 1; i < n; i++) { const a = xs[i - 1], b = xs[i]; if ((asc && x >= a && x <= b) || (!asc && x <= a && x >= b)) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - a) / ((b - a) || 1e-30); }
+  return NaN;
+};
+H.R = 8.314462618;
+H.rand = (seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; })(12345);
+H.gauss = () => { let u = 0, v = 0; while (!u) u = H.rand(); while (!v) v = H.rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+/* ---------- SVG charting ---------- */
+H.PAL = ['#3d5bd9', '#d9733b', '#b8478f', '#0b1f4b', '#2a9d8f', '#e2557a', '#b7791f', '#7f8c8d', '#6c4fd1', '#1d8a5a'];
+H.nice = (lo, hi, n = 5) => { if (!isFinite(lo) || !isFinite(hi)) return [0, 1, [0, 1]]; if (lo === hi) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; } const r = hi - lo, st0 = r / n, mag = 10 ** Math.floor(Math.log10(st0)), m = st0 / mag; const st = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * mag; const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st; const t = []; for (let v = a; v <= b + st / 2; v += st) t.push(Math.abs(v) < st * 1e-6 ? 0 : +v.toPrecision(12)); return [a, b, t]; };
+H.plot = (el, cfg) => {
+  if (typeof el === 'string') el = H.$('#' + el);
+  const W = cfg.w || 760, Ht = cfg.h || 340, m = {l: 64, r: cfg.y2 ? 64 : 18, t: cfg.title ? 30 : 14, b: 46};
+  const S = cfg.series.filter(s => s.x && s.x.length);
+  const tx = v => cfg.xlog ? Math.log10(v) : v, ty = v => cfg.ylog ? Math.log10(v) : v;
+  let xs = [], ys = [], ys2 = [];
+  S.forEach(s => s.x.forEach((v, i) => { const y = s.y[i]; if (isFinite(v) && isFinite(y) && (!cfg.xlog || v > 0)) { xs.push(tx(v)); if (s.y2) ys2.push(y); else if (!cfg.ylog || y > 0) ys.push(ty(y)); } }));
+  if (cfg.xr) xs.push(...cfg.xr.map(tx)); if (cfg.yr) ys.push(...cfg.yr.map(ty));
+  let [x0, x1, xt] = cfg.xlog ? [Math.floor(Math.min(...xs)), Math.ceil(Math.max(...xs)), null] : H.nice(Math.min(...xs), Math.max(...xs));
+  if (cfg.xlog) { xt = []; for (let k = x0; k <= x1; k++) xt.push(k); if (x0 === x1) x1++; }
+  if (cfg.xfix) [x0, x1] = cfg.xfix.map(tx);
+  let [y0, y1, yt] = cfg.ylog ? [Math.floor(Math.min(...ys)), Math.ceil(Math.max(...ys)), null] : H.nice(Math.min(...ys), Math.max(...ys));
+  if (cfg.ylog) { yt = []; for (let k = y0; k <= y1; k++) yt.push(k); if (y0 === y1) y1++; }
+  if (cfg.yfix) { [y0, y1] = cfg.yfix.map(ty); yt = H.nice(y0, y1)[2].filter(v => v >= y0 && v <= y1); }
+  let a0, a1, at; if (ys2.length) [a0, a1, at] = H.nice(Math.min(...ys2), Math.max(...ys2));
+  const pw = W - m.l - m.r, ph = Ht - m.t - m.b;
+  const X = v => m.l + (cfg.xrev ? (x1 - tx(v)) : (tx(v) - x0)) / (x1 - x0) * pw;
+  const Y = v => m.t + ph - (ty(v) - y0) / (y1 - y0) * ph;
+  const Y2 = v => m.t + ph - (v - a0) / (a1 - a0) * ph;
+  const lab = (v, log) => log ? (Math.abs(v) <= 3 ? H.f(10 ** v, 3) : '1e' + v) : H.f(v, 4);
+  let g = `<svg viewBox="0 0 ${W} ${Ht}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="11">`;
+  if (cfg.title) g += `<text x="${m.l}" y="18" font-size="13" font-weight="600" fill="#0b1f4b">${H.esc(cfg.title)}</text>`;
+  (cfg.bands || []).forEach(b => { const xa = X(b.x0), xb = X(b.x1); g += `<rect x="${Math.min(xa, xb)}" y="${m.t}" width="${Math.abs(xb - xa)}" height="${ph}" fill="${b.color || '#3d5bd9'}" opacity="${b.op || 0.08}"/>${b.text ? `<text x="${Math.min(xa, xb) + 4}" y="${m.t + 12}" fill="#555" font-size="10">${H.esc(b.text)}</text>` : ''}`; });
+  yt.forEach(v => { if (v < y0 - 1e-9 || v > y1 + 1e-9) return; const yy = m.t + ph - (v - y0) / (y1 - y0) * ph; g += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yy}" y2="${yy}" stroke="#eceae3"/><text x="${m.l - 6}" y="${yy + 4}" text-anchor="end" fill="#42537e">${lab(v, cfg.ylog)}</text>`; });
+  xt.forEach(v => { if (v < x0 - 1e-9 || v > x1 + 1e-9) return; const xx = m.l + (cfg.xrev ? (x1 - v) : (v - x0)) / (x1 - x0) * pw; g += `<line y1="${m.t}" y2="${m.t + ph}" x1="${xx}" x2="${xx}" stroke="#f1efe9"/><text x="${xx}" y="${m.t + ph + 15}" text-anchor="middle" fill="#42537e">${lab(v, cfg.xlog)}</text>`; });
+  if (at) at.forEach(v => { const yy = Y2(v); if (yy < m.t - 1 || yy > m.t + ph + 1) return; g += `<text x="${m.l + pw + 6}" y="${yy + 4}" fill="#42537e">${H.f(v, 4)}</text>`; });
+  g += `<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="#c9c6bc"/>`;
+  g += `<text x="${m.l + pw / 2}" y="${Ht - 8}" text-anchor="middle" fill="#0b1f4b">${H.esc(cfg.xlabel || '')}</text>`;
+  g += `<text transform="translate(14,${m.t + ph / 2}) rotate(-90)" text-anchor="middle" fill="#0b1f4b">${H.esc(cfg.ylabel || '')}</text>`;
+  if (cfg.y2) g += `<text transform="translate(${W - 10},${m.t + ph / 2}) rotate(90)" text-anchor="middle" fill="#0b1f4b">${H.esc(cfg.y2)}</text>`;
+  g += `<clipPath id="cp${H._cp = (H._cp || 0) + 1}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp${H._cp})">`;
+  (cfg.hlines || []).forEach(h => { const yy = Y(h.y); g += `<line x1="${m.l}" x2="${m.l + pw}" y1="${yy}" y2="${yy}" stroke="${h.color || '#c0392b'}" stroke-dasharray="5 4"/><text x="${m.l + pw - 4}" y="${yy - 4}" text-anchor="end" fill="${h.color || '#c0392b'}" font-size="10">${H.esc(h.text || '')}</text>`; });
+  (cfg.vlines || []).forEach(h => { const xx = X(h.x); g += `<line y1="${m.t}" y2="${m.t + ph}" x1="${xx}" x2="${xx}" stroke="${h.color || '#c0392b'}" stroke-dasharray="5 4"/><text x="${xx + 4}" y="${m.t + 12 + (h.dy || 0)}" fill="${h.color || '#c0392b'}" font-size="10">${H.esc(h.text || '')}</text>`; });
+  S.forEach((s, si) => {
+    const c = s.color || H.PAL[si % H.PAL.length], YY = s.y2 ? Y2 : Y;
+    const pts = s.x.map((v, i) => [v, s.y[i]]).filter(([a, b]) => isFinite(a) && isFinite(b) && (!cfg.xlog || a > 0) && (s.y2 || !cfg.ylog || b > 0));
+    if (s.type === 'scatter') pts.forEach(([a, b]) => g += `<circle cx="${X(a)}" cy="${YY(b)}" r="${s.r || 3.5}" fill="${s.hollow ? '#fff' : c}" stroke="${c}" stroke-width="1.5" opacity=".9"/>`);
+    else if (s.type === 'bar') { const bw = s.bw || 6; pts.forEach(([a, b]) => { const y0p = YY(Math.max(cfg.ylog ? 10 ** y0 : y0, 0)); g += `<rect x="${X(a) - bw / 2}" y="${Math.min(YY(b), y0p)}" width="${bw}" height="${Math.abs(y0p - YY(b))}" fill="${c}"/>`; }); }
+    else { if (pts.length < 2) return; let d = pts.map(([a, b], i) => (i ? 'L' : 'M') + X(a).toFixed(1) + ' ' + YY(b).toFixed(1)).join(''); if (s.fill) { d += `L${X(pts[pts.length - 1][0])} ${YY(s.fill0 ?? 0)}L${X(pts[0][0])} ${YY(s.fill0 ?? 0)}Z`; g += `<path d="${d}" fill="${c}" opacity=".15"/>`; d = pts.map(([a, b], i) => (i ? 'L' : 'M') + X(a).toFixed(1) + ' ' + YY(b).toFixed(1)).join(''); }
+      g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${s.lw || 2}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`; }
+  });
+  (cfg.marks || []).forEach(mk => { g += `<circle cx="${X(mk.x)}" cy="${Y(mk.y)}" r="4.5" fill="#fff" stroke="${mk.color || '#c0392b'}" stroke-width="2"/><text x="${X(mk.x) + 7}" y="${Y(mk.y) - 7}" fill="${mk.color || '#c0392b'}" font-size="10.5" font-weight="600">${H.esc(mk.text || '')}</text>`; });
+  g += `</g>`;
+  const named = S.filter(s => s.name); if (named.length) { let lx = m.l + 8, ly = m.t + 14; named.forEach((s, i) => { const c = s.color || H.PAL[S.indexOf(s) % H.PAL.length]; g += `<rect x="${lx - 4}" y="${ly - 10}" width="${s.name.length * 6.2 + 26}" height="15" fill="#fff" opacity=".85"/><line x1="${lx}" x2="${lx + 14}" y1="${ly - 3}" y2="${ly - 3}" stroke="${c}" stroke-width="3"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/><text x="${lx + 18}" y="${ly}" fill="#0b1f4b">${H.esc(s.name)}</text>`; ly += 15; }); }
+  g += '</svg>';
+  el.innerHTML = g; el.classList.add('plot'); return el;
+};
+H.hbars = (el, labels, vals, o = {}) => {
+  if (typeof el === 'string') el = H.$('#' + el);
+  const W = o.w || 760, rh = o.rh || 22, lw = o.lw || 200, Ht = labels.length * rh + 30;
+  const mx = Math.max(...vals.map(Math.abs), 1e-12), mn = Math.min(0, ...vals);
+  const span = (Math.max(0, ...vals) - mn) || 1, pw = W - lw - 80, X = v => lw + (v - mn) / span * pw;
+  let g = `<svg viewBox="0 0 ${W} ${Ht}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="11.5">`;
+  labels.forEach((l, i) => { const v = vals[i], y = 8 + i * rh, c = (o.colors && o.colors[i]) || (v < 0 ? '#c0392b' : (o.color || '#3d5bd9'));
+    g += `<text x="${lw - 8}" y="${y + rh / 2 + 2}" text-anchor="end" fill="#0b1f4b">${H.esc(l)}</text><rect x="${Math.min(X(0), X(v))}" y="${y + 3}" width="${Math.max(1, Math.abs(X(v) - X(0)))}" height="${rh - 7}" rx="3" fill="${c}"/><text x="${Math.max(X(0), X(v)) + 5}" y="${y + rh / 2 + 2}" fill="#42537e" font-family="Inter">${o.fmt ? o.fmt(v) : H.f(v, 3)}</text>`; });
+  if (mn < 0) g += `<line x1="${X(0)}" x2="${X(0)}" y1="4" y2="${Ht - 20}" stroke="#999"/>`;
+  g += '</svg>'; el.innerHTML = g; el.classList.add('plot');
+};
+H.radar = (el, labels, series, o = {}) => {
+  if (typeof el === 'string') el = H.$('#' + el);
+  const W = o.w || 460, cx = W / 2, cy = W / 2 - 4, R = W / 2 - 80, n = labels.length;
+  const mx = o.max || Math.max(...series.flatMap(s => s.v), 1e-9);
+  const P = (i, r) => [cx + r * Math.sin(2 * Math.PI * i / n), cy - r * Math.cos(2 * Math.PI * i / n)];
+  let g = `<svg viewBox="0 0 ${W} ${W}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="11">`;
+  [0.25, 0.5, 0.75, 1].forEach(f => g += `<polygon points="${labels.map((_, i) => P(i, R * f).join(',')).join(' ')}" fill="none" stroke="#e2e0d8"/>`);
+  labels.forEach((l, i) => { const [x, y] = P(i, R), [lx, ly] = P(i, R + 16); g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#e2e0d8"/><text x="${lx}" y="${ly + 4}" text-anchor="${Math.abs(lx - cx) < 10 ? 'middle' : lx > cx ? 'start' : 'end'}" fill="#0b1f4b">${H.esc(l)}</text>`; });
+  series.forEach((s, si) => { const c = s.color || H.PAL[si]; g += `<polygon points="${s.v.map((v, i) => P(i, R * Math.max(0, v) / mx).join(',')).join(' ')}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>`; });
+  series.forEach((s, si) => { if (s.name) g += `<rect x="10" y="${W - 18 - 16 * (series.length - si - 1) - 9}" width="12" height="4" fill="${s.color || H.PAL[si]}"/><text x="28" y="${W - 18 - 16 * (series.length - si - 1)}" fill="#0b1f4b">${H.esc(s.name)}</text>`; });
+  g += '</svg>'; el.innerHTML = g; el.classList.add('plot');
+};
+H.heat = (el, xs, ys, Z, o = {}) => { // contour-ish heatmap
+  if (typeof el === 'string') el = H.$('#' + el);
+  const W = o.w || 520, Ht = o.h || 420, m = {l: 60, r: 70, t: 14, b: 44}, pw = W - m.l - m.r, ph = Ht - m.t - m.b;
+  const flat = Z.flat().filter(isFinite), lo = Math.min(...flat), hi = Math.max(...flat);
+  const col = v => { const t = (v - lo) / ((hi - lo) || 1); const a = [[43, 95, 217], [15, 122, 122], [242, 201, 76], [196, 98, 26], [192, 57, 43]]; const p = t * (a.length - 1), i = Math.min(a.length - 2, Math.floor(p)), f = p - i; return `rgb(${a[i].map((c, k) => Math.round(c + (a[i + 1][k] - c) * f)).join(',')})`; };
+  const cw = pw / xs.length, chh = ph / ys.length;
+  let g = `<svg viewBox="0 0 ${W} ${Ht}" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Helvetica Neue,Arial,sans-serif" font-size="11">`;
+  ys.forEach((y, j) => xs.forEach((x, i) => g += `<rect x="${m.l + i * cw}" y="${m.t + ph - (j + 1) * chh}" width="${cw + .5}" height="${chh + .5}" fill="${col(Z[j][i])}"/>`));
+  [0, Math.floor(xs.length / 2), xs.length - 1].forEach(i => g += `<text x="${m.l + (i + .5) * cw}" y="${m.t + ph + 15}" text-anchor="middle">${H.f(xs[i], 3)}</text>`);
+  [0, Math.floor(ys.length / 2), ys.length - 1].forEach(j => g += `<text x="${m.l - 6}" y="${m.t + ph - (j + .5) * chh + 4}" text-anchor="end">${H.f(ys[j], 3)}</text>`);
+  g += `<text x="${m.l + pw / 2}" y="${Ht - 6}" text-anchor="middle">${H.esc(o.xlabel || '')}</text><text transform="translate(14,${m.t + ph / 2}) rotate(-90)" text-anchor="middle">${H.esc(o.ylabel || '')}</text>`;
+  for (let k = 0; k <= 10; k++) { const v = lo + (hi - lo) * k / 10; g += `<rect x="${W - m.r + 14}" y="${m.t + ph - (k + 1) * ph / 11}" width="16" height="${ph / 11 + .5}" fill="${col(v)}"/>`; if (k % 5 === 0) g += `<text x="${W - m.r + 34}" y="${m.t + ph - (k + .5) * ph / 11 + 4}">${H.f(v, 3)}</text>`; }
+  if (o.mark) g += `<circle cx="${m.l + (o.mark[0] + .5) * cw}" cy="${m.t + ph - (o.mark[1] + .5) * chh}" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+  g += '</svg>'; el.innerHTML = g; el.classList.add('plot');
+};
+
+/* ---------- colour science (shared by colour tool) ---------- */
+H.cmf = l => { const g = (x, mu, s1, s2) => { const t = (x - mu) / (x < mu ? s1 : s2); return Math.exp(-0.5 * t * t); };
+  return [1.056 * g(l, 599.8, 37.9, 31.0) + 0.362 * g(l, 442.0, 16.0, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2),
+          0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1),
+          1.217 * g(l, 437.0, 11.8, 36.0) + 0.681 * g(l, 459.0, 26.0, 13.8)]; };
+H.planck = (l, T) => { const lm = l * 1e-9; return 1 / (lm ** 5 * (Math.exp(1.4387769e-2 / (lm * T)) - 1)); };
+
+</script>
+<script>
+/* ===================== FOOD & FLAVOUR (F1–F5) ===================== */
+/* Odorant reference: name, RI DB-5, RI DB-Wax, descriptor, category, odour threshold in water (µg/kg) – indicative literature values */
+const ODOR = [
+['Dimethyl sulfide',520,750,'cabbage, cooked corn','Sulfur/vegetable',0.3],['Methanethiol',465,690,'cabbage, putrid','Sulfur/vegetable',0.2],
+['Diacetyl (2,3-butanedione)',593,980,'buttery','Dairy/buttery',15],['Acetic acid',600,1450,'vinegar, pungent','Cheesy/acidic',22000],
+['3-Methylbutanal',652,915,'malty, chocolate','Roasty/nutty',0.4],['Hexanal',801,1083,'green, grassy','Green',4.5],
+['Ethyl butanoate',802,1035,'fruity, pineapple','Fruity',1],['(Z)-3-Hexenal',800,1140,'green leaf, cut grass','Green',0.25],
+['Butanoic acid',820,1625,'cheesy, rancid','Cheesy/acidic',240],['Ethyl 2-methylbutanoate',849,1050,'fruity, apple','Fruity',0.013],
+['(E)-2-Hexenal',854,1215,'green apple, leafy','Green',17],['(Z)-3-Hexenol',857,1385,'green, fresh-cut','Green',13],
+['Isoamyl acetate',876,1120,'banana, pear drop','Fruity',2],['Methional',909,1450,'cooked potato','Sulfur/vegetable',0.2],
+['2-Furfurylthiol',912,1430,'roasted coffee','Roasty/nutty',0.01],['2-Acetyl-1-pyrroline',922,1338,'popcorn, basmati','Roasty/nutty',0.1],
+['4-Mercapto-4-methyl-2-pentanone',945,1380,'catty, blackcurrant','Sulfur/vegetable',0.0001],['Benzaldehyde',960,1520,'bitter almond, cherry','Fruity',350],
+['Dimethyl trisulfide',970,1380,'cabbage, sulfurous','Sulfur/vegetable',0.01],['1-Octen-3-one',979,1300,'mushroom, metallic','Earthy/musty',0.005],
+['1-Octen-3-ol',980,1450,'mushroom','Earthy/musty',1],['Ethyl hexanoate',1000,1230,'fruity, green apple','Fruity',1],
+['Limonene',1030,1200,'citrus, orange peel','Citrus',10],['Phenylacetaldehyde',1045,1640,'honey, floral','Floral',4],
+['Furaneol (HDMF)',1070,2040,'caramel, strawberry jam','Caramel/sweet',10],['2-Ethyl-3,5-dimethylpyrazine',1083,1460,'roasty, earthy','Roasty/nutty',0.04],
+['Guaiacol (2-methoxyphenol)',1090,1860,'smoky, phenolic','Spicy/smoky',2.5],['Linalool',1100,1550,'floral, lavender','Floral',6],
+['Nonanal',1104,1390,'citrus, soapy, waxy','Fatty/oxidised',1],['Sotolon',1110,2200,'seasoning, curry, maple','Caramel/sweet',0.3],
+['cis-Rose oxide',1110,1350,'rose, green','Floral',0.5],['2-Phenylethanol',1115,1910,'rose, honey','Floral',1000],
+['(E)-2-Nonenal',1162,1534,'cardboard, fatty','Fatty/oxidised',0.08],['2-Isobutyl-3-methoxypyrazine',1180,1520,'green bell pepper','Green',0.002],
+['Decanal',1206,1500,'orange peel, waxy','Citrus',2],['Geraniol',1255,1850,'rose, geranium','Floral',7.5],['Geranial (citral)',1270,1730,'lemon','Citrus',32],
+['4-Vinylguaiacol',1315,2200,'clove, smoky','Spicy/smoky',5],['2,4,6-Trichloroanisole',1315,1800,'musty, corky','Earthy/musty',0.00003],
+['(E,E)-2,4-Decadienal',1320,1810,'deep-fried, fatty','Fatty/oxidised',0.2],['Methyl anthranilate',1340,2250,'grape, Concord','Fruity',3],
+['Eugenol',1358,2170,'clove','Spicy/smoky',6],['β-Damascenone',1386,1820,'cooked apple, honey','Fruity',0.002],
+['Skatole',1390,2490,'faecal, animal','Earthy/musty',0.6],['Vanillin',1404,2570,'vanilla','Caramel/sweet',25],
+['Geosmin',1415,1830,'earthy, beetroot','Earthy/musty',0.01],['γ-Decalactone',1470,2140,'peach','Fruity',11],
+['β-Ionone',1488,1940,'violet, raspberry','Floral',0.007],['δ-Decalactone',1495,2190,'coconut, creamy','Dairy/buttery',100]
+];
+const ODCAT = ['Green', 'Fruity', 'Floral', 'Citrus', 'Fatty/oxidised', 'Roasty/nutty', 'Caramel/sweet', 'Spicy/smoky', 'Sulfur/vegetable', 'Earthy/musty', 'Dairy/buttery', 'Cheesy/acidic'];
+const odorFind = name => { const n = name.toLowerCase().trim(); return ODOR.find(o => o[0].toLowerCase() === n) || ODOR.find(o => o[0].toLowerCase().includes(n) && n.length > 3); };
+
+/* ---------- F1 Aroma deconvolution ---------- */
+H.reg({id: 'aroma-oav', sector: 'food', code: 'F1', name: 'Aroma Deconvolution & OAV Calculator', short: 'Assign GC-MS/GC-O peaks by retention index, compute odour activity values and draw the aroma profile of key odorants.', tags: ['GC-MS', 'GC-O', 'OAV', 'retention index'],
+render(el) {
+  el.innerHTML = H.card('Peak table', `<div class="row">${H.field('a_col', 'GC column', 'db5', {options: [['db5', 'DB-5 / non-polar'], ['wax', 'DB-Wax / polar']]})}${H.field('a_tol', 'RI tolerance (±)', 12)}${H.field('a_mat', 'Threshold basis', 'water', {options: [['water', 'Water (literature)'], ['oil', 'Oil (×20 estimate)']]})}</div>
+    ${H.ta('a_in', 'One peak per line: RI, concentration (µg/kg) [, name to force] [, own threshold µg/kg]', '', 9)}
+    <div class="btns"><button class="pri" id="a_run">Assign & calculate</button><button id="a_demo">Load demo (strawberry jam)</button>${H.claudeBox('a_cl')}</div>${H.claudeArea('a_cl')}
+    <div class="note">Database: ${ODOR.length} key food odorants with RI on DB-5/Wax and orthonasal thresholds in water. Thresholds can differ by 10–100× with matrix; enter your own threshold in column 4 when known. OAV = concentration / threshold; OAV &gt; 1 suggests the compound contributes to the aroma.</div>`, 'INPUT') +
+    `<div id="a_out"></div>`;
+  const demo = () => H.$('#a_in').value = `802, 85\n849, 2.1\n1000, 40\n857, 60\n1070, 2400\n1100, 45\n1470, 120\n1386, 0.05\n1162, 0.4\n593, 70\n1404, 180\n1488, 0.02\n1600, 30`;
+  let last = [];
+  const run = () => {
+    const col = H.str('a_col') === 'wax' ? 2 : 1, tol = H.num('a_tol'), fac = H.str('a_mat') === 'oil' ? 20 : 1;
+    const rows = H.rows(H.$('#a_in').value);
+    last = rows.map(r => {
+      const ri = parseFloat(r[0]), c = parseFloat(r[1]); let hit = null, alts = [];
+      if (r[2] && isNaN(parseFloat(r[2]))) hit = odorFind(r[2]);
+      if (!hit) { const cand = ODOR.map(o => [o, Math.abs(o[col] - ri)]).filter(x => x[1] <= tol).sort((a, b) => a[1] - b[1]); if (cand.length) { hit = cand[0][0]; alts = cand.slice(1, 3).map(x => x[0][0]); } }
+      const ownT = parseFloat(r[3]); const thr = isFinite(ownT) ? ownT : hit ? hit[5] * fac : NaN;
+      const oav = c / thr;
+      return {ri, c, hit, alts, thr, oav};
+    }).filter(x => isFinite(x.ri) && isFinite(x.c));
+    const tot = H.sum(last.filter(x => x.oav > 1).map(x => x.oav));
+    const sorted = [...last].sort((a, b) => (b.oav || 0) - (a.oav || 0));
+    const nkey = last.filter(x => x.oav >= 1).length;
+    const cat = ODCAT.map(cn => H.sum(last.filter(x => x.hit && x.hit[4] === cn && x.oav > 1).map(x => Math.log10(x.oav))));
+    H.$('#a_out').innerHTML = H.card('Results', `<div class="kpis">${H.kpi('Peaks', last.length)}${H.kpi('Assigned', last.filter(x => x.hit).length)}${H.kpi('Key odorants (OAV ≥ 1)', nkey)}${H.kpi('Top contributor', sorted[0] && sorted[0].hit ? sorted[0].hit[0].split(' (')[0] : '–')}</div>` +
+      H.table(['RI', 'Assigned odorant', 'Δ RI', 'Descriptor', 'Category', 'Conc. µg/kg', 'Threshold µg/kg', 'OAV', 'log OAV', '% of OAV total', 'Alternatives'],
+        sorted.map(x => [x.ri, x.hit ? `<b>${x.hit[0]}</b>` : '<span class="b-warn">unassigned</span>', x.hit ? Math.abs(x.hit[H.str('a_col') === 'wax' ? 2 : 1] - x.ri) : '', x.hit ? x.hit[3] : '', x.hit ? x.hit[4] : '', H.f(x.c), H.f(x.thr), isFinite(x.oav) ? `<b class="${x.oav >= 1 ? 'b-ok' : ''}">${H.f(x.oav)}</b>` : '–', isFinite(x.oav) ? H.fx(Math.log10(x.oav), 2) : '', x.oav > 1 ? H.fx(100 * x.oav / tot, 1) : '', x.alts.join(', ')]), [0, 2, 5, 6, 7, 8, 9]) +
+      `<div class="btns">${H.copyBtn('a_csv')}</div>`, 'OUT') +
+      `<div class="cols">${H.card('Aroma profile (Σ log OAV per category)', '<div id="a_rad"></div>')}${H.card('Top odorants by log OAV', '<div id="a_bar"></div>')}</div>`;
+    H.radar('a_rad', ODCAT, [{v: cat, name: 'Sample', color: '#d9733b'}]);
+    const top = sorted.filter(x => x.hit && x.oav > 0).slice(0, 14);
+    H.hbars('a_bar', top.map(x => x.hit[0].split(' (')[0]), top.map(x => Math.log10(x.oav)), {lw: 210, w: 620, colors: top.map(x => x.oav >= 1 ? '#d9733b' : '#bbb')});
+    H.on('a_csv', () => H.copy(H.csv([['RI', 'Odorant', 'Descriptor', 'Category', 'Conc', 'Threshold', 'OAV'], ...sorted.map(x => [x.ri, x.hit ? x.hit[0] : '', x.hit ? x.hit[3] : '', x.hit ? x.hit[4] : '', x.c, x.thr, x.oav])])));
+  };
+  H.on('a_run', run); H.on('a_demo', () => { demo(); run(); });
+  H.bindAI('a_cl', () => `You are a flavour chemist expert in aroma extract dilution analysis and odour activity values.\nI analysed a sample by GC (${H.str('a_col') === 'wax' ? 'polar DB-Wax' : 'non-polar DB-5'} column). Below are my peaks with tentative assignments and OAVs (threshold basis: ${H.str('a_mat')}).\n\nRI | assignment | conc µg/kg | threshold | OAV\n${last.map(x => `${x.ri} | ${x.hit ? x.hit[0] : 'unassigned'} | ${x.c} | ${H.f(x.thr)} | ${H.f(x.oav)}`).join('\n')}\n\nPlease: 1) critically check the assignments (co-elution risks, alternative candidates for unassigned peaks), 2) identify the key odorants and describe the expected aroma character, 3) propose a recombination/omission experiment to confirm key odorants, 4) suggest confirmatory analytics (second column RI, MS ions, GC-O).`);
+  demo(); run();
+}});
+
+/* ---------- F2 Off-flavour detective ---------- */
+const OFF = [
+{d: 'Cardboard / stale / papery', k: ['cardboard', 'stale', 'papery', 'paper'], c: '(E)-2-nonenal, hexanal, (E,E)-2,4-decadienal', m: 'Lipid autoxidation of linoleic acid; in beer from staling of unsaturated fatty acids.', p: ['beer', 'dairy', 'cereal', 'snack', 'oil'], x: ['oxygen', 'storage', 'heat'], a: 'HS-SPME-GC-MS of aldehydes; peroxide & p-anisidine value; hexanal by HS-GC; Rancimat/OxiTest induction time.', f: 'Reduce O₂ ingress (barrier packaging, N₂ flush), add rosemary/tocopherol antioxidants, chelate metals, lower storage temperature.'},
+{d: 'Rancid / painty / oxidised oil', k: ['rancid', 'painty', 'oxidised', 'oxidized', 'linseed', 'old oil'], c: 'Hexanal, (E,Z)-2,4-heptadienal, pentanal, propanal', m: 'Autoxidation and photo-oxidation of polyunsaturated lipids, catalysed by Fe/Cu and light.', p: ['oil', 'snack', 'dairy', 'infant', 'meat', 'cereal'], x: ['oxygen', 'light', 'storage', 'metal'], a: 'PV, p-AV (TOTOX), hexanal by HS-GC, ICP-MS for Fe/Cu, fatty acid profile.', f: 'Antioxidant system, metal chelators (citric acid/EDTA where allowed), light barrier, cold chain.'},
+{d: 'Fishy', k: ['fishy', 'fish', 'amine'], c: '(Z)-4-heptenal, (E,Z)-2,6-nonadienal, trimethylamine', m: 'Oxidation of omega-3 (EPA/DHA, ALA) or microbial reduction of TMAO to TMA.', p: ['oil', 'dairy', 'infant', 'meat', 'beverage'], x: ['oxygen', 'light', 'microbial'], a: 'HS-SPME-GC-MS/GC-O; TMA by HS-GC; PV/AV; microbiology.', f: 'Microencapsulate omega-3, antioxidants, minimise headspace O₂.'},
+{d: 'Metallic', k: ['metallic', 'metal', 'tinny', 'blood'], c: '1-Octen-3-one, (E)-4,5-epoxy-(E)-2-decenal, Fe²⁺/Cu²⁺ taste', m: 'Metal-catalysed lipid oxidation; dissolved metals from equipment or cans.', p: ['dairy', 'beverage', 'beer', 'oil'], x: ['metal', 'oxygen'], a: 'ICP-MS/OES for Fe, Cu; SPME-GC-O for 1-octen-3-one; check can lacquer integrity.', f: 'Chelators, passivated stainless steel, intact can coatings.'},
+{d: 'Musty / mouldy / corked', k: ['musty', 'mouldy', 'moldy', 'cork', 'corky', 'damp', 'cellar'], c: '2,4,6-Trichloroanisole (TCA), 2,4,6-tribromoanisole (TBA), 2-methylisoborneol', m: 'Fungal methylation of chloro/bromophenols from wood preservatives, pallets, cardboard, cork; contamination at ppt level.', p: ['wine', 'beverage', 'cereal', 'snack', 'packaging', 'cocoa'], x: ['wood', 'packaging', 'storage'], a: 'HS-SPME-GC-MS/MS (ng/L–pg/L), test packaging and pallets; sensory screening of cartons.', f: 'Halophenol-free pallets & board, supplier audit, barrier liners.'},
+{d: 'Earthy / muddy', k: ['earthy', 'muddy', 'soil', 'beetroot', 'dirt'], c: 'Geosmin, 2-methylisoborneol (2-MIB)', m: 'Produced by cyanobacteria and actinomycetes; enters via water or raw material (fish, beet).', p: ['beverage', 'water', 'fish', 'wine'], x: ['water', 'microbial'], a: 'SPME-GC-MS for geosmin/2-MIB (ng/L), water supply check.', f: 'Activated carbon on process water, raw material screening.'},
+{d: 'Catty / blackcurrant leaf / ribes', k: ['catty', 'cat', 'ribes', 'blackcurrant', 'tomcat'], c: '4-Mercapto-4-methyl-2-pentanone (4-MMP)', m: 'In beverages from reaction of H₂S with mesityl oxide – a common residual solvent from printing inks/adhesives in packaging.', p: ['beer', 'beverage', 'dairy', 'packaging'], x: ['packaging', 'solvent'], a: 'GC-MS of packaging for mesityl oxide/diacetone alcohol; thiol-specific GC (SCD) or derivatisation for 4-MMP.', f: 'Specify low residual-solvent inks, adequate drying/curing of laminates.'},
+{d: 'Medicinal / TCP / antiseptic', k: ['medicinal', 'antiseptic', 'tcp', 'hospital', 'iodine', 'phenolic', 'band-aid'], c: '2-Chlorophenol, 2,6-dichlorophenol, 2,6-dibromophenol, 4-ethylphenol', m: 'Chlorinated water + phenolics, bromophenols from marine sources, Brettanomyces (4-EP) in wine/beer, sanitiser residues.', p: ['beverage', 'beer', 'wine', 'water', 'dairy'], x: ['water', 'sanitiser', 'microbial'], a: 'GC-MS (SIM) of halophenols; check CIP sanitiser rinse; Brett microbiology.', f: 'Dechlorinate water, validated rinse steps, microbial control.'},
+{d: 'Skunky / lightstruck', k: ['skunky', 'skunk', 'lightstruck', 'light-struck', 'foxy'], c: '3-Methyl-2-butene-1-thiol (MBT)', m: 'Riboflavin-photosensitised degradation of hop iso-α-acids in light (350–500 nm).', p: ['beer', 'beverage'], x: ['light'], a: 'GC-SCD or GC-MS/MS for MBT at ng/L; light exposure test.', f: 'Brown glass or opaque packs, reduced iso-α-acids (tetrahydro-iso-α-acids).'},
+{d: 'Sunlight / burnt feathers (milk)', k: ['sunlight', 'burnt feathers', 'cabbage milk', 'light oxidised', 'activated'], c: 'Methional, dimethyl disulfide', m: 'Light-induced riboflavin-sensitised oxidation of methionine in milk.', p: ['dairy'], x: ['light'], a: 'HS-SPME-GC-MS; riboflavin loss; packaging light transmission.', f: 'Light-barrier (TiO₂/black layer) packaging, display lighting control.'},
+{d: 'Cooked / sulfurous / rotten egg', k: ['cooked', 'sulfur', 'sulphur', 'rotten egg', 'eggy', 'cabbage', 'onion'], c: 'H₂S, methanethiol, dimethyl sulfide, dimethyl trisulfide', m: 'Heat-induced degradation of S-amino acids and whey proteins; yeast stress in fermentation.', p: ['dairy', 'beer', 'wine', 'vegetable', 'meat'], x: ['heat', 'fermentation'], a: 'HS-GC with sulfur chemiluminescence (SCD) or FPD.', f: 'Optimise heat load (UHT/retort), copper fining in wine, yeast nutrition.'},
+{d: 'Buttery / diacetyl (as defect)', k: ['buttery', 'butterscotch', 'diacetyl', 'butter'], c: 'Diacetyl, 2,3-pentanedione', m: 'Fermentation by-product (α-acetolactate) or Pediococcus/Lactobacillus contamination.', p: ['beer', 'wine', 'beverage'], x: ['fermentation', 'microbial'], a: 'HS-GC-ECD for vicinal diketones (total VDK after heating).', f: 'Diacetyl rest, healthy yeast, microbial hygiene.'},
+{d: 'Solvent / plastic / styrene', k: ['plastic', 'solvent', 'styrene', 'chemical', 'glue', 'nail polish', 'petrol'], c: 'Styrene, ethylbenzene, toluene, 2-ethylhexanol, residual ink solvents, 2,4-di-tert-butylphenol', m: 'Migration from packaging (PS, adhesives, printing inks) or from new tanks/hoses; contaminated raw material.', p: ['packaging', 'dairy', 'beverage', 'water', 'snack', 'oil'], x: ['packaging', 'solvent', 'heat'], a: 'HS-GC-MS of food and packaging; migration test (EU 10/2011 simulants); check NIAS.', f: 'Supplier specification for residual monomer/solvent, functional barrier, adequate curing.'},
+{d: 'Soapy', k: ['soapy', 'soap', 'detergent'], c: 'Lauric & capric acid (free fatty acids), nonanal', m: 'Lipolysis of lauric oils (coconut, palm kernel) by residual lipase; detergent residues.', p: ['dairy', 'confectionery', 'oil', 'snack'], x: ['enzyme', 'sanitiser'], a: 'Free fatty acid profile (GC-FID after derivatisation), lipase activity, CIP rinse check.', f: 'Lipase inactivation, low-moisture storage, rinse validation.'},
+{d: 'Cheesy / sweaty / vomit', k: ['cheesy', 'sweaty', 'vomit', 'feet', 'rancid butter'], c: 'Butanoic acid, 3-methylbutanoic (isovaleric) acid, hexanoic acid', m: 'Lipolysis or microbial breakdown of fats and leucine.', p: ['dairy', 'beverage', 'meat', 'cocoa'], x: ['microbial', 'enzyme'], a: 'SPME-GC-MS of short-chain acids; microbiology (clostridia, bacilli).', f: 'Hygiene, heat inactivation of lipases, cold chain.'},
+{d: 'Green / beany / grassy', k: ['beany', 'green', 'grassy', 'pea', 'hay', 'cut grass'], c: 'Hexanal, (E)-2-hexenal, 1-octen-3-ol, 2-pentylfuran, 2-methoxy-3-isopropylpyrazine', m: 'Lipoxygenase activity on unsaturated lipids in pulses/soy during milling and hydration.', p: ['plant protein', 'beverage', 'cereal', 'dairy'], x: ['enzyme'], a: 'HS-SPME-GC-MS/GC-O; LOX activity assay.', f: 'Blanching/heat treatment before milling, LOX-null varieties, deodorisation, flavour masking.'},
+{d: 'Smoky / ashy (smoke taint)', k: ['smoky', 'ashy', 'smoke', 'burnt', 'campfire'], c: 'Guaiacol, 4-methylguaiacol, cresols, syringol', m: 'Wildfire smoke exposure of crops (glycosides) or over-roasting.', p: ['wine', 'beverage', 'coffee', 'cocoa'], x: ['heat', 'smoke'], a: 'GC-MS of free and acid-hydrolysed (bound) volatile phenols.', f: 'Screen grapes/raw materials, adjust roast profile.'},
+{d: 'Mousy', k: ['mousy', 'mouse', 'cracker'], c: '2-Acetyltetrahydropyridine (ATHP), 2-ethyltetrahydropyridine', m: 'Heterofermentative lactic acid bacteria or Brettanomyces in wine/cider.', p: ['wine', 'beverage'], x: ['microbial', 'fermentation'], a: 'GC-MS; sensory on wetted palm (pH-dependent).', f: 'SO₂ management, microbial control.'},
+{d: 'Potato (coffee defect)', k: ['potato', 'raw potato', 'pea-like'], c: '2-Isopropyl-3-methoxypyrazine (IPMP)', m: 'Associated with antestia bug damage in East-African coffee.', p: ['coffee'], x: ['raw material'], a: 'HS-SPME-GC-MS/MS of IPMP.', f: 'Raw bean screening, sorting.'},
+{d: 'Burnt / acrid / over-processed', k: ['burnt', 'acrid', 'scorched', 'bitter roast'], c: 'Furfural, 5-HMF, pyridines, phenols, 2-methylpyrazine', m: 'Excessive Maillard/caramelisation or fouling (burn-on) on heat exchangers.', p: ['dairy', 'coffee', 'cocoa', 'cereal', 'beverage'], x: ['heat'], a: 'HMF by HPLC-UV; volatile profile; inspect heat exchangers.', f: 'Lower heat load, cleaning frequency, temperature control.'},
+{d: 'Vinegary / sour', k: ['vinegar', 'vinegary', 'sour', 'acetic'], c: 'Acetic acid, ethyl acetate', m: 'Acetobacter or heterofermentative LAB activity; oxygen ingress during fermentation/storage.', p: ['wine', 'beverage', 'beer', 'fruit'], x: ['microbial', 'oxygen'], a: 'Volatile acidity, HPLC organic acids, microbiology.', f: 'Hygiene, oxygen control, preservatives.'}
+];
+H.reg({id: 'off-flavour', sector: 'food', code: 'F2', name: 'Off-Flavour Root-Cause Detective', short: 'Describe the defect and context; get ranked candidate compounds, formation mechanisms, confirmatory analytics and corrective actions.', tags: ['off-flavour', 'taint', 'QA', 'complaint'],
+render(el) {
+  const ctx = [['oxygen', 'Oxygen exposure'], ['light', 'Light exposure'], ['heat', 'Heat treatment / high temp.'], ['storage', 'Long storage'], ['packaging', 'Plastic/printed packaging'], ['solvent', 'Inks / adhesives / solvents'], ['wood', 'Wood, pallets, cork, board'], ['water', 'Process water'], ['microbial', 'Possible microbial issue'], ['fermentation', 'Fermented product'], ['enzyme', 'Enzymatic (lipase/LOX)'], ['metal', 'Metal contact / cans'], ['sanitiser', 'Cleaning / sanitiser'], ['smoke', 'Smoke exposure'], ['raw material', 'New raw-material lot']];
+  el.innerHTML = H.card('Describe the defect', `<div class="f" style="width:100%"><label>Sensory descriptors (tick all that fit)</label>${H.checks('of_d', OFF.map(o => o.d))}</div>
+    <div class="row" style="margin-top:10px">${H.field('of_txt', 'Free-text description (optional)', 'smells a bit like cat pee after a few weeks in the new pouch', {w: 420})}${H.field('of_p', 'Product category', 'beverage', {options: ['beverage', 'beer', 'wine', 'dairy', 'infant', 'oil', 'snack', 'cereal', 'confectionery', 'coffee', 'cocoa', 'meat', 'fish', 'plant protein', 'water', 'vegetable', 'fruit', 'packaging']})}</div>
+    <div class="f" style="width:100%;margin-top:10px"><label>Context</label>${H.checks('of_c', ctx, ['packaging', 'storage'])}</div>
+    <div class="btns"><button class="pri" id="of_run">Find likely causes</button>${H.claudeBox('of_cl')}</div>${H.claudeArea('of_cl')}`, 'INPUT') + '<div id="of_out"></div>';
+  let res = [];
+  const run = () => {
+    const ds = H.checked('of_d'), txt = H.str('of_txt').toLowerCase(), p = H.str('of_p'), cx = H.checked('of_c');
+    res = OFF.map(o => { let s = 0, why = []; if (ds.includes(o.d)) { s += 10; why.push('descriptor selected'); }
+      const kw = o.k.filter(k => txt.includes(k)); if (kw.length) { s += 8; why.push('text: "' + kw.join('", "') + '"'); }
+      if (s === 0) return {o, s: 0};
+      if (o.p.includes(p)) { s += 3; why.push('typical in ' + p); }
+      const cm = o.x.filter(x => cx.includes(x)); s += 2 * cm.length; if (cm.length) why.push('context: ' + cm.join(', '));
+      return {o, s, why}; }).filter(r => r.s > 0).sort((a, b) => b.s - a.s);
+    const mx = res.length ? res[0].s : 1;
+    H.$('#of_out').innerHTML = H.card(`Ranked hypotheses (${res.length})`, res.length ? res.map((r, i) => `<div class="res-card"><h5><span class="chip ${i === 0 ? 'bad' : 'n'}">#${i + 1}</span>${r.o.d}<div class="bar" style="width:120px"><i style="width:${100 * r.s / mx}%;background:#d9733b"></i></div><span style="font-size:11px;color:var(--ink2)">${r.why.join(' · ')}</span></h5>
+      <p><b>Candidate compounds:</b> ${r.o.c}</p><p><b>Mechanism / source:</b> ${r.o.m}</p><p><b>Confirm with:</b> ${r.o.a}</p><p><b>Corrective actions:</b> ${r.o.f}</p></div>`).join('') : '<div class="warnb">Tick at least one descriptor or describe the smell in the text field.</div>', 'OUT');
+  };
+  H.on('of_run', run);
+  H.bindAI('of_cl', () => `You are a senior flavour chemist specialised in taints and off-flavours.\nProduct: ${H.str('of_p')}\nSensory description: ${H.checked('of_d').join('; ')}. Notes: "${H.str('of_txt')}"\nContext: ${H.checked('of_c').join(', ')}\nMy screening tool ranked these hypotheses:\n${res.slice(0, 5).map((r, i) => `${i + 1}. ${r.o.d} – ${r.o.c}`).join('\n')}\n\nPlease: 1) challenge or refine the ranking, 2) propose a step-wise analytical investigation plan (sample prep, GC-O/GC-MS settings, target ions, LOQ needed), 3) list samples to collect (retained, packaging, raw materials, water), 4) draft a short customer-complaint response.`);
+  H.$('input[name="of_d"][value="Catty / blackcurrant leaf / ribes"]').checked = true; run();
+}});
+
+/* ---------- F3 Flavour pairing & formulation ---------- */
+const ING = {
+'Strawberry': ['Furaneol (HDMF)', 'Ethyl butanoate', 'Ethyl hexanoate', 'Methyl butanoate', 'Linalool', 'γ-Decalactone', '(Z)-3-Hexenal', 'Mesifurane'],
+'Coffee (roasted)': ['2-Furfurylthiol', 'Guaiacol (2-methoxyphenol)', '4-Vinylguaiacol', 'Methional', 'Furaneol (HDMF)', '2-Ethyl-3,5-dimethylpyrazine', 'Diacetyl (2,3-butanedione)', 'β-Damascenone', '3-Methylbutanal', 'Sotolon'],
+'Cocoa / chocolate': ['3-Methylbutanal', 'Phenylacetaldehyde', '2-Ethyl-3,5-dimethylpyrazine', 'Tetramethylpyrazine', 'Furaneol (HDMF)', 'Linalool', '2-Phenylethanol', 'Acetic acid', 'Butanoic acid'],
+'Vanilla': ['Vanillin', 'Guaiacol (2-methoxyphenol)', 'p-Hydroxybenzaldehyde', 'Anisyl alcohol', 'Acetic acid'],
+'Tomato': ['(Z)-3-Hexenal', 'β-Damascenone', 'β-Ionone', '1-Octen-3-one', 'Methional', '2-Isobutylthiazole', 'Hexanal', 'Dimethyl sulfide'],
+'Basil': ['Linalool', 'Eugenol', 'Estragole', '1,8-Cineole', 'Methyl cinnamate', '(Z)-3-Hexenol'],
+'Lemon': ['Limonene', 'Geranial (citral)', 'Linalool', 'Geraniol', 'Nonanal', 'Decanal', 'γ-Terpinene'],
+'Orange': ['Limonene', 'Decanal', 'Octanal', 'Linalool', 'Ethyl butanoate', 'Valencene', 'Geranial (citral)'],
+'Apple': ['Ethyl 2-methylbutanoate', 'Hexanal', '(E)-2-Hexenal', 'β-Damascenone', 'Butyl acetate', 'Hexyl acetate', '(Z)-3-Hexenol'],
+'Banana': ['Isoamyl acetate', 'Eugenol', '3-Methylbutyl butanoate', 'Hexanal', '(E)-2-Hexenal'],
+'Peach / apricot': ['γ-Decalactone', 'δ-Decalactone', 'Linalool', 'Benzaldehyde', 'β-Ionone', 'β-Damascenone', '(Z)-3-Hexenol'],
+'Coconut': ['δ-Decalactone', 'γ-Octalactone', 'δ-Octalactone', 'Ethyl hexanoate'],
+'Raspberry': ['Raspberry ketone', 'β-Ionone', 'α-Ionone', 'β-Damascenone', 'Linalool', 'Furaneol (HDMF)', '(Z)-3-Hexenol'],
+'Rose': ['2-Phenylethanol', 'Geraniol', 'Citronellol', 'cis-Rose oxide', 'β-Damascenone', 'Linalool'],
+'Clove': ['Eugenol', 'Eugenyl acetate', 'β-Caryophyllene', 'Vanillin'],
+'Cinnamon': ['Cinnamaldehyde', 'Eugenol', 'Coumarin', 'Linalool', 'β-Caryophyllene'],
+'Butter': ['Diacetyl (2,3-butanedione)', 'δ-Decalactone', 'Butanoic acid', 'δ-Dodecalactone', '(Z)-6-Dodecen-γ-lactone'],
+'Parmesan': ['Butanoic acid', '3-Methylbutanal', 'Methional', 'Ethyl butanoate', 'Acetic acid', 'Hexanoic acid'],
+'Mushroom': ['1-Octen-3-ol', '1-Octen-3-one', 'Methional', '3-Octanone'],
+'Roast beef': ['Methional', '2-Furfurylthiol', 'Furaneol (HDMF)', '12-Methyltridecanal', '2-Methyl-3-furanthiol', '(E,E)-2,4-Decadienal'],
+'Bread crust': ['2-Acetyl-1-pyrroline', '3-Methylbutanal', 'Methional', 'Furaneol (HDMF)', '2-Phenylethanol'],
+'Honey': ['Phenylacetaldehyde', 'β-Damascenone', '2-Phenylethanol', 'Linalool', 'Vanillin'],
+'Black tea': ['Linalool', 'Geraniol', 'β-Ionone', 'β-Damascenone', 'Methyl salicylate', '(Z)-3-Hexenol'],
+'Pineapple': ['Ethyl 2-methylbutanoate', 'Furaneol (HDMF)', 'Methyl hexanoate', 'Ethyl hexanoate', 'Ethyl butanoate', 'δ-Octalactone'],
+'Mango': ['Ethyl butanoate', 'Furaneol (HDMF)', 'γ-Octalactone', 'δ-3-Carene', 'β-Ionone', 'Linalool'],
+'Green bell pepper': ['2-Isobutyl-3-methoxypyrazine', '(Z)-3-Hexenal', 'Hexanal', 'Linalool'],
+'Concord grape': ['Methyl anthranilate', 'Furaneol (HDMF)', 'Ethyl butanoate', 'Linalool', 'β-Damascenone'],
+'Whisky (oak)': ['Vanillin', 'Guaiacol (2-methoxyphenol)', 'Whisky lactone', 'Eugenol', 'β-Damascenone', 'Isoamyl acetate', 'Ethyl hexanoate'],
+'Mint': ['Menthol', 'Menthone', '1,8-Cineole', 'Limonene', 'Carvone'],
+'Ginger': ['Geranial (citral)', 'Zingiberene', 'Linalool', '1,8-Cineole', 'Geraniol']
+};
+/* FEMA numbers for common flavour ingredients (verify against current FEMA GRAS list) */
+const FEMA = {'Vanillin': 3107, 'Ethyl butanoate': 2427, 'Furaneol (HDMF)': 3174, 'γ-Decalactone': 2360, 'Linalool': 2635, 'Maltol': 2656, 'Ethyl maltol': 3487, 'Benzaldehyde': 2127, '(Z)-3-Hexenol': 2563, 'Isoamyl acetate': 2055, 'Diacetyl (2,3-butanedione)': 2370, 'Limonene': 2633, 'Geranial (citral)': 2303, 'Ethyl hexanoate': 2439, 'Methyl anthranilate': 2682, 'β-Ionone': 2595, 'Eugenol': 2467, 'Hexanal': 2557, 'Nonanal': 2782, 'Geraniol': 2507, '2-Phenylethanol': 2858, 'Ethyl 2-methylbutanoate': 2443, 'β-Damascenone': 3420, 'Methional': 2747, 'Cinnamaldehyde': 2286, 'δ-Decalactone': 2361, 'Raspberry ketone': 2588, 'Menthol': 2665};
+/* Reg. (EC) 1334/2008 Annex III Part A substances – must not be added as such */
+const ANNEX3 = ['agaric acid', 'aloin', 'capsaicin', 'coumarin', 'hypericin', 'β-asarone', 'beta-asarone', 'estragole', 'hydrocyanic acid', 'menthofuran', 'methyleugenol', 'pulegone', 'quassin', 'safrole', 'teucrin a', 'thujone'];
+H.reg({id: 'flavour-pairing', sector: 'food', code: 'F3', name: 'Flavour Pairing & Formulation Co-Pilot', short: 'Find ingredient pairings via shared key odorants, then build a flavour formulation with OAV estimates, FEMA numbers and EU Annex III flags.', tags: ['pairing', 'formulation', 'FEMA', 'EU 1334/2008'],
+render(el) {
+  el.innerHTML = H.tabs('fp_tab', ['Ingredient pairing', 'Formulation builder']) + '<div id="fp_body"></div>';
+  H.bindTabs('fp_tab', i => {
+    const b = H.$('#fp_body');
+    if (i === 0) {
+      b.innerHTML = H.card('Pairing by shared key odorants', `<div class="row">${H.field('fp_base', 'Base ingredient', 'Strawberry', {options: Object.keys(ING)})}${H.field('fp_min', 'Min. shared compounds', 1, {options: [1, 2, 3]})}<button class="pri" id="fp_go">Find pairings</button></div><div class="note">Based on the "shared compound" food-pairing hypothesis (works well for Western cuisine; contrast pairings can also succeed). Scores = Jaccard similarity of key-odorant sets.</div><div id="fp_out" class="out"></div>`, '1');
+      const go = () => { const base = H.str('fp_base'), A = new Set(ING[base]), mn = +H.str('fp_min');
+        const r = Object.entries(ING).filter(([k]) => k !== base).map(([k, v]) => { const sh = v.filter(c => A.has(c)); return {k, sh, j: sh.length / new Set([...A, ...v]).size}; }).filter(x => x.sh.length >= mn).sort((a, b) => b.j - a.j);
+        H.$('#fp_out').innerHTML = `<div id="fp_bar"></div>` + H.table(['Partner', 'Similarity', 'Shared key odorants', 'Partner-only notes (bridge ideas)'], r.map(x => [`<b>${x.k}</b>`, H.fx(x.j, 2), x.sh.join(', '), ING[x.k].filter(c => !A.has(c)).slice(0, 4).join(', ')]), [1]);
+        H.hbars('fp_bar', r.slice(0, 12).map(x => x.k), r.slice(0, 12).map(x => x.j), {lw: 170, color: '#d9733b', fmt: v => v.toFixed(2)}); };
+      H.on('fp_go', go); go();
+    } else {
+      b.innerHTML = H.card('Formulation (ppm in finished product)', `${H.ta('fp_f', 'One ingredient per line: name; ppm in finished product', 'Ethyl butanoate; 0.8\nFuraneol (HDMF); 6\nγ-Decalactone; 0.6\n(Z)-3-Hexenol; 0.4\nLinalool; 0.08\nEthyl 2-methylbutanoate; 0.05\nβ-Ionone; 0.01\nVanillin; 2\nCoumarin; 0.5', 9)}
+        <div class="btns"><button class="pri" id="fp_calc">Evaluate formulation</button>${H.claudeBox('fp_cl')}</div>${H.claudeArea('fp_cl')}<div id="fp_fo" class="out"></div>`, '2');
+      let rows = [];
+      const calc = () => { rows = H.rows(H.$('#fp_f').value).map(r => { const n = r[0], ppm = parseFloat(r[1]); const o = odorFind(n); const thr = o ? o[5] : NaN; const oav = ppm * 1000 / thr;
+          const restricted = ANNEX3.some(a => n.toLowerCase().includes(a)); return {n, ppm, o, oav, fema: FEMA[n] || (o && FEMA[o[0]]) || '', restricted}; });
+        const tot = H.sum(rows.map(r => r.ppm || 0));
+        const cat = ODCAT.map(c => H.sum(rows.filter(r => r.o && r.o[4] === c && r.oav > 1).map(r => Math.log10(r.oav))));
+        H.$('#fp_fo').innerHTML = `<div class="kpis">${H.kpi('Total aroma chemicals', H.f(tot, 3), 'ppm')}${H.kpi('Ingredients', rows.length)}${H.kpi('Annex III flags', rows.filter(r => r.restricted).length)}</div>` +
+          (rows.some(r => r.restricted) ? `<div class="badb"><b>Annex III (Reg. EC 1334/2008):</b> ${rows.filter(r => r.restricted).map(r => r.n).join(', ')} must not be added to food as such; maximum levels apply only when naturally present via flavourings/ingredients with flavouring properties.</div>` : '') +
+          H.table(['Ingredient', 'ppm', 'FEMA no.', 'Descriptor', 'Category', 'Threshold µg/kg', 'est. OAV', 'Status'], rows.map(r => [r.n, H.f(r.ppm), r.fema || '<span class="b-warn">look up</span>', r.o ? r.o[3] : '', r.o ? r.o[4] : '', r.o ? H.f(r.o[5]) : '', isFinite(r.oav) ? H.f(r.oav) : '–', r.restricted ? '<span class="chip bad">Annex III</span>' : '<span class="chip ok">check EU list</span>']), [1, 5, 6]) +
+          `<div class="cols" style="margin-top:12px"><div id="fp_rad"></div><div class="note">Predicted profile assumes additive log-OAV behaviour in water; real perception has masking/synergy and matrix effects (use F5 to correct for fat). Status column: confirm each substance is on the EU Union list (Reg. (EU) 872/2012) and FEMA GRAS for the US.</div></div>`;
+        H.radar('fp_rad', ODCAT, [{v: cat, name: 'Formulation', color: '#d9733b'}]); };
+      H.on('fp_calc', calc); calc();
+      H.bindAI('fp_cl', () => `You are a senior flavourist. Evaluate this flavour formulation (ppm in finished product):\n${rows.map(r => `- ${r.n}: ${r.ppm} ppm (est. OAV ${H.f(r.oav)})`).join('\n')}\nPlease: 1) describe the expected profile and what is missing for an authentic character, 2) suggest additions/removals with ppm levels, 3) flag regulatory issues (EU 1334/2008 incl. Annex III, natural vs. nature-identical status, FEMA GRAS), 4) note stability concerns (pH, heat, light, oxidation).`);
+    }
+  });
+}});
+
+/* ---------- F4 Shelf-life ---------- */
+H.reg({id: 'shelf-life', sector: 'food', code: 'F4', name: 'Accelerated Shelf-Life Predictor', short: 'Arrhenius/Q10 extrapolation from accelerated storage tests with prediction intervals, plus quality-kinetics fitting (zero/first order).', tags: ['ASLT', 'Arrhenius', 'Q10', 'kinetics'],
+render(el) {
+  el.innerHTML = H.tabs('sl_tab', ['Arrhenius from accelerated tests', 'Quality kinetics (one temperature)', 'Quick Q10 estimate']) + '<div id="sl_b"></div>';
+  H.bindTabs('sl_tab', i => {
+    const b = H.$('#sl_b');
+    if (i === 0) {
+      b.innerHTML = H.card('Time to end of shelf life at each storage temperature', `<div class="row"><div style="flex:1;min-width:260px">${H.ta('sl_in', 'T (°C), time to failure (days)', '45, 21\n40, 35\n35, 60\n30, 98', 6)}</div><div>${H.field('sl_T', 'Storage temperature (°C)', 20)}${H.field('sl_T2', 'Second scenario (°C)', 25)}</div></div>
+      <div class="btns"><button class="pri" id="sl_go">Fit & predict</button>${H.claudeBox('sl_cl')}</div>${H.claudeArea('sl_cl')}<div id="sl_o" class="out"></div>`, '1');
+      let R = {};
+      const go = () => { const d = H.numRows(H.$('#sl_in').value); const T = d.map(r => r[0] + 273.15), t = d.map(r => r[1]);
+        const x = T.map(v => 1 / v), y = t.map(v => Math.log(1 / v)); const L = H.linreg(x, y); const Ea = -L.m * H.R / 1000;
+        const pred = Tc => { const x0 = 1 / (Tc + 273.15), lk = L.m * x0 + L.b; const n = x.length; const se = L.s * Math.sqrt(1 + 1 / n + (x0 - L.mx) ** 2 / L.sxx); const tq = n > 2 ? H.tq(0.05, n - 2) : NaN; return {t: Math.exp(-lk), lo: Math.exp(-(lk + tq * se)), hi: Math.exp(-(lk - tq * se))}; };
+        const Ts = H.num('sl_T'), Ts2 = H.num('sl_T2'), p1 = pred(Ts), p2 = pred(Ts2);
+        const q10 = Math.exp(Ea * 1000 / H.R * 10 / ((Ts + 273.15) * (Ts + 283.15)));
+        R = {Ea, q10, p1, p2, Ts, Ts2, d, r2: L.r2};
+        H.$('#sl_o').innerHTML = `<div class="kpis">${H.kpi('Activation energy Ea', H.fx(Ea, 1), 'kJ/mol')}${H.kpi('Q10 at ' + Ts + ' °C', H.fx(q10, 2))}${H.kpi('R²', H.fx(L.r2, 4))}${H.kpi('Shelf life at ' + Ts + ' °C', H.f(p1.t, 3), 'days')}${H.kpi('95 % PI', `${H.f(p1.lo, 3)}–${H.f(p1.hi, 3)}`, 'd')}${H.kpi('Shelf life at ' + Ts2 + ' °C', H.f(p2.t, 3), 'days')}</div>
+          ${Ea < 20 || Ea > 200 ? '<div class="warnb">Ea outside the usual 40–150 kJ/mol range for food deterioration – check whether the failure mode changes with temperature (e.g. fat melting, glass transition).</div>' : ''}
+          <div class="cols"><div id="sl_p1"></div><div id="sl_p2"></div></div>`;
+        const xs = []; for (let i = 0; i <= 40; i++) xs.push(Math.min(Ts, ...d.map(r => r[0])) - 2 + i * (Math.max(...d.map(r => r[0])) + 4 - Math.min(Ts, ...d.map(r => r[0]))) / 40);
+        H.plot('sl_p1', {series: [{x: x.map(v => 1000 * v), y, type: 'scatter', name: 'data'}, {x: xs.map(v => 1000 / (v + 273.15)), y: xs.map(v => L.m / (v + 273.15) + L.b), name: 'Arrhenius fit'}], marks: [{x: 1000 / (Ts + 273.15), y: Math.log(1 / p1.t), text: Ts + ' °C'}], xlabel: '1000/T (1/K)', ylabel: 'ln k (1/day)', h: 300, w: 520});
+        H.plot('sl_p2', {series: [{x: xs, y: xs.map(v => pred(v).t), name: 'predicted'}, {x: xs, y: xs.map(v => pred(v).lo), dash: '4 4', name: '95 % PI', color: '#999'}, {x: xs, y: xs.map(v => pred(v).hi), dash: '4 4', color: '#999'}, {x: d.map(r => r[0]), y: t, type: 'scatter', color: '#d9733b'}], ylog: true, xlabel: 'Storage temperature (°C)', ylabel: 'Shelf life (days)', h: 300, w: 520});
+      };
+      H.on('sl_go', go); go();
+      H.bindAI('sl_cl', () => `You are a food shelf-life expert. Accelerated shelf-life test results (T °C, days to failure): ${R.d.map(r => r.join('/')).join('; ')}.\nArrhenius fit: Ea = ${H.fx(R.Ea, 1)} kJ/mol, R² = ${H.fx(R.r2, 3)}, Q10 = ${H.fx(R.q10, 2)}. Predicted shelf life at ${R.Ts} °C: ${H.f(R.p1.t)} days (95% PI ${H.f(R.p1.lo)}–${H.f(R.p1.hi)}).\nPlease assess validity of the extrapolation (mechanism change, glass transition, water activity, fat phase), recommend a confirmatory real-time study design, and how to set a best-before date with a safety margin.`);
+    } else if (i === 1) {
+      b.innerHTML = H.card('Quality attribute vs time at one temperature', `<div class="row"><div style="flex:1;min-width:260px">${H.ta('sk_in', 'time (days), quality value (e.g. vitamin C mg/100 g, hexanal, colour)', '0, 52\n7, 47.5\n14, 43.2\n28, 36.1\n42, 29.6\n56, 25.0', 7)}</div><div>${H.field('sk_lim', 'End-of-shelf-life limit', 30)}</div></div><div class="btns"><button class="pri" id="sk_go">Fit kinetics</button></div><div id="sk_o" class="out"></div>`, '2');
+      const go = () => { const d = H.numRows(H.$('#sk_in').value), t = d.map(r => r[0]), q = d.map(r => r[1]), lim = H.num('sk_lim');
+        const z = H.linreg(t, q), f = H.linreg(t, q.map(Math.log)), s2 = H.linreg(t, q.map(v => 1 / v));
+        const tz = (lim - z.b) / z.m, tf = (Math.log(lim) - f.b) / f.m, ts = (1 / lim - s2.b) / s2.m;
+        const best = [['Zero order', z.r2, tz], ['First order', f.r2, tf], ['Second order', s2.r2, ts]].sort((a, b) => b[1] - a[1])[0];
+        H.$('#sk_o').innerHTML = H.table(['Model', 'Rate constant k', 'R²', 'Time to limit (days)'], [['Zero order: Q = Q₀ − kt', H.f(-z.m), H.fx(z.r2, 4), H.f(tz)], ['First order: ln Q = ln Q₀ − kt', H.f(-f.m), H.fx(f.r2, 4), H.f(tf)], ['Second order: 1/Q = 1/Q₀ + kt', H.f(s2.m), H.fx(s2.r2, 4), H.f(ts)]], [1, 2, 3]) + `<div class="okb">Best fit: <b>${best[0]}</b> → limit reached after <b>${H.f(best[2])} days</b>.</div><div id="sk_p"></div>`;
+        const tt = []; for (let k = 0; k <= 50; k++) tt.push(Math.max(...t, tz > 0 ? Math.min(tz, 3 * Math.max(...t)) : 0) * k / 50);
+        H.plot('sk_p', {series: [{x: t, y: q, type: 'scatter', name: 'data'}, {x: tt, y: tt.map(v => z.m * v + z.b), name: 'zero order', dash: '5 3'}, {x: tt, y: tt.map(v => Math.exp(f.m * v + f.b)), name: 'first order'}, {x: tt, y: tt.map(v => 1 / (s2.m * v + s2.b)), name: 'second order', dash: '2 3'}], hlines: [{y: lim, text: 'limit'}], xlabel: 'time (days)', ylabel: 'quality', h: 300}); };
+      H.on('sk_go', go); go();
+    } else {
+      b.innerHTML = H.card('Single accelerated test + assumed Q10', `<div class="row">${H.field('q_Ta', 'Test temperature (°C)', 40)}${H.field('q_ta', 'Shelf life at test T (days)', 30)}${H.field('q_Ts', 'Storage temperature (°C)', 20)}<button class="pri" id="q_go">Estimate</button></div><div id="q_o" class="out"></div><div class="note">Typical Q10: canned foods 1.1–4, dehydrated 1.5–10, frozen 3–40, lipid oxidation in dry foods ~2–3. A single-temperature test cannot verify Q10; use the Arrhenius tab when you can test ≥ 3 temperatures.</div>`, '3');
+      const go = () => { const dT = H.num('q_Ta') - H.num('q_Ts'), ta = H.num('q_ta');
+        H.$('#q_o').innerHTML = H.table(['Q10', 'Acceleration factor', 'Predicted shelf life (days)', '(months)'], [1.5, 2, 2.5, 3, 4, 5].map(q => { const af = q ** (dT / 10); return [q, H.f(af), H.f(ta * af), H.f(ta * af / 30.4)]; }), [0, 1, 2, 3]); };
+      H.on('q_go', go); go();
+    }
+  });
+}});
+
+/* ---------- F5 Flavour release / matrix ---------- */
+const LOGP = {'Ethyl butanoate': 1.85, 'Ethyl hexanoate': 2.83, 'Ethyl 2-methylbutanoate': 2.26, 'Isoamyl acetate': 2.26, 'Hexanal': 1.78, '(Z)-3-Hexenol': 1.61, '(E)-2-Hexenal': 1.58, 'Limonene': 4.57, 'Linalool': 2.97, 'Geranial (citral)': 3.45, 'Diacetyl (2,3-butanedione)': -1.34, 'Vanillin': 1.21, 'Furaneol (HDMF)': 0.95, 'Maltol': 0.09, 'γ-Decalactone': 2.72, 'δ-Decalactone': 2.39, 'β-Ionone': 3.85, 'β-Damascenone': 4.2, 'Benzaldehyde': 1.48, 'Methional': 0.41, '1-Octen-3-ol': 2.6, 'Nonanal': 3.27, '2-Phenylethanol': 1.36, 'Eugenol': 2.49, 'Guaiacol (2-methoxyphenol)': 1.32, 'Methyl anthranilate': 1.88};
+H.reg({id: 'flavour-release', sector: 'food', code: 'F5', name: 'Flavour Release & Matrix Simulator', short: 'Predict how headspace aroma shifts when fat or water content changes, and calculate dosage corrections to restore the original profile.', tags: ['partitioning', 'fat reduction', 'logP', 'reformulation'],
+render(el) {
+  el.innerHTML = H.card('Matrix change', `<div class="row">${H.field('fr_f1', 'Fat % (original)', 20)}${H.field('fr_f2', 'Fat % (new)', 5)}${H.field('fr_s1', 'Non-partitioning solids % (orig.)', 10)}${H.field('fr_s2', 'Solids % (new)', 12)}</div>
+    ${H.ta('fr_in', 'Compounds: name; dose ppm [; logP if not in database]', Object.keys(LOGP).slice(0, 10).map((k, i) => `${k}; ${[2, 0.5, 0.1, 1, 0.8, 0.6, 0.3, 5, 3, 0.5][i]}`).join('\n'), 8)}
+    <div class="btns"><button class="pri" id="fr_go">Simulate</button>${H.claudeBox('fr_cl')}</div>${H.claudeArea('fr_cl')}
+    <div class="note">Equilibrium model: C<sub>headspace</sub> ∝ C<sub>total</sub>·K<sub>aw</sub> / (φ<sub>water</sub> + φ<sub>fat</sub>·K<sub>o/w</sub>), with K<sub>o/w</sub> ≈ 10<sup>logP</sup> (octanol as oil surrogate). The ratio new/original is independent of K<sub>aw</sub>. Lipophilic compounds (high logP) are released much more strongly when fat is removed → profile becomes unbalanced.</div>`, 'INPUT') + '<div id="fr_o"></div>';
+  let res = [];
+  const go = () => { const f1 = H.num('fr_f1') / 100, f2 = H.num('fr_f2') / 100, s1 = H.num('fr_s1') / 100, s2 = H.num('fr_s2') / 100, w1 = 1 - f1 - s1, w2 = 1 - f2 - s2;
+    res = H.rows(H.$('#fr_in').value).map(r => { const n = r[0], dose = parseFloat(r[1]), lp = isFinite(parseFloat(r[2])) ? parseFloat(r[2]) : LOGP[n]; const K = 10 ** lp;
+      const a1 = 1 / (w1 + f1 * K), a2 = 1 / (w2 + f2 * K); return {n, dose, lp, ratio: a2 / a1, nd: dose * a1 / a2}; }).filter(r => isFinite(r.lp));
+    H.$('#fr_o').innerHTML = H.card('Release change & dosage correction', H.table(['Compound', 'logP', 'Dose (ppm)', 'Headspace change new/orig.', 'Perceived', 'Corrected dose (ppm)'], res.map(r => [r.n, H.fx(r.lp, 2), H.f(r.dose), `<b>${H.fx(r.ratio, 2)}×</b>`, r.ratio > 1.5 ? '<span class="chip bad">much stronger</span>' : r.ratio > 1.1 ? '<span class="chip warn">stronger</span>' : r.ratio < 0.9 ? '<span class="chip warn">weaker</span>' : '<span class="chip ok">similar</span>', H.f(r.nd)]), [1, 2, 3, 5]) + `<div class="cols" style="margin-top:12px"><div id="fr_b"></div><div id="fr_c"></div></div>`, 'OUT');
+    H.hbars('fr_b', res.map(r => r.n), res.map(r => Math.log2(r.ratio)), {lw: 190, w: 560, fmt: v => (2 ** v).toFixed(2) + '×', colors: res.map(r => r.ratio > 1 ? '#d9733b' : '#3d5bd9')});
+    const fats = []; for (let k = 0; k <= 40; k++) fats.push(k);
+    H.plot('fr_c', {series: res.slice(0, 6).map(r => ({x: fats, y: fats.map(fp => (w1 + f1 * 10 ** r.lp) / ((1 - fp / 100 - s2) + fp / 100 * 10 ** r.lp)), name: r.n.split(' (')[0]})), ylog: true, xlabel: 'Fat % in new product', ylabel: 'Release vs. original', h: 300, w: 520, vlines: [{x: H.num('fr_f1'), text: 'original'}]});
+  };
+  H.on('fr_go', go);
+  H.bindAI('fr_cl', () => `You are a flavour application scientist. I am reducing fat from ${H.str('fr_f1')}% to ${H.str('fr_f2')}% in a product. Equilibrium partition model predicts these headspace changes and corrected doses:\n${res.map(r => `- ${r.n} (logP ${r.lp}): ${H.fx(r.ratio, 2)}× → corrected dose ${H.f(r.nd)} ppm (was ${r.dose})`).join('\n')}\nPlease discuss limits of the equilibrium model (in-mouth dynamics, emulsion droplet size, protein/starch binding, temporal release), and propose a practical rebalancing strategy, fat-mimetic and encapsulation options, and a sensory validation plan.`);
+  go();
+}});
+
+/* ===================== FOOD & FLAVOUR (F6–F10) ===================== */
+
+/* ---------- F6 Sensory ---------- */
+H.reg({id: 'sensory', sector: 'food', code: 'F6', name: 'Sensory Study Designer & Analyser', short: 'Discrimination tests (triangle, duo-trio, tetrad…) with exact binomial statistics and power; descriptive panel ANOVA, LSD and PCA product map.', tags: ['triangle test', 'QDA', 'ANOVA', 'PCA'],
+render(el) {
+  el.innerHTML = H.tabs('se_tab', ['Discrimination test', 'Panel size / power', 'Descriptive (QDA) analysis']) + '<div id="se_b"></div>';
+  const TESTS = [['0.3333333', 'Triangle (p₀ = 1/3)'], ['0.3333334', 'Tetrad (p₀ = 1/3)'], ['0.5', 'Duo-trio (p₀ = 1/2)'], ['0.5000001', '2-AFC (p₀ = 1/2)'], ['0.1', '2-out-of-5 (p₀ = 1/10)']];
+  H.bindTabs('se_tab', i => {
+    const b = H.$('#se_b');
+    if (i === 0) {
+      b.innerHTML = H.card('Result of a discrimination test', `<div class="row">${H.field('dt_t', 'Test', TESTS[0][0], {options: TESTS})}${H.field('dt_n', 'Assessors (n)', 30)}${H.field('dt_x', 'Correct answers', 16)}${H.field('dt_a', 'α', 0.05)}<button class="pri" id="dt_go">Evaluate</button></div><div id="dt_o" class="out"></div>`, '1');
+      const go = () => { const p0 = +(+H.str('dt_t')).toFixed(4), n = H.num('dt_n'), x = H.num('dt_x'), a = H.num('dt_a');
+        const p = H.binomUpper(x, n, p0); let xc = n; for (let k = 0; k <= n; k++) if (H.binomUpper(k, n, p0) <= a) { xc = k; break; }
+        const pd = Math.max(0, (x / n - p0) / (1 - p0)); const se = Math.sqrt(x / n * (1 - x / n) / n) / (1 - p0);
+        H.$('#dt_o').innerHTML = `<div class="kpis">${H.kpi('p-value (exact, one-sided)', H.f(p, 3))}${H.kpi('Min. correct for significance', xc, 'of ' + n)}${H.kpi('Proportion of discriminators pd', H.fx(100 * pd, 1), '%')}${H.kpi('pd upper 95 % bound', H.fx(100 * Math.min(1, pd + 1.645 * se), 1), '%')}</div>` +
+          (p <= a ? `<div class="okb">Significant perceptible difference at α = ${a} (${x}/${n} correct).</div>` : `<div class="warnb">No significant difference at α = ${a}. This does not prove similarity: with ${n} assessors, pd could be up to ${H.fx(100 * Math.min(1, pd + 1.645 * se), 0)} %. Use the power tab for a similarity test design.</div>`) +
+          `<div class="note">Critical values per ISO 4120 (triangle) / ISO 10399 (duo-trio) correspond to the exact binomial computation used here.</div>`; };
+      H.on('dt_go', go); go();
+    } else if (i === 1) {
+      b.innerHTML = H.card('How many assessors do I need?', `<div class="row">${H.field('pw_t', 'Test', TESTS[0][0], {options: TESTS})}${H.field('pw_pd', 'pd to detect (%)', 30)}${H.field('pw_a', 'α', 0.05)}${H.field('pw_b', 'β (1 − power)', 0.2)}<button class="pri" id="pw_go">Calculate</button></div><div id="pw_o" class="out"></div>`, '2');
+      const go = () => { const p0 = +(+H.str('pw_t')).toFixed(4), pd = H.num('pw_pd') / 100, a = H.num('pw_a'), be = H.num('pw_b'); const pc = p0 + pd * (1 - p0);
+        const rows = []; let need = null;
+        for (let n = 6; n <= 400; n++) { let xc = n + 1; for (let k = 0; k <= n; k++) if (H.binomUpper(k, n, p0) <= a) { xc = k; break; } const pw = xc <= n ? H.binomUpper(xc, n, pc) : 0; rows.push([n, xc, pw]); if (!need && pw >= 1 - be) need = [n, xc, pw]; }
+        H.$('#pw_o').innerHTML = need ? `<div class="kpis">${H.kpi('Assessors needed', need[0])}${H.kpi('Correct needed', need[1])}${H.kpi('Achieved power', H.fx(100 * need[2], 1), '%')}</div><div id="pw_p"></div>` : '<div class="warnb">More than 400 assessors needed – increase pd or α.</div>';
+        if (need) H.plot('pw_p', {series: [{x: rows.map(r => r[0]), y: rows.map(r => 100 * r[2]), name: 'power'}], hlines: [{y: 100 * (1 - be), text: 'target power'}], vlines: [{x: need[0], text: 'n = ' + need[0]}], xlabel: 'number of assessors', ylabel: 'power (%)', h: 280}); };
+      H.on('pw_go', go); go();
+    } else {
+      b.innerHTML = H.card('Descriptive panel data', `${H.ta('qd_in', 'CSV with header: Product, Assessor, attribute1, attribute2, … (replicates as extra rows)', '', 9)}<div class="row">${H.field('qd_a', 'α', 0.05)}</div><div class="btns"><button class="pri" id="qd_go">Analyse</button><button id="qd_demo">Load demo panel data</button>${H.claudeBox('qd_cl')}</div>${H.claudeArea('qd_cl')}<div id="qd_o" class="out"></div>`, '3');
+      const demo = () => { const P = ['Ref', 'Proto A', 'Proto B', 'Competitor'], A = ['Sweet', 'Sour', 'Fruity', 'Creamy', 'Bitter', 'Aftertaste'], mu = [[6, 3, 5, 6, 1.5, 3], [6.5, 3.2, 6.5, 5, 1.6, 3.4], [4.5, 4, 4, 6.5, 2.5, 4.5], [7, 2.5, 5.5, 4, 1.2, 2.2]];
+        let s = 'Product,Assessor,' + A.join(',') + '\n'; for (let r = 0; r < 2; r++) for (let a = 1; a <= 8; a++) { const bias = H.gauss() * 0.4; P.forEach((p, pi) => s += `${p},J${a},` + mu[pi].map(m => Math.max(0, Math.min(10, m + bias + H.gauss() * 0.8)).toFixed(1)).join(',') + '\n'); } H.$('#qd_in').value = s; };
+      let R = null;
+      const go = () => { const rows = H.rows(H.$('#qd_in').value); const head = rows[0], data = rows.slice(1).filter(r => r.length === head.length); const attrs = head.slice(2);
+        const P = [...new Set(data.map(r => r[0]))], As = [...new Set(data.map(r => r[1]))], a = H.num('qd_a');
+        const res = attrs.map((at, j) => { const y = data.map(r => parseFloat(r[j + 2])), g = H.mean(y), N = y.length;
+          const mp = P.map(p => H.mean(data.filter(r => r[0] === p).map(r => parseFloat(r[j + 2])))), np = P.map(p => data.filter(r => r[0] === p).length);
+          const ma = As.map(s => H.mean(data.filter(r => r[1] === s).map(r => parseFloat(r[j + 2])))), na = As.map(s => data.filter(r => r[1] === s).length);
+          const sst = H.sum(y.map(v => (v - g) ** 2)), ssp = H.sum(mp.map((m, k) => np[k] * (m - g) ** 2)), ssa = H.sum(ma.map((m, k) => na[k] * (m - g) ** 2));
+          const dfp = P.length - 1, dfa = As.length - 1, dfe = N - 1 - dfp - dfa, sse = sst - ssp - ssa, mse = sse / dfe, F = (ssp / dfp) / mse, p = H.pF(F, dfp, dfe);
+          const lsd = H.tq(a, dfe) * Math.sqrt(2 * mse / (N / P.length)); return {at, mp, F, p, lsd, Fa: (ssa / dfa) / mse, pa: H.pF((ssa / dfa) / mse, dfa, dfe)}; });
+        // PCA on standardised product means
+        const M = P.map((_, i) => res.map(r => r.mp[i])); const mu = res.map((_, j) => H.mean(M.map(r => r[j]))), sdv = res.map((_, j) => H.sd(M.map(r => r[j])) || 1);
+        const Z = M.map(r => r.map((v, j) => (v - mu[j]) / sdv[j])); const C = res.map((_, i) => res.map((_, j) => H.sum(Z.map(r => r[i] * r[j])) / (Z.length - 1))); const E = H.jacobi(C);
+        const sc = Z.map(r => [0, 1].map(k => H.sum(r.map((v, j) => v * E.vectors[k][j])))); const tv = H.sum(E.values);
+        R = {P, res};
+        H.$('#qd_o').innerHTML = H.table(['Attribute', 'F (product)', 'p', 'Sig.', 'LSD', ...P, 'Assessor effect p'], res.map(r => [r.at, H.fx(r.F, 2), H.f(r.p, 3), r.p <= a ? '<span class="chip ok">*</span>' : '<span class="chip n">ns</span>', H.fx(r.lsd, 2), ...r.mp.map(v => H.fx(v, 2)), r.pa <= a ? `<span class="b-warn">${H.f(r.pa, 2)}</span>` : H.f(r.pa, 2)]), [1, 2, 4, ...P.map((_, i) => 5 + i)]) +
+          `<div class="note">Two-way ANOVA (product + assessor, interaction pooled into error). Product means differing by more than the LSD are significantly different (Fisher LSD, α = ${a}). A significant assessor effect is normal (scale use) but large values suggest calibration training.</div><div class="cols"><div id="qd_pca"></div><div id="qd_sp"></div></div>`;
+        const ld = res.map((_, j) => [E.vectors[0][j], E.vectors[1][j]]), sMax = Math.max(...sc.flat().map(Math.abs)) || 1;
+        H.plot('qd_pca', {title: `PCA biplot – PC1 ${H.fx(100 * E.values[0] / tv, 0)} %, PC2 ${H.fx(100 * E.values[1] / tv, 0)} %`, series: [{x: [-1.2 * sMax, 1.2 * sMax], y: [0, 0], color: '#ddd', lw: 1}, {x: [0, 0], y: [-1.2 * sMax, 1.2 * sMax], color: '#ddd', lw: 1}], marks: [...sc.map((s, i) => ({x: s[0], y: s[1], text: P[i], color: '#d9733b'})), ...ld.map((l, j) => ({x: l[0] * sMax, y: l[1] * sMax, text: res[j].at, color: '#3d5bd9'}))], xlabel: 'PC1', ylabel: 'PC2', h: 380, w: 520});
+        H.radar('qd_sp', attrs, P.map((p, i) => ({v: res.map(r => r.mp[i]), name: p})), {max: 10});
+      };
+      H.on('qd_go', go); H.on('qd_demo', () => { demo(); go(); });
+      H.bindAI('qd_cl', () => `You are a sensory science expert. Descriptive panel results (product means, 0–10 scale; ANOVA product-effect p-values):\n${R.res.map(r => `${r.at}: ${R.P.map((p, i) => p + '=' + H.fx(r.mp[i], 1)).join(', ')} (p=${H.f(r.p, 2)}, LSD=${H.fx(r.lsd, 2)})`).join('\n')}\nPlease interpret the sensory differences, say which prototype is closest to the reference and on which attributes, suggest reformulation directions, and recommend a consumer test to confirm.`);
+      demo(); go();
+    }
+  });
+}});
+
+/* ---------- F7 Clean-label ---------- */
+const ADD = [
+{re: /E\s?-?10[2]\b|tartrazine/i, n: 'E102 Tartrazine', fn: 'Colour (yellow)', alt: 'Colouring foods: safflower, turmeric or carrot concentrate', t: 'Lower light/heat stability; may shift hue; higher dose and cost.'},
+{re: /E\s?-?110\b|sunset yellow/i, n: 'E110 Sunset yellow', fn: 'Colour (orange)', alt: 'Paprika or carrot concentrate (colouring foods)', t: 'pH-dependent hue, possible flavour carry-over (paprika).'},
+{re: /E\s?-?129\b|allura red/i, n: 'E129 Allura red', fn: 'Colour (red)', alt: 'Beetroot, black carrot, purple sweet potato or radish concentrate', t: 'Beet red is heat-sensitive; anthocyanins shift with pH (red at low pH).'},
+{re: /E\s?-?133\b|brilliant blue/i, n: 'E133 Brilliant blue', fn: 'Colour (blue)', alt: 'Spirulina concentrate', t: 'Unstable below pH ~4 and to heat; works in confectionery coatings and dairy.'},
+{re: /E\s?-?150[a-d]?\b|caramel colou?r/i, n: 'E150 Caramel colours', fn: 'Colour (brown)', alt: 'Caramelised sugar (burnt sugar), roasted malt extract', t: 'Burnt sugar adds bitterness; malt adds flavour and gluten.'},
+{re: /E\s?-?171\b|titanium dioxide/i, n: 'E171 Titanium dioxide', fn: 'Whitening/opacity', alt: 'Calcium carbonate (E170), rice starch, rice-based whiteners', t: 'E171 no longer authorised as a food additive in the EU since 2022. Alternatives give less opacity and brilliance.'},
+{re: /E\s?-?20[0-3]\b|sorbic acid|sorbate/i, n: 'E200–E203 Sorbates', fn: 'Preservative (moulds/yeasts)', alt: 'Cultured dextrose/sugar fermentates, buffered vinegar, hurdle approach (aw, pH, MAP, HPP)', t: 'Fermentates may be declared as ingredients; efficacy depends on pH; validate with challenge tests.'},
+{re: /E\s?-?21[0-3]\b|benzoate|benzoic acid/i, n: 'E210–E213 Benzoates', fn: 'Preservative (acidic foods/drinks)', alt: 'Cold-fill + hot-fill/pasteurisation, HPP, dimethyl dicarbonate (E242, processing aid-like), fermentates', t: 'Shelf life often shorter; process changes needed.'},
+{re: /E\s?-?22[0-8]\b|sulphite|sulfite|sulphur dioxide|sulfur dioxide|metabisulphite/i, n: 'E220–E228 Sulphites', fn: 'Preservative/antioxidant/anti-browning', alt: 'Ascorbic acid + citric acid, rosemary extract, MAP, acerola powder', t: 'Sulphites are also an allergen declaration item; dried-fruit colour harder to keep.'},
+{re: /E\s?-?25[0-2]\b|nitrite|nitrate/i, n: 'E249–E252 Nitrites/nitrates', fn: 'Curing, colour, Clostridium control', alt: 'Fermented vegetable powders (celery, Swiss chard), acerola, plant extracts', t: 'Vegetable sources still deliver nitrite chemically; EU limits tightened (Reg. 2023/2108); "no added nitrite" claims are scrutinised. Safety (C. botulinum) must be validated.'},
+{re: /E\s?-?3(1[0-9]|2[01])\b|BHA|BHT|gallate|TBHQ/i, n: 'E310–E321 Synthetic antioxidants', fn: 'Antioxidant', alt: 'Rosemary extract (E392), mixed tocopherols (E306), green tea extract, acerola', t: 'Rosemary can add herbal notes above ~200 ppm; still E-numbers but consumer-accepted.'},
+{re: /E\s?-?407a?\b|carrageenan/i, n: 'E407 Carrageenan', fn: 'Gelling/stabiliser (dairy, plant drinks)', alt: 'Citrus fibre, native/pregelatinised starch, pectin, gellan (E418) for suspension', t: 'Different gel texture; citrus fibre needs high shear activation.'},
+{re: /E\s?-?41[0-7]\b|xanthan|guar|locust bean|carob gum/i, n: 'E410–E417 Gums', fn: 'Thickener/stabiliser', alt: 'Citrus fibre, oat or potato fibre, chia/psyllium, native starches', t: 'Higher dose; may affect clarity and mouthfeel.'},
+{re: /E\s?-?14(0[4-9]|1[0-9]|2[0-9]|4[0-9]|5[0-2])\b|modified (maize |corn |potato |tapioca )?starch/i, n: 'E14xx Modified starches', fn: 'Thickener, process & freeze-thaw stability', alt: 'Physically/thermally inhibited ("functional native") starches', t: 'Labelled simply as "starch"; somewhat less shear/acid tolerance.'},
+{re: /E\s?-?45[0-2]\b|diphosphate|triphosphate|polyphosphate|pyrophosphate/i, n: 'E450–E452 Phosphates', fn: 'Water binding (meat), leavening, emulsifying salts', alt: 'Meat: citrus/bamboo fibre, buffered vinegar, sodium bicarbonate; cheese: optimised processing', t: 'Yield and texture losses typical; reformulation trials needed.'},
+{re: /E\s?-?47[1-7]\b|mono-? ?and di-?glycerides|DATEM|E472e/i, n: 'E471–E477 Emulsifiers', fn: 'Emulsifier, crumb softener, aeration', alt: 'Enzymes (maltogenic amylase, lipases) for bakery, egg yolk, sunflower lecithin', t: 'Enzymes are processing aids (not labelled) but need process adaptation.'},
+{re: /E\s?-?48[12]\b|stearoyl lactylate/i, n: 'E481/E482 Lactylates', fn: 'Dough strengthener', alt: 'Enzymes (xylanase, glucose oxidase), vital wheat gluten', t: 'Process optimisation needed.'},
+{re: /E\s?-?433\b|E\s?-?43[2-6]\b|polysorbate/i, n: 'E432–E436 Polysorbates', fn: 'Emulsifier/solubiliser (flavour emulsions)', alt: 'Gum arabic, quillaja extract (E999), sunflower lecithin', t: 'Clarity of beverage emulsions may differ.'},
+{re: /E\s?-?62[0-5]\b|E\s?-?6(2[6-9]|3[0-5])\b|glutamate|MSG|inosinate|guanylate|ribonucleotide/i, n: 'E620–E635 Flavour enhancers', fn: 'Umami/savoury', alt: 'Yeast extract, tomato/mushroom/seaweed concentrates, fermented soy, aged cheese powder', t: 'Yeast extract is naturally rich in glutamate – may be criticised as "hidden MSG"; adds colour and flavour.'},
+{re: /E\s?-?95[0-5]\b|E\s?-?96[12]\b|aspartame|acesulfame|sucralose|saccharin|cyclamate|neotame/i, n: 'E950–E962 Intense sweeteners', fn: 'Sweetness', alt: 'Steviol glycosides (E960; Reb M), sugar reduction via aroma-sweetness, fruit concentrates, oligosaccharides', t: 'Stevia bitterness/liquorice note; check novel-food status of monk fruit and allulose in the EU.'},
+{re: /E\s?-?1520\b|propylene glycol/i, n: 'E1520 Propylene glycol (carrier)', fn: 'Flavour carrier', alt: 'Ethanol, sunflower oil, glycerol, flavour on dextrin/gum arabic (spray-dried)', t: 'Solubility of some aroma chemicals is lower in oil/water carriers.'},
+{re: /E\s?-?551\b|silicon dioxide|E\s?-?341\b|tricalcium phosphate/i, n: 'E551/E341 Anti-caking agents', fn: 'Flowability', alt: 'Rice concentrate/rice hull powder, rice flour', t: 'Higher dose needed.'},
+{re: /E\s?-?330\b|citric acid/i, n: 'E330 Citric acid', fn: 'Acidulant/sequestrant', alt: 'Lemon juice concentrate, lime powder', t: 'Generally well accepted already; replacement mostly for "zero E" claims.'},
+{re: /E\s?-?300\b|ascorbic acid/i, n: 'E300 Ascorbic acid', fn: 'Antioxidant', alt: 'Acerola cherry powder', t: 'Natural variability in vitamin C content; colour.'},
+{re: /partially hydrogenated|hydrogenated (vegetable )?(oil|fat)/i, n: 'Partially hydrogenated fat', fn: 'Structuring fat', alt: 'Interesterified fats, shea/palm fractions, oleogels', t: 'Trans-fat limit 2 g/100 g fat in EU (Reg. 2019/649).'}
+];
+const REDUCE = {
+  sugar: [['Aroma-induced sweetness (vanilla, strawberry, furaneol, maltol)', 10, 'Cross-modal enhancement; best in dairy & beverages'], ['Steviol glycosides (Reb M/D) or blends', 100, 'Bitterness at high use; combine with bitterness maskers'], ['Fibres / oligosaccharides (inulin, polydextrose, IMO)', 30, 'Bulk replacement; digestive tolerance limits'], ['Polyols (erythritol, maltitol)', 50, 'Laxative labelling for some polyols above 10 %'], ['Stepwise reduction (consumer adaptation)', 25, '5–10 % steps per year often unnoticed'], ['Particle engineering (hollow/porous sugar)', 40, 'Mainly in chocolate and dry applications'], ['Enzymatic conversion (in-situ sugar reduction in juices/milk)', 50, 'Processing-aid approach; check claim wording']],
+  salt: [['Potassium chloride (KCl)', 30, 'Metallic/bitter above ~30 % replacement; masker needed'], ['Umami (yeast extract, kombu, tomato)', 25, 'Savoury foods; adds flavour'], ['Salt-congruent aroma (bacon, soy, cheese notes)', 15, 'Cross-modal saltiness enhancement'], ['Micro-sized / hollow salt crystals (topical)', 40, 'Snacks: faster dissolution = more taste per gram'], ['Heterogeneous salt distribution', 25, 'Layered/lumped salt in bread & processed meat'], ['Stepwise reduction', 25, 'Most effective long-term strategy']]
+};
+H.reg({id: 'clean-label', sector: 'food', code: 'F7', name: 'Clean-Label Reformulation Assistant', short: 'Paste an ingredient list: additives are detected and mapped to clean-label alternatives with trade-offs; plus sugar and salt reduction strategy builder.', tags: ['clean label', 'E-numbers', 'sugar reduction', 'salt reduction'],
+render(el) {
+  el.innerHTML = H.tabs('cl_tab', ['Additive replacement', 'Sugar / salt reduction']) + '<div id="cl_b"></div>';
+  H.bindTabs('cl_tab', i => {
+    const b = H.$('#cl_b');
+    if (i === 0) {
+      b.innerHTML = H.card('Ingredient list', `${H.ta('cl_in', 'Paste the ingredient declaration', 'Water, sugar, strawberry puree (12%), modified maize starch, citric acid, flavouring, stabiliser (E407, E415), colour (E129), preservative (potassium sorbate), sweetener (sucralose)', 5)}<div class="btns"><button class="pri" id="cl_go">Analyse</button>${H.claudeBox('cl_cl')}</div>${H.claudeArea('cl_cl')}<div id="cl_o" class="out"></div>`, '1');
+      let hits = [];
+      const go = () => { const t = H.$('#cl_in').value; hits = ADD.filter(a => a.re.test(t));
+        const nE = (t.match(/E\s?-?\d{3,4}[a-z]?/gi) || []).length;
+        H.$('#cl_o').innerHTML = `<div class="kpis">${H.kpi('Additives detected', hits.length)}${H.kpi('E-numbers written as code', nE)}${H.kpi('Clean-label score', Math.max(0, 100 - hits.length * 12), '/100')}</div>` +
+          (hits.length ? H.table(['Detected', 'Function', 'Clean-label alternatives', 'Trade-offs / notes'], hits.map(h => [`<b>${h.n}</b>`, h.fn, h.alt, h.t])) : '<div class="okb">No common additives detected.</div>') +
+          '<div class="note">"Clean label" has no legal definition. Some alternatives are still additives with E-numbers (e.g. E392 rosemary extract, E306 tocopherols) but are better accepted by consumers. Colouring foods must follow the EU guidance on selective extraction. Always confirm with challenge tests and shelf-life studies.</div>'; };
+      H.on('cl_go', go); go();
+      H.bindAI('cl_cl', () => `You are a food product developer specialised in clean-label reformulation (EU market).\nCurrent ingredient list: ${H.$('#cl_in').value}\nDetected additives: ${hits.map(h => h.n).join('; ')}\nPlease propose a clean-label version with a concrete new ingredient list, expected impacts on texture, colour, shelf life and cost, the trials needed (incl. microbial challenge test) and correct EU labelling wording.`);
+    } else {
+      b.innerHTML = H.card('Reduction target', `<div class="row">${H.field('rd_w', 'Reduce', 'sugar', {options: ['sugar', 'salt']})}${H.field('rd_p', 'Target reduction (%)', 30)}<button class="pri" id="rd_go">Build strategy</button></div><div id="rd_o" class="out"></div>`, '2');
+      const go = () => { const w = H.str('rd_w'), tgt = H.num('rd_p'); const L = REDUCE[w];
+        let rem = 1; const plan = []; [...L].sort((a, b) => b[1] - a[1]).forEach(s => { if (1 - rem < tgt / 100) { plan.push(s); rem *= (1 - Math.min(s[1], 60) / 100 * 0.6); } });
+        H.$('#rd_o').innerHTML = H.table(['Strategy', 'Typical max. reduction', 'Single lever enough?', 'Notes'], L.map(s => [s[0], s[1] + ' %', s[1] >= tgt ? '<span class="chip ok">yes</span>' : '<span class="chip warn">combine</span>', s[2]]), [1]) +
+          `<div class="okb"><b>Suggested combination for ${tgt} %:</b> ${plan.map(p => p[0]).join(' + ')}. Combining levers is usually more robust than pushing one lever to its maximum.</div>` +
+          (w === 'sugar' ? '<div class="note">EU claims: "reduced sugars" requires ≥ 30 % less sugar than similar products and energy not higher; "no added sugars" forbids adding mono/disaccharides or sweetening foods.</div>' : '<div class="note">EU claims: "reduced salt/sodium" requires ≥ 25 % reduction; "low salt" ≤ 0.12 g sodium/100 g.</div>'); };
+      H.on('rd_go', go); go();
+    }
+  });
+}});
+
+/* ---------- F8 Label & claims checker ---------- */
+const ALG = [['Cereals containing gluten', /\b(wheat|rye|barley|oats?|spelt|kamut|gluten|semolina|durum|malt)\b/i], ['Crustaceans', /\b(crustacean|shrimp|prawn|crab|lobster|crayfish)s?\b/i], ['Eggs', /\beggs?\b|albumen|egg yolk/i], ['Fish', /\b(fish|anchov(y|ies)|tuna|salmon|cod)\b/i], ['Peanuts', /\bpeanuts?|groundnut/i], ['Soybeans', /\bsoy|soya|soybean/i], ['Milk', /\b(milk|whey|casein(ate)?|lactose|butter|cream|cheese|yogh?urt)\b/i], ['Nuts', /\b(almond|hazelnut|walnut|cashew|pecan|brazil nut|pistachio|macadamia|queensland nut)s?\b/i], ['Celery', /\bceleri?(y|ac)\b/i], ['Mustard', /\bmustard\b/i], ['Sesame', /\bsesame\b/i], ['Sulphur dioxide/sulphites', /sulphite|sulfite|sulphur dioxide|sulfur dioxide|metabisulphite|E\s?-?22[0-8]\b/i], ['Lupin', /\blupin/i], ['Molluscs', /\b(mollusc|mussel|oyster|squid|octopus|clam|scallop|snail)s?\b/i]];
+const CLAIMS = [
+  ['Low energy', n => n.form === 'solid' ? n.kcal <= 40 : n.kcal <= 20, '≤ 40 kcal/100 g (≤ 20 kcal/100 ml)'], ['Energy-free', n => n.form === 'liquid' && n.kcal <= 4, '≤ 4 kcal/100 ml'],
+  ['Low fat', n => n.fat <= (n.form === 'solid' ? 3 : 1.5), '≤ 3 g/100 g (≤ 1.5 g/100 ml)'], ['Fat-free', n => n.fat <= 0.5, '≤ 0.5 g/100 g or ml'],
+  ['Low saturated fat', n => n.sfa + n.trans <= (n.form === 'solid' ? 1.5 : 0.75) && (n.sfa + n.trans) * 9 <= 0.1 * n.kcal, 'SFA+trans ≤ 1.5 g/100 g (0.75 g/100 ml) and ≤ 10 % energy'],
+  ['Low sugars', n => n.sugar <= (n.form === 'solid' ? 5 : 2.5), '≤ 5 g/100 g (≤ 2.5 g/100 ml)'], ['Sugars-free', n => n.sugar <= 0.5, '≤ 0.5 g/100 g or ml'],
+  ['Low sodium/salt', n => n.salt / 2.5 <= 0.12, '≤ 0.12 g sodium (0.3 g salt)/100 g'], ['Very low sodium/salt', n => n.salt / 2.5 <= 0.04, '≤ 0.04 g sodium/100 g'], ['Sodium-free/salt-free', n => n.salt / 2.5 <= 0.005, '≤ 0.005 g sodium/100 g'],
+  ['Source of fibre', n => n.fibre >= 3 || (n.kcal > 0 && n.fibre / n.kcal * 100 >= 1.5), '≥ 3 g/100 g or ≥ 1.5 g/100 kcal'], ['High fibre', n => n.fibre >= 6 || (n.kcal > 0 && n.fibre / n.kcal * 100 >= 3), '≥ 6 g/100 g or ≥ 3 g/100 kcal'],
+  ['Source of protein', n => n.kcal > 0 && n.prot * 4 / n.kcal >= 0.12, '≥ 12 % of energy from protein'], ['High protein', n => n.kcal > 0 && n.prot * 4 / n.kcal >= 0.2, '≥ 20 % of energy from protein']
+];
+H.reg({id: 'label-claims', sector: 'food', code: 'F8', name: 'EU Label & Claims Checker', short: 'Allergen emphasis and QUID check, flavouring designation per Reg. 1334/2008, and nutrition-claim eligibility per Reg. 1924/2006.', tags: ['EU 1169/2011', 'EU 1334/2008', 'EU 1924/2006', 'allergens'],
+render(el) {
+  el.innerHTML = H.tabs('lc_tab', ['Allergens & QUID', 'Flavouring designation', 'Nutrition claims']) + '<div id="lc_b"></div>';
+  H.bindTabs('lc_tab', i => {
+    const b = H.$('#lc_b');
+    if (i === 0) {
+      b.innerHTML = H.card('Ingredient list & product name', `<div class="row">${H.field('lc_name', 'Product name', 'Strawberry & Hazelnut Yoghurt Bar', {w: 300})}</div>${H.ta('lc_in', 'Ingredient list (mark emphasised allergens with *asterisks* or CAPITALS if you want to check emphasis)', 'Oat flakes, glucose syrup, yoghurt powder (MILK), hazelnuts (6%), sugar, strawberry pieces, palm oil, soy lecithin, natural flavouring, salt', 5)}<div class="btns"><button class="pri" id="lc_go">Check</button>${H.claudeBox('lc_cl')}</div>${H.claudeArea('lc_cl')}<div id="lc_o" class="out"></div>`, '1');
+      const go = () => { const t = H.$('#lc_in').value, nm = H.str('lc_name'); const parts = t.split(/,(?![^(]*\))/).map(s => s.trim());
+        const found = ALG.map(([a, re]) => { const ps = parts.filter(p => re.test(p)); if (!ps.length) return null; const emph = ps.every(p => { const m = p.match(re); return m && (/[A-Z]{3,}/.test(m[0]) && m[0] === m[0].toUpperCase() || p.includes('*' + m[0]) || /\*[^*]+\*/.test(p) || /\b[A-Z]{3,}\b/.test(p)); }); return {a, ps, emph}; }).filter(Boolean);
+        const nameWords = nm.toLowerCase().split(/[^a-zà-ü]+/).filter(w => w.length > 3 && !['with', 'and', 'bar', 'drink', 'flavour', 'style'].includes(w));
+        const quid = nameWords.map(w => { const p = parts.find(x => x.toLowerCase().includes(w)); return {w, p, ok: p ? /\d+(\.\d+)?\s?%/.test(p) : false}; });
+        H.$('#lc_o').innerHTML = `<h4 style="margin:6px 0">Allergens (Annex II, Reg. 1169/2011)</h4>` + (found.length ? H.table(['Allergen group', 'In ingredient', 'Emphasised?'], found.map(f => [f.a, f.ps.join('; '), f.emph ? '<span class="chip ok">yes</span>' : '<span class="chip bad">emphasise (bold/CAPS)</span>'])) : '<div class="okb">No Annex II allergens detected by keyword.</div>') +
+          `<h4 style="margin:12px 0 6px">QUID (Art. 22) – ingredients named in the product name</h4>` + H.table(['Name word', 'Matching ingredient', 'Quantity declared?'], quid.map(q => [q.w, q.p || '<span class="b-warn">not found in list – check name/ingredient match</span>', q.p ? (q.ok ? '<span class="chip ok">yes</span>' : '<span class="chip bad">add %</span>') : '–'])) +
+          `<div class="note">Keyword screening only; cross-check precautionary "may contain" statements against your allergen risk assessment. Order of ingredients must be descending by weight at the time of use.</div>`; };
+      H.on('lc_go', go); go();
+      H.bindAI('lc_cl', () => `You are an EU food-labelling regulatory specialist. Review this label against Reg. (EU) 1169/2011:\nProduct name: ${H.str('lc_name')}\nIngredients: ${H.$('#lc_in').value}\nCheck allergen emphasis, QUID, ingredient naming (e.g. vegetable oil origin, flavouring designation), compound ingredients, and list all mandatory particulars I must not forget. Give corrected ingredient-list wording.`);
+    } else if (i === 1) {
+      b.innerHTML = H.card('Flavouring designation (Art. 16, Reg. 1334/2008)', `<div class="row">${H.field('fl_src', 'Named source (e.g. strawberry)', 'strawberry')}${H.field('fl_nat', 'All flavouring components natural?', 'yes', {options: ['yes', 'no']})}${H.field('fl_pct', '% of flavouring component derived from the named source', 92)}${H.field('fl_rec', 'Is the source flavour clearly recognisable?', 'yes', {options: ['yes', 'no']})}<button class="pri" id="fl_go">Determine wording</button></div><div id="fl_o" class="out"></div>`, '2');
+      const go = () => { const s = H.str('fl_src'), nat = H.str('fl_nat') === 'yes', p = H.num('fl_pct'), rec = H.str('fl_rec') === 'yes'; let w, why;
+        if (!nat) { w = `"flavouring" (or "${s} flavouring" without "natural")`; why = 'Contains non-natural flavouring substances → the term "natural" may not be used.'; }
+        else if (p >= 95) { w = `"natural ${s} flavouring"`; why = '≥ 95 % (w/w) of the flavouring component derived from the named source; ≤ 5 % may come from other sources only to standardise or add e.g. fresh/ripe notes.'; }
+        else if (p > 0 && rec) { w = `"natural ${s} flavouring with other natural flavourings"`; why = 'Part derived from the named source and its flavour easily recognisable.'; }
+        else { w = '"natural flavouring"'; why = 'Source contribution too low/not recognisable → generic "natural flavouring" (source may not be named).'; }
+        H.$('#fl_o').innerHTML = `<div class="okb">Permitted designation: <b>${w}</b></div><div class="note">${why} Smoke flavourings require "smoke flavouring(s)" or "smoke flavouring(s) produced from food(s)…" wording. "Natural" also requires natural flavouring substances/preparations as defined in Art. 3. Quinine and caffeine used as flavouring must be named immediately after "flavouring".</div>`; };
+      H.on('fl_go', go); go();
+    } else {
+      b.innerHTML = H.card('Nutrition per 100 g / 100 ml', `<div class="row">${H.field('nc_form', 'Product form', 'solid', {options: ['solid', 'liquid']})}${H.field('nc_kcal', 'Energy (kcal)', 112)}${H.field('nc_fat', 'Fat (g)', 1.2)}${H.field('nc_sfa', 'of which saturates (g)', 0.7)}${H.field('nc_tr', 'trans fat (g)', 0)}${H.field('nc_carb', 'Carbohydrate (g)', 12)}${H.field('nc_sug', 'of which sugars (g)', 4.6)}${H.field('nc_fib', 'Fibre (g)', 3.4)}${H.field('nc_pro', 'Protein (g)', 10)}${H.field('nc_salt', 'Salt (g)', 0.25)}</div><div class="btns"><button class="pri" id="nc_go">Check eligibility</button></div><div id="nc_o" class="out"></div>`, '3');
+      const go = () => { const n = {form: H.str('nc_form'), kcal: H.num('nc_kcal'), fat: H.num('nc_fat'), sfa: H.num('nc_sfa'), trans: H.num('nc_tr'), sugar: H.num('nc_sug'), fibre: H.num('nc_fib'), prot: H.num('nc_pro'), salt: H.num('nc_salt')};
+        const calc = 9 * n.fat + 4 * (H.num('nc_carb')) + 4 * n.prot + 2 * n.fibre;
+        H.$('#nc_o').innerHTML = (Math.abs(calc - n.kcal) > 0.15 * n.kcal + 5 ? `<div class="warnb">Declared energy (${n.kcal} kcal) differs from calculated ${H.fx(calc, 0)} kcal (Annex XIV factors, excluding polyols/alcohol/organic acids) – check.</div>` : `<div class="okb">Energy consistent with Annex XIV factors (${H.fx(calc, 0)} kcal).</div>`) +
+          H.table(['Claim (Annex to Reg. 1924/2006)', 'Condition', 'Eligible?'], CLAIMS.map(c => [c[0], c[2], c[1](n) ? '<span class="chip ok">yes</span>' : '<span class="chip n">no</span>'])) + '<div class="note">Comparative claims ("reduced", "light") need ≥ 30 % difference vs. a range of similar products (salt/sodium: 25 %). Health claims must be on the EU Register of authorised claims.</div>'; };
+      H.on('nc_go', go); go();
+    }
+  });
+}});
+
+/* ---------- F9 Packaging migration (Piringer + Crank) ---------- */
+const PIR = {'LDPE / LLDPE': [11.5, 0, 0.92], 'HDPE': [14.5, 1577, 0.95], 'PP (homo/random)': [13.1, 1577, 0.90], 'PP (rubber/impact)': [11.5, 0, 0.90], 'PS': [0, 0, 1.05], 'HIPS': [1.0, 0, 1.04], 'PET': [6.0, 1577, 1.37], 'PEN': [5.0, 1577, 1.36], 'PA (6, 66)': [2.0, 0, 1.13], 'PVC (rigid)': [-1.0, 0, 1.40]};
+const MIGR = [['Irganox 1076 (AO)', 531, 6], ['Irgafos 168 (AO)', 647, 0], ['Irganox 1010 (AO)', 1178, 0], ['BHT', 220, 3], ['Erucamide (slip)', 337, 0], ['Oleamide (slip)', 281, 0], ['Caprolactam', 113, 15], ['Styrene', 104, 0], ['Acetaldehyde (PET)', 44, 0], ['DEHP (plasticiser)', 390, 1.5], ['DEHA (plasticiser)', 370, 18], ['2,4-Di-tert-butylphenol (NIAS)', 206, 0], ['Benzophenone (ink)', 182, 0.6]];
+H.migDP = (pol, M, Tc) => { const [Ap, tau] = PIR[pol]; const T = Tc + 273.15; return 1e4 * Math.exp(Ap - tau / T - 0.1351 * M ** (2 / 3) + 0.003 * M - 10454 / T); };
+H.migCrank = (D, t, dcm, alpha) => { // fraction of initial polymer content migrated (Crank, finite food, polymer one-sided)
+  let s = 0; for (let n = 1; n <= 400; n++) { let lo = (n - 0.5) * Math.PI + 1e-9, hi = n * Math.PI; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (Math.tan(m) + alpha * m < 0) lo = m; else hi = m; } const q = (lo + hi) / 2;
+    const term = 2 * alpha * (1 + alpha) / (1 + alpha + alpha * alpha * q * q) * Math.exp(-D * t * q * q / (dcm * dcm)); s += term; if (term < 1e-12 && n > 5) break; }
+  return Math.max(0, alpha / (1 + alpha) * (1 - s)); };
+H.reg({id: 'migration', sector: 'food', code: 'F9', name: 'Packaging–Food Migration & Scalping Predictor', short: 'Worst-case migration modelling (Piringer diffusion + Crank solution) vs. SML/OML, and flavour scalping into plastic packaging.', tags: ['EU 10/2011', 'migration modelling', 'NIAS', 'scalping'],
+render(el) {
+  el.innerHTML = H.tabs('mg_tab', ['Migration of additives (polymer → food)', 'Flavour scalping (food → polymer)']) + '<div id="mg_b"></div>';
+  H.bindTabs('mg_tab', i => {
+    const b = H.$('#mg_b');
+    if (i === 0) {
+      b.innerHTML = H.card('Scenario', `<div class="row">${H.field('mg_pol', 'Polymer', 'LDPE / LLDPE', {options: Object.keys(PIR)})}${H.field('mg_mig', 'Migrant', '0', {options: MIGR.map((m, k) => [k, m[0]]).concat([['x', 'Custom…']])})}${H.field('mg_M', 'Molar mass (g/mol)', 531)}${H.field('mg_sml', 'SML (mg/kg, 0 = none)', 6)}${H.field('mg_cp', 'Initial conc. in polymer (mg/kg)', 1500)}</div>
+        <div class="row" style="margin-top:8px">${H.field('mg_d', 'Thickness (µm)', 50)}${H.field('mg_A', 'Contact area (dm²)', 6)}${H.field('mg_m', 'Food mass (kg)', 1)}${H.field('mg_K', 'Partition coeff. K_P,F', 1)}${H.field('mg_T', 'Temperature (°C)', 40)}${H.field('mg_t', 'Contact time (days)', 10)}</div>
+        <div class="btns"><button class="pri" id="mg_go">Calculate migration</button>${H.claudeBox('mg_cl')}</div>${H.claudeArea('mg_cl')}
+        <div class="note">D<sub>P</sub> from the Piringer upper-bound model (EU JRC Practical Guide): D = 10⁴·exp(A'<sub>P</sub> − τ/T − 0.1351·M<sup>2/3</sup> + 0.003·M − 10454/T) cm²/s. K<sub>P,F</sub> = 1 is the worst case for well-soluble migrants (fatty food / simulant D2); use 1000 for lipophilic migrants into aqueous food. Results are conservative screening values, not a substitute for migration testing.</div>`, '1') + '<div id="mg_o"></div>';
+      const sel = () => { const k = H.str('mg_mig'); if (k !== 'x') { H.$('#mg_M').value = MIGR[k][1]; H.$('#mg_sml').value = MIGR[k][2]; } };
+      H.$('#mg_mig').onchange = sel;
+      let R = {};
+      const go = () => { const pol = H.str('mg_pol'), M = H.num('mg_M'), T = H.num('mg_T'), dum = H.num('mg_d'), A = H.num('mg_A'), mf = H.num('mg_m'), K = H.num('mg_K'), cp = H.num('mg_cp'), td = H.num('mg_t'), sml = H.num('mg_sml');
+        const D = H.migDP(pol, M, T), dcm = dum * 1e-4, rho = PIR[pol][2]; const VP = A * 100 * dcm, VF = mf * 1000; const alpha = (1 / K) * (VF / VP);
+        const minit = cp * rho * dum * 1e-5; // mg/dm²
+        const mt = t => minit * H.migCrank(D, t * 86400, dcm, alpha);
+        const mA = mt(td), cF = mA * A / mf;
+        R = {pol, M, T, td, D, mA, cF, sml, minit};
+        const ts = [], ys = []; for (let k = 0; k <= 60; k++) { const tt = td * 3 * (k / 60) ** 2; ts.push(tt); ys.push(mt(tt) * A / mf); }
+        H.$('#mg_o').innerHTML = H.card('Result', `<div class="kpis">${H.kpi('Diffusion coeff. D<sub>P</sub>', H.f(D, 3), 'cm²/s')}${H.kpi('Migration', H.f(mA, 3), 'mg/dm²')}${H.kpi('Conc. in food', H.f(cF, 3), 'mg/kg')}${H.kpi('% of initial content', H.fx(100 * mA / minit, 1), '%')}${H.kpi('Max. possible (100 % transfer)', H.f(minit * A / mf, 3), 'mg/kg')}</div>
+          ${sml > 0 ? (cF <= sml ? `<div class="okb">Predicted ${H.f(cF)} mg/kg ≤ SML ${sml} mg/kg → compliant by modelling (worst case).</div>` : `<div class="badb">Predicted ${H.f(cF)} mg/kg exceeds SML ${sml} mg/kg → refine (realistic K, A'<sub>P</sub>) or test experimentally.</div>`) : '<div class="note">No SML entered. For non-listed substances (NIAS) compare against 10 µg/kg (non-detect/Cramer III approach) or a toxicological threshold.</div>'}
+          ${mA > 10 ? '<div class="warnb">Migration exceeds the overall migration limit level of 10 mg/dm² for this substance alone.</div>' : ''}<div id="mg_p"></div>`, 'OUT');
+        H.plot('mg_p', {series: [{x: ts, y: ys, name: 'conc. in food (mg/kg)', fill: true, color: '#d9733b'}], hlines: sml > 0 ? [{y: sml, text: 'SML'}] : [], vlines: [{x: td, text: td + ' d'}], xlabel: 'contact time (days)', ylabel: 'mg/kg food', h: 300});
+      };
+      H.on('mg_go', go); go();
+      H.bindAI('mg_cl', () => `You are an expert in food-contact materials compliance (EU 10/2011, migration modelling). Screening scenario: ${R.pol}, migrant M=${R.M} g/mol, ${H.str('mg_cp')} mg/kg in polymer, ${H.str('mg_d')} µm, ${H.str('mg_A')} dm² per ${H.str('mg_m')} kg food, K=${H.str('mg_K')}, ${R.T} °C for ${R.td} days. Piringer D=${H.f(R.D)} cm²/s; predicted migration ${H.f(R.mA)} mg/dm² = ${H.f(R.cF)} mg/kg (SML ${R.sml || 'none'}).\nPlease check the assumptions, recommend the matching EU 10/2011 test conditions (simulant, time/temperature per Annex V), discuss refinement options and what to do if the result is above the limit, including NIAS considerations.`);
+    } else {
+      b.innerHTML = H.card('Scalping of aroma compounds into the pack', `<div class="row">${H.field('sc_pol', 'Contact polymer', 'LDPE / LLDPE', {options: Object.keys(PIR)})}${H.field('sc_d', 'Contact layer thickness (µm)', 40)}${H.field('sc_A', 'Contact area (dm²)', 5.5)}${H.field('sc_V', 'Food volume (L)', 1)}${H.field('sc_T', 'Storage T (°C)', 20)}${H.field('sc_t', 'Storage time (days)', 90)}</div>
+        ${H.ta('sc_in', 'Compound; molar mass; K (C_polymer/C_food at equilibrium)', 'Limonene; 136; 1500\nLinalool; 154; 30\nEthyl butanoate; 116; 40\nHexanal; 100; 25\nβ-Ionone; 192; 600\nγ-Decalactone; 170; 80\nDecanal; 156; 900', 7)}
+        <div class="btns"><button class="pri" id="sc_go">Calculate scalping</button></div><div class="note">Typical K for non-polar terpenes from aqueous juices into polyolefins: 10²–10⁴; polar esters/alcohols: 1–100. PET and PA scalp far less (low D). Sorption kinetics use D<sub>P</sub> from Piringer for the compound.</div><div id="sc_o" class="out"></div>`, '2');
+      const go = () => { const pol = H.str('sc_pol'), d = H.num('sc_d'), A = H.num('sc_A'), V = H.num('sc_V'), T = H.num('sc_T'), td = H.num('sc_t'); const VP = A * 100 * d * 1e-4 / 1000; // L
+        const rows = H.rows(H.$('#sc_in').value).map(r => { const n = r[0], M = parseFloat(r[1]), K = parseFloat(r[2]); const feq = K * VP / (K * VP + V); const D = H.migDP(pol, M, T), dcm = d * 1e-4;
+          const F = t => { let s = 0; for (let k = 0; k < 200; k++) s += 8 / ((2 * k + 1) ** 2 * Math.PI ** 2) * Math.exp(-D * (2 * k + 1) ** 2 * Math.PI ** 2 * t / (4 * dcm * dcm)); return 1 - s; };
+          return {n, M, K, feq, D, ft: feq * F(td * 86400), t50: (() => { let lo = 0, hi = 1e12; for (let k = 0; k < 100; k++) { const m = (lo + hi) / 2; if (F(m) < 0.5) lo = m; else hi = m; } return lo / 86400; })()}; });
+        H.$('#sc_o').innerHTML = H.table(['Compound', 'K', 'D_P (cm²/s)', 'Loss at equilibrium', `Loss after ${td} d`, 't½ to equilibrium (days)'], rows.map(r => [r.n, r.K, H.f(r.D), H.fx(100 * r.feq, 1) + ' %', `<b>${H.fx(100 * r.ft, 1)} %</b>`, H.f(r.t50)]), [1, 2, 3, 4, 5]) + '<div id="sc_p"></div>';
+        H.hbars('sc_p', rows.map(r => r.n), rows.map(r => 100 * r.ft), {lw: 160, color: '#d9733b', fmt: v => v.toFixed(1) + ' %'}); };
+      H.on('sc_go', go); go();
+    }
+  });
+}});
+
+/* ---------- F10 Consumer review miner ---------- */
+const LEX = {'Sweetness': ['sweet', 'sugary', 'sugar'], 'Sourness': ['sour', 'tart', 'acidic', 'tangy'], 'Saltiness': ['salty', 'salt'], 'Bitterness': ['bitter'], 'Savoury/umami': ['savoury', 'savory', 'umami', 'meaty'], 'Flavour intensity': ['bland', 'flavour', 'flavor', 'flavourful', 'tasteless', 'taste'], 'Fruity': ['fruity', 'berry', 'strawberry', 'raspberry', 'citrus', 'lemon', 'orange', 'mango'], 'Creaminess': ['creamy', 'smooth', 'rich', 'velvety'], 'Crunch/crisp': ['crunchy', 'crispy', 'crisp', 'crunch'], 'Soft/soggy': ['soft', 'mushy', 'soggy', 'chewy'], 'Grainy/chalky': ['gritty', 'chalky', 'grainy', 'sandy', 'powdery'], 'Aftertaste': ['aftertaste', 'after-taste', 'lingering'], 'Artificial/chemical': ['artificial', 'chemical', 'fake', 'synthetic', 'plastic', 'metallic'], 'Freshness': ['fresh', 'stale', 'old'], 'Thickness': ['thick', 'thin', 'watery', 'runny'], 'Carbonation': ['fizzy', 'flat', 'bubbly', 'carbonation'], 'Price/value': ['price', 'expensive', 'value', 'cheap', 'pricey'], 'Packaging': ['packaging', 'bottle', 'lid', 'pack', 'leak', 'leaking', 'wrapper']};
+const POS = ['love', 'loved', 'great', 'delicious', 'perfect', 'nice', 'good', 'tasty', 'amazing', 'excellent', 'yummy', 'best', 'refreshing', 'pleasant', 'enjoy', 'lovely', 'favourite', 'favorite', 'fantastic', 'balanced'];
+const NEG = ['bad', 'awful', 'horrible', 'disgusting', 'terrible', 'hate', 'gross', 'weird', 'nasty', 'disappointing', 'disappointed', 'worst', 'unpleasant', 'yuck', 'strange', 'overpowering', 'sickly'];
+H.reg({id: 'review-miner', sector: 'food', code: 'F10', name: 'Consumer Review & Trend Miner', short: 'Turn pasted reviews or survey comments into sensory attribute counts, sentiment, just-about-right signals and quotable evidence.', tags: ['consumer insight', 'text mining', 'JAR', 'sentiment'],
+render(el) {
+  el.innerHTML = H.card('Reviews / verbatims (one per line)', `${H.ta('rv_in', '', '', 10)}<div class="btns"><button class="pri" id="rv_go">Mine reviews</button><button id="rv_demo">Load demo reviews</button>${H.claudeBox('rv_cl')}</div>${H.claudeArea('rv_cl')}<div class="note">Rule-based lexicon with negation ("not sweet") and just-about-right cues ("too sweet" = too much; "not sweet enough", "lacks", "bland" = too little). Use the AI prompt for nuanced theme extraction on large sets.</div>`, 'INPUT') + '<div id="rv_o"></div>';
+  const demo = () => H.$('#rv_in').value = `Love the strawberry flavour but it is way too sweet for me.\nTastes artificial, weird chemical aftertaste. Disappointed.\nPerfect breakfast drink, creamy and not too sweet.\nThe new recipe is bland, lacks fruit flavour compared to the old one.\nToo thick and a bit chalky at the end.\nGreat value, my kids love it!\nBottle lid keeps leaking, otherwise tasty.\nNice and refreshing, nicely balanced sour and sweet.\nToo sweet and sickly, could not finish it.\nSmooth, rich texture, delicious.\nHas a strange metallic aftertaste since last month.\nWatery and tasteless, not worth the price.\nYummy fruity taste, love the mango version.\nNot sweet enough for my taste, needs more flavour.\nSlightly gritty but flavour is good.`;
+  let R = [];
+  const go = () => { const lines = H.$('#rv_in').value.split(/\n/).map(s => s.trim()).filter(Boolean);
+    const stats = Object.fromEntries(Object.keys(LEX).map(k => [k, {m: 0, p: 0, n: 0, much: 0, little: 0, q: []}])); const freq = {};
+    const stop = new Set('the a an and or but it is was to of for my in on with this that i me so too very not its it\'s be has have had at as are just than really bit'.split(' '));
+    lines.forEach(l => { const tok = l.toLowerCase().replace(/[^a-z\-' ]/g, ' ').split(/\s+/).filter(Boolean);
+      tok.forEach(t => { if (!stop.has(t) && t.length > 2) freq[t] = (freq[t] || 0) + 1; });
+      Object.entries(LEX).forEach(([k, ws]) => { tok.forEach((t, i) => { if (!ws.includes(t)) return; const s = stats[k]; s.m++; if (s.q.length < 3) s.q.push(l);
+        const win = tok.slice(Math.max(0, i - 4), i + 5), pre = tok.slice(Math.max(0, i - 3), i); const negd = pre.some(w => ['not', 'no', 'never', "isn't", "wasn't", "doesn't", 'without'].includes(w));
+        if (tok[i - 1] === 'too' || tok[i - 1] === 'overly' || (tok[i - 2] === 'way' && tok[i - 1] === 'too')) { if (negd && tok[i - 2] === 'not') s.p++; else { s.much++; s.n++; } return; }
+        if ((negd && tok[i + 1] === 'enough') || tok[i + 1] === 'enough' && pre.includes('not') || pre.includes('lacks') || pre.includes('lacking') || pre.includes('needs') || pre.includes('more') || ['bland', 'tasteless', 'watery', 'flat'].includes(t)) { s.little++; s.n++; return; }
+        const p = win.filter(w => POS.includes(w)).length, n = win.filter(w => NEG.includes(w)).length + (['artificial', 'chemical', 'fake', 'metallic', 'stale', 'chalky', 'gritty', 'leak', 'leaking', 'soggy', 'mushy', 'expensive', 'aftertaste'].includes(t) ? 1 : 0);
+        if (negd ? p > 0 : n > p) s.n++; else if (negd ? n > 0 : p > n) s.p++; }); }); });
+    R = Object.entries(stats).filter(([, s]) => s.m).sort((a, b) => b[1].m - a[1].m);
+    const topW = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 18);
+    H.$('#rv_o').innerHTML = H.card('Attribute map', `<div class="kpis">${H.kpi('Reviews', lines.length)}${H.kpi('Attributes mentioned', R.length)}${H.kpi('Most discussed', R[0] ? R[0][0] : '–')}</div>` + H.table(['Attribute', 'Mentions', 'Positive', 'Negative', 'Too much', 'Too little', 'Net', 'Example quote'], R.map(([k, s]) => [k, s.m, s.p, s.n, s.much || '', s.little || '', `<b class="${s.p - s.n > 0 ? 'b-ok' : s.p - s.n < 0 ? 'b-bad' : ''}">${s.p - s.n}</b>`, `<i>"${H.esc(s.q[0])}"</i>`]), [1, 2, 3, 4, 5, 6]) + `<div class="cols" style="margin-top:12px"><div id="rv_b"></div><div id="rv_w"></div></div><div class="btns">${H.copyBtn('rv_csv')}</div>`, 'OUT');
+    H.hbars('rv_b', R.map(r => r[0]), R.map(r => r[1].p - r[1].n), {lw: 150, w: 520});
+    H.hbars('rv_w', topW.map(w => w[0]), topW.map(w => w[1]), {lw: 110, w: 520, color: '#d9733b'});
+    H.on('rv_csv', () => H.copy(H.csv([['Attribute', 'Mentions', 'Positive', 'Negative', 'TooMuch', 'TooLittle'], ...R.map(([k, s]) => [k, s.m, s.p, s.n, s.much, s.little])])));
+  };
+  H.on('rv_go', go); H.on('rv_demo', () => { demo(); go(); });
+  H.bindAI('rv_cl', () => `You are a consumer-insight analyst for food products. Analyse these consumer reviews:\n${H.$('#rv_in').value}\n\nA lexicon pre-analysis found: ${R.map(([k, s]) => `${k} (${s.m} mentions, +${s.p}/−${s.n}, too much ${s.much}, too little ${s.little})`).join('; ')}.\nPlease: 1) extract the main themes with counts, 2) translate consumer language into sensory-panel descriptors, 3) identify likely root causes for negative themes (formulation, process, packaging), 4) propose priority reformulation actions and a JAR/penalty-analysis questionnaire for the next consumer test.`);
+  demo(); go();
+}});
+
+</script>
+<script>
+
+</script>
+<script>
+/* ===== Navigation, routing & theme ===== */
+(function () {
+  const side = document.getElementById('side'), main = document.getElementById('main'), q = document.getElementById('q');
+  const order = ['food'];
+  const match = (t, f) => !f || (t.name + ' ' + t.short + ' ' + t.tags.join(' ')).toLowerCase().includes(f);
+  // theme
+  const root = document.documentElement; let saved = null; try { saved = localStorage.getItem('hub-theme'); } catch (e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  document.getElementById('theme').onclick = () => { const dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; const n = dark ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem('hub-theme', n); } catch (e) {} };
+  function buildSide(filter = '') {
+    const f = filter.toLowerCase();
+    side.innerHTML = `<div class="grp"><a class="t" href="#home" style="font-weight:600">Overview</a></div>` + order.map(s => {
+      const list = H.tools.filter(t => t.sector === s && match(t, f)); if (!list.length) return '';
+      return `<div class="grp"><div class="gh"><i style="background:${H.SECT[s].color}"></i>${H.SECT[s].name}</div>${list.map(t => `<a class="t ${s}" id="nav-${t.id}" href="#${t.id}"><span>${t.code}</span>${H.esc(t.name)}</a>`).join('')}</div>`;
+    }).join('');
+  }
+  const wide = {food: ['aroma-oav', 'migration']};
+  function home(filter = '') {
+    const f = filter.toLowerCase();
+    main.innerHTML = `<div class="hero"><div class="eyebrow">AI developed tools · Food &amp; flavour</div><h1>Flavor<b>Tool hub</b></h1>
+      <p>Ten working tools for food and flavour that turn raw analytical and formulation data into decisions. Everything calculates locally in your browser, so confidential numbers never leave the page. Every tool can hand its inputs and results to AI as a structured expert prompt for deeper interpretation and reporting.</p>
+      <div class="hstats"><div><strong>10</strong>working tools</div><div><strong>0</strong>bytes uploaded</div><div><strong>✦</strong>AI-ready prompts</div></div></div>` +
+      order.map((s, k) => {
+        const list = H.tools.filter(t => t.sector === s && match(t, f)); if (!list.length) return '';
+        return `<section class="sector" id="home-${s}"><div class="num">0${k + 1} · ${list.length} tools</div><h2>${H.SECT[s].name}</h2><p class="sd">${H.SECT[s].desc}</p><div class="grid">${list.map(t => `<div class="tc ${s}${!f && wide[s].includes(t.id) ? ' w' : ''}" onclick="location.hash='${t.id}'"><span class="code">${t.code}</span><b>${H.esc(t.name)}</b><p>${H.esc(t.short)}</p><div class="tags">${t.tags.map(x => `<span class="tag">${H.esc(x)}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+      }).join('') + `<div class="note" style="margin-top:40px">Built-in data (thresholds, partition coefficients, regulatory limits) are indicative literature or typical values for screening. Verify critical numbers against current regulations, your own reference data and validated methods before formal decisions.</div><footer class="foot">Flavor Tool hub · v1.1 · calculations run client-side</footer>`;
+  }
+  function show(id) {
+    document.querySelectorAll('nav.side a.t').forEach(a => a.classList.remove('on'));
+    const t = H.tools.find(x => x.id === id);
+    if (!t) { home(q.value); if (/^home-/.test(id)) { const el = document.getElementById(id); if (el) el.scrollIntoView(); } else window.scrollTo(0, 0); return; }
+    const nav = document.getElementById('nav-' + id); if (nav) { nav.classList.add('on'); nav.scrollIntoView({block: 'nearest'}); }
+    const k = order.indexOf(t.sector) + 1;
+    main.innerHTML = `<div class="toolhead"><div class="num"><i style="background:${H.SECT[t.sector].color}"></i>0${k} · ${H.SECT[t.sector].name} · ${t.code}</div><h2>${H.esc(t.name)}</h2><p>${H.esc(t.short)}</p><div class="tags">${t.tags.map(x => `<span class="tag">${H.esc(x)}</span>`).join('')}</div></div><div id="tbody"></div>`;
+    H.root = main;
+    try { t.render(document.getElementById('tbody')); } catch (e) { console.error(e); document.getElementById('tbody').innerHTML = `<div class="badb">This tool failed to load: ${H.esc(e.message)}</div>`; }
+    window.scrollTo(0, 0);
+  }
+  function route() { show(location.hash.replace('#', '')); }
+  q.addEventListener('input', () => { buildSide(q.value); if (!H.tools.find(x => x.id === location.hash.slice(1))) home(q.value); });
+  window.addEventListener('hashchange', route);
+  buildSide(); route();
+})();
+
+</script>
+</body>
+</html>

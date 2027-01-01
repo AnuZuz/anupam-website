@@ -1,0 +1,762 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Committee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#2f8f63;
+--sInk:#fff;--sSoft:#c9d3f5;--sPink:#ffc9da;--gold:#ffcf7a;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{padding-block:32px 20px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:18px}}
+.eyebrow{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.7rem,7vw,5.2rem);line-height:.95;margin:.18em 0 .2em;font-weight:200;letter-spacing:-.05em;text-wrap:balance}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:640px}
+.thesis{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:470px;justify-self:end}
+.thesis b{display:block;font-size:1.18rem;font-weight:300;color:var(--ink);margin-bottom:6px;line-height:1.35}
+@media(max-width:860px){.thesis{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1fr) 320px;color:var(--sInk)}
+@media(max-width:980px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0}
+#cv{display:block;width:100%;height:600px;touch-action:none;cursor:crosshair}
+@media(max-width:700px){#cv{height:400px}}
+.callout{position:absolute;pointer-events:none;background:#0b1f4be6;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:8px 12px;font-size:.78rem;line-height:1.35;backdrop-filter:blur(6px);opacity:0;transition:opacity .25s;max-width:240px;z-index:3}
+.callout b{color:var(--sPink);font-weight:600}
+.hintbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:.74rem;color:var(--sSoft);background:#ffffff10;border:1px solid #ffffff1c;border-radius:99px;padding:5px 14px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
+@media(max-width:620px){.hintbar{font-size:.66rem;white-space:normal;width:calc(100% - 24px);text-align:center;border-radius:14px}}
+.panel{padding:20px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:980px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}}
+.verdict{grid-column:1/-1;border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#e0527e44,#8a7cf022);border:1px solid #ffc9da66}
+.verdict small{font-size:.7rem;color:var(--sPink)}
+.verdict strong{display:block;font-size:3.3rem;font-weight:200;letter-spacing:-.04em;line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.verdict p{margin:0;font-size:.82rem;color:var(--sSoft);line-height:1.45}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:18px;padding:10px 14px;min-width:0}
+.stat strong{display:block;font-size:1.5rem;font-weight:200;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat small{color:var(--sSoft);font-size:.74rem;display:block;line-height:1.35}
+.spills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.sp{border:1px solid #ffffff2a;background:#ffffff0d;color:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:.76rem;cursor:pointer;transition:background .25s,color .25s}
+.sp:hover{border-color:#fff}
+.sp.on{background:#fff;color:var(--ink)}
+.sp:focus-visible{outline:2px solid var(--sPink);outline-offset:2px}
+.key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.72rem;color:var(--sSoft)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.8rem;font-weight:500;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{font-size:1.15rem;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.76rem;color:var(--soft);margin-top:4px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets{margin-top:12px}
+.presets .card{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 20px}
+.presets .card > span{font-size:.82rem;color:var(--soft);font-weight:500}
+.presets .pills{margin-top:0}
+#presetNote{flex-basis:100%;font-size:.8rem;color:var(--soft);margin:0}
+
+section{padding-top:64px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600;letter-spacing:-.01em}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.chart{width:100%;height:320px;display:block;overflow:visible}
+.story{max-width:880px}
+.story p{margin:0 0 14px;color:var(--ink);font-size:1.04rem;line-height:1.75}
+.story em{font-style:normal;font-weight:600;color:var(--rose)}
+.story strong{font-weight:600;color:var(--indigo)}
+.analogy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.analogy{grid-template-columns:1fr 1fr}}
+.analogy div{border:1px solid var(--line);border-radius:20px;padding:12px 14px;background:#ffffff80}
+.analogy b{display:block;font-size:.95rem;color:var(--ink)}
+.analogy span{font-size:.82rem;color:var(--soft)}
+.saw .v{font-size:2.6rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}
+.saw .v.r{color:var(--rose)}.saw .v.i{color:var(--indigo)}.saw .v.p{color:var(--peach)}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot h3{color:#fff}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.out div{border:1px solid #ffffff22;border-radius:16px;padding:10px 12px}
+.out strong{display:block;font-size:1.6rem;font-weight:200;font-variant-numeric:tabular-nums;line-height:1.15}
+.out span{font-size:.76rem;color:var(--sSoft)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:.8rem;color:#dfe6ffcc;display:flex;justify-content:space-between}
+.field label b{color:#fff;font-weight:400}
+.spot input[type=range]{margin:8px 0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend i.dot{width:9px;height:9px;border-radius:50%;vertical-align:0}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.83rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.okc{color:var(--good);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:640px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink);font-size:.8rem}
+td{color:var(--soft)}td:first-child{white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
+td a{color:var(--indigo)}
+.copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;background:#fff;color:var(--ink);border-radius:99px;padding:9px 16px;font:inherit;font-size:.84rem;cursor:pointer;font-weight:500}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+#copyOut{font-size:.78rem;color:var(--sSoft)}
+.axis text{font-size:11px;fill:var(--soft);font-family:Inter,Arial,sans-serif}
+.axis line,.axis path{stroke:#0b1f4b26}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding-block:56px 40px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">AI developed tools · Peer review</div>
+    <h1>The Second <b>Committee</b></h1>
+    <p class="promise">Give the same 400 abstracts to two equally competent committees. Each dot below is one abstract: across is committee A's score, up is committee B's. Watch how many of A's accepts B throws out, then work out where your own review process stops measuring and starts drawing lots.</p>
+  </div>
+  <div class="thesis"><b>Peer review is a measuring instrument. Near the cut-off, its decision is inside its own uncertainty.</b>Analytical chemists already have a rule for that case: a guard band. This page puts one on a programme committee.</div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="scene">
+    <canvas id="cv" aria-label="Scatter of 400 abstracts scored by two independent committees"></canvas>
+    <div class="callout" id="tip"></div>
+    <div class="hintbar" id="hint">Drag the cut-off lines · tap an abstract to follow its luck</div>
+  </div>
+  <div class="panel">
+    <div class="verdict">
+      <small>Of committee A's accepts, rejected by committee B</small>
+      <strong id="vFlip">–</strong>
+      <p id="vText">Running a fresh committee B every few seconds.</p>
+    </div>
+    <div class="stat"><small>Committee reliability R</small><strong id="sR">–</strong><small id="sR2">score correlation A vs B</small></div>
+    <div class="stat"><small>Truly top-ranked abstracts rejected by A</small><strong id="sMiss">–</strong><small id="sMiss2">of the true top set</small></div>
+    <div class="stat"><small>Abstracts whose fate is a coin toss</small><strong id="sLuck">–</strong><small>accept chance between 10 % and 90 %</small></div>
+    <div class="stat"><small>Committees drawn so far</small><strong id="sRuns">0</strong><small id="sRuns2">running mean of the flip rate</small></div>
+    <div class="spills" role="group" aria-label="View options">
+      <button class="sp on" id="tAuto" aria-pressed="true">Redraw B automatically</button>
+      <button class="sp" id="tNew">Draw a new committee B</button>
+      <button class="sp" id="tMerit" aria-pressed="false">Colour by true merit</button>
+      <button class="sp" id="tBand" aria-pressed="false">Show guard band</button>
+    </div>
+    <div class="key" id="key"><span><i style="background:var(--gold)"></i>accepted by both</span><span><i style="background:#ff6f9c"></i>A only</span><span><i style="background:#a99bff"></i>B only</span><span><i style="background:#c9d3f566"></i>rejected by both</span></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="card"><div class="lbl">Reviewers per abstract <b id="kOut">4</b></div><input type="range" id="k" min="1" max="12" step="1" value="4" aria-label="Reviewers per abstract"><div class="hint">Each committee averages this many independent reviews. Workload: <span id="load">1600</span> reviews per committee.</div></div>
+  <div class="card"><div class="lbl">Reviewer noise σ <b id="sOut">1.71</b></div><input type="range" id="sig" min="0.2" max="3" step="0.01" value="1.71" aria-label="Reviewer noise"><div class="hint">Relative to the spread of true merit (= 1). One reviewer's reliability: <b id="r1Out">0.25</b>.</div></div>
+  <div class="card"><div class="lbl">Reviewer harshness spread τ <b id="tOut">0.50</b></div><input type="range" id="tau" min="0" max="1.5" step="0.01" value="0.5" aria-label="Reviewer harshness spread"><div class="pills"><button class="pill" id="cal" aria-pressed="false">Calibrate harsh and lenient reviewers</button></div></div>
+  <div class="card"><div class="lbl">Acceptance rate <b id="pOut">22.7 %</b></div><input type="range" id="pr" min="0.03" max="0.8" step="0.001" value="0.227" aria-label="Acceptance rate"><div class="hint">Same as dragging the cut-off lines on the stage.</div></div>
+</div>
+<div class="presets"><div class="card"><span>Start from</span><div class="pills" id="presets"></div><p id="presetNote"></p></div></div>
+
+<section>
+  <h2>The idea <b>behind it</b></h2>
+  <div class="story">
+    <p>Every review is a measurement of an abstract's merit with a <strong>random error</strong> (the reviewer's taste) and a <strong>systematic error</strong> (how harsh that reviewer is). A committee averages a few replicate measurements and compares the mean with a cut-off. That is exactly the situation of a QC lab deciding whether a lot passes a specification limit.</p>
+    <p>Metrology learned long ago that a result sitting within its own uncertainty of the limit <em>cannot honestly be called pass or fail</em>; the conformity-assessment rules (JCGM 106, ISO 14253-1) put a guard band around the limit. Peer review mostly pretends the band is not there. It ranks to the last decimal and draws a hard line, so the abstracts near the line are decided by who happened to review them.</p>
+    <p>The page lets you see that band, measure how wide it is for your own committee, and price the honest alternative: decide the clear cases on merit, and openly draw lots inside the band, as the Swiss National Science Foundation now does for some calls.</p>
+  </div>
+  <div class="analogy">
+    <div><b>Reviewer</b><span>one replicate injection</span></div>
+    <div><b>k reviewers</b><span>mean of k replicates (precision ∝ 1/√k)</span></div>
+    <div><b>Reviewer harshness</b><span>an uncorrected bias per instrument</span></div>
+    <div><b>Acceptance cut-off</b><span>a specification limit, with a guard band around it</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>What you <b>just saw</b></h2>
+  <div class="g3 saw">
+    <div class="card"><div class="v r" id="w1">–</div><p id="w1t">of the abstracts accepted by A would be rejected by an equally good second committee.</p></div>
+    <div class="card"><div class="v i" id="w2">–</div><p id="w2t">is the chance that a rejected abstract is accepted on a re-run.</p></div>
+    <div class="card"><div class="v p" id="w3">–</div><p id="w3t">reviewers per abstract would be needed to bring the flip rate down to 25 %.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Your odds, <b>by merit</b></h2>
+  <p class="sub">The curve is the chance that an abstract of a given true merit gets accepted by one committee. Dots are the 400 abstracts in committee A: accepted ones at the top, rejected ones at the bottom. The shaded zone is where the committee cannot tell accept from reject with 90 % confidence.</p>
+  <div class="g21">
+    <div class="card"><svg class="chart" id="chOdds" role="img" aria-label="Acceptance probability versus true merit"></svg>
+      <div class="legend"><span><i style="background:var(--rose)"></i>chance of acceptance</span><span><i class="dot" style="background:var(--indigo)"></i>one abstract</span><span><i style="background:#8a7cf055;height:9px"></i>coin-toss zone (10–90 %)</span></div></div>
+    <div class="card spot"><h3>Read it like a method validation</h3>
+      <p>An ideal committee would draw a vertical step: below the merit cut-off, never accepted; above it, always. Your committee draws a slope. The width of that slope is its decision uncertainty.</p>
+      <div class="out">
+        <div><strong id="o1">–</strong><span>merit width of the coin-toss zone (in merit SD)</span></div>
+        <div><strong id="o2">–</strong><span>chance for an abstract exactly at the cut-off</span></div>
+        <div><strong id="o3">–</strong><span>chance for an abstract in the true top 5 %</span></div>
+        <div><strong id="o4">–</strong><span>chance for a median abstract</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The price <b>of honesty</b></h2>
+  <p class="sub">Accept abstracts that are clearly above the line, reject those clearly below, and draw lots for the remaining places among those inside the guard band. How much merit does that lottery cost compared with a hard rank-and-cut? Each point is a Monte Carlo run of 30 to 120 simulated conferences with your current settings (more when the acceptance rate is low).</p>
+  <div class="g21">
+    <div class="card"><svg class="chart" id="chPrice" role="img" aria-label="Merit captured versus lottery share"></svg>
+      <div class="legend"><span><i style="background:var(--indigo)"></i>partial lottery: merit captured</span><span><i style="background:var(--peach)"></i>rank-and-cut: merit captured</span><span><i style="background:#2f8f6355;height:9px"></i>low-cost zone: loss of 2 % or less</span></div></div>
+    <div class="card"><h3>Guard band</h3>
+      <div class="lbl">Lottery when P(merit above the funding line) is between <b id="gbOut">40–60 %</b></div>
+      <input type="range" id="gb" min="0" max="0.3" step="0.01" value="0.1" aria-label="Guard band half-width">
+      <p class="hint" id="priceTxt">Computing…</p>
+      <p class="hint">The probability comes from a Bayesian posterior of each abstract's merit given its committee score, the same idea as the expected-rank lottery of Heyard et al. (2022) for the Swiss NSF.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Buying certainty <b>with reviewers</b></h2>
+  <p class="sub">The flip rate falls with more reviewers, but slowly: like replicate injections, precision only improves with √k. Line = analytic model, dots = Monte Carlo with harshness and finite reviewer pools. Click the chart to set the number of reviewers.</p>
+  <div class="g21">
+    <div class="card"><svg class="chart" id="chK" role="img" aria-label="Flip rate versus reviewers per abstract" style="cursor:pointer"></svg>
+      <div class="legend"><span><i style="background:var(--rose)"></i>analytic flip rate</span><span><i class="dot" style="background:var(--indigo)"></i>Monte Carlo (50 conferences)</span><span><i style="background:#0b1f4b55"></i>random-decision baseline</span></div></div>
+    <div class="card spot"><h3>Read your own committee</h3>
+      <p>The inverse question. From numbers you already have in your submission system, estimate how arbitrary your decisions are.</p>
+      <div class="field"><label>Acceptance rate <b id="iPo">30 %</b></label><input type="range" id="iP" min="0.05" max="0.8" step="0.01" value="0.3"></div>
+      <div class="field"><label>Reviewers per submission <b id="iKo">2</b></label><input type="range" id="iK" min="1" max="8" step="1" value="2"></div>
+      <div class="field"><label>Correlation between two reviewers' scores <b id="iRo">0.34</b></label><input type="range" id="iR" min="0.02" max="0.95" step="0.01" value="0.34"></div>
+      <div class="out">
+        <div><strong id="io1">–</strong><span>committee reliability</span></div>
+        <div><strong id="io2">–</strong><span>accepts that a second committee would reject</span></div>
+        <div><strong id="io3">–</strong><span>coin-toss submissions per 100</span></div>
+        <div><strong id="io4">–</strong><span>reviewers needed for a flip rate of 25 %</span></div>
+      </div>
+      <div class="copy"><button class="btn" id="copyBtn">Copy summary</button><span id="copyOut"></span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How it <b>works</b></h2>
+  <div class="g2">
+    <div class="card about">
+      <h3>The model</h3>
+      <div class="eq">merit q ~ N(0, 1);  review s = q + b_reviewer + e,  e ~ N(0, σ²),  b ~ N(0, τ²)</div>
+      <div class="eq">committee score S = mean of k reviews;  R = 1 / (1 + (σ² + τ²)/k)</div>
+      <div class="eq">single-reviewer reliability r = 1/(1+σ²+τ²);  R = k·r / (1 + (k−1)·r)   (Spearman–Brown)</div>
+      <div class="eq">P(both accept) = Φ₂(−t, −t; R),  t = Φ⁻¹(1−p);   flip = 1 − Φ₂/p</div>
+      <div class="eq">P(accept | q) = 1 − Φ((t·√(1+v) − q)/√v),  v = (σ²+τ²)/k</div>
+      <div class="eq">posterior: q | S ~ N(R·S, R·v);   line q_L = R·S_cut;   lottery if P(q &gt; q_L | S) ∈ [½ − h, ½ + h]</div>
+      <ul>
+        <li><b>Two committees</b> share the abstracts but draw fresh reviewers, so their scores are bivariate normal with correlation R. Φ₂ is computed by integrating Plackett's identity numerically.</li>
+        <li><b>Inverse fit:</b> given an observed disagreement rate d at acceptance rate p, R is found by bisection on Φ₂(−t,−t;R) = p − d/2.</li>
+        <li><b>Calibration</b> subtracts each reviewer's shrunken leave-one-out mean score (8 abstracts per reviewer), which removes most of the harshness variance τ².</li>
+        <li><b>Monte Carlo</b> (in a background worker) simulates finite reviewer pools, harshness, calibration and the three decision rules; the hero redraws committee B with fresh reviewers every 3.4 s.</li>
+      </ul>
+    </div>
+    <div class="card about">
+      <h3>Verification (run in Node before publishing)</h3>
+      <ul>
+        <li><span class="okc">✓</span> Φ(1.96) = 0.975002, Φ⁻¹(0.975) = 1.959964 (tables: 0.975002, 1.959964).</li>
+        <li><span class="okc">✓</span> Φ₂ upper orthant at h = 0, ρ = 0.5: 0.333333 (exact ⅓). At h = 0.75, ρ = 0.4: 0.09225 vs brute-force 2 M draws 0.09235.</li>
+        <li><span class="okc">✓</span> Correlation of two 3-reviewer committees, σ = 1.2: Monte Carlo 0.6772 vs Spearman–Brown 0.6757.</li>
+        <li><span class="okc">✓</span> Flip rate, σ = 1.2, k = 3, p = 25 %: simulation 41.2 % vs analytic 41.5 %.</li>
+        <li><span class="okc">✓</span> With harshness τ = 0.8: 43.2 % vs 43.3 % uncalibrated, 38.7 % vs 38.8 % calibrated.</li>
+        <li><span class="okc">✓</span> P(accept | q = 0.8): 0.4882 analytic vs 0.4871 from 400 000 draws.</li>
+        <li><span class="okc">✓</span> NeurIPS fits: 2014 (p 25 %, disagreement 25.9 %) → R = 0.50; 2021 (p 22.7 %, 23.0 %) → R = 0.56. Model rejected-paper flip 14.9 % vs reported 14.9 % (2021).</li>
+      </ul>
+      <h3 style="margin-top:14px">Limitations</h3>
+      <ul>
+        <li>Merit is one-dimensional and normal; real abstracts differ on several axes, and reviewers can disagree about what "merit" is.</li>
+        <li>Reviews are independent given merit; discussion, anchoring and shared biases make committees more correlated than this model and can hide noise rather than remove it.</li>
+        <li>Abstracts on the stage are synthetic. Published values are used only for the presets and checks.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Data and references</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Date</th><th>Source</th><th>Value used</th></tr></thead>
+      <tbody>
+        <tr><td>2010 Dec</td><td>Bornmann, Mutz &amp; Daniel, <i>PLoS ONE</i> 5(12): e14331. Meta-analysis of 48 studies, 19 443 manuscripts</td><td>mean inter-rater ICC 0.34, mean Cohen's κ 0.17 → "Journal reviewers" preset</td></tr>
+        <tr><td>2014 / 2021</td><td>NeurIPS 2014 experiment, 166 papers reviewed twice; Cortes &amp; Lawrence, <a href="https://arxiv.org/abs/2109.09774">arXiv 2109.09774</a></td><td>acceptance 25 %, disagreement 25.9 % (random 37.5 %), 49.5 % of accepts flipped</td></tr>
+        <tr><td>2021 Dec 8</td><td><a href="https://blog.neurips.cc/2021/12/08/the-neurips-2021-consistency-experiment">NeurIPS 2021 consistency experiment</a>, 882 papers duplicated; Beygelzimer et al., <a href="https://arxiv.org/abs/2306.03262">arXiv 2306.03262</a></td><td>acceptance 22.7 %, disagreement 23.0 % (random 35.1 %), 50.6 % of accepts and 14.9 % of rejects flipped</td></tr>
+        <tr><td>2022 Jul</td><td>Heyard, Ott, Salanti &amp; Egger, <i>Statistics and Public Policy</i> 9: 110–121 (<a href="https://arxiv.org/abs/2102.09958">arXiv 2102.09958</a>)</td><td>Bayesian expected rank with credible intervals; lottery among proposals whose interval crosses the funding line</td></tr>
+        <tr><td>2023 Jun 23</td><td>Times Higher Education on GrantInq grant simulator (Univ. Lübeck)</td><td>context: cost and bias trade-offs of funding schemes</td></tr>
+        <tr><td>2012</td><td>JCGM 106:2012, the role of measurement uncertainty in conformity assessment</td><td>guard-band concept borrowed for the lottery zone</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools · Abstracts on this page are synthetic; presets use published aggregate figures</footer>
+</div>
+
+<script id="core-src">
+// Review Lottery — numerical core (shared by page worker and node verification)
+// Model: true merit q ~ N(0,1). Each of k reviewers gives s = q + b_r + e,
+// e ~ N(0, sigma^2) (idiosyncratic noise), b_r ~ N(0, tau^2) (reviewer harshness).
+// Committee score S = mean of k reviews (optionally harshness-calibrated).
+var RL = (function () {
+  function erf(x) { // Abramowitz-Stegun 7.1.26 refined via series/continued fraction for accuracy
+    var s = x < 0 ? -1 : 1; x = Math.abs(x);
+    if (x < 3) { // Taylor series, converges fast for |x|<3
+      var sum = x, term = x, n = 0, x2 = x * x;
+      while (Math.abs(term) > 1e-17 * Math.abs(sum)) { n++; term *= -x2 / n; sum += term / (2 * n + 1); if (n > 200) break; }
+      return s * 2 / Math.sqrt(Math.PI) * sum;
+    }
+    // continued fraction for erfc
+    var t = 0, i; for (i = 60; i >= 1; i--) t = i / 2 / (x + t);
+    return s * (1 - Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + t));
+  }
+  function Phi(x) { return 0.5 * (1 + erf(x / Math.SQRT2)); }
+  function phi(x) { return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
+  function PhiInv(p) { // Acklam + one Newton step
+    if (p <= 0) return -Infinity; if (p >= 1) return Infinity;
+    var a = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.3577518672690, -30.66479806614716, 2.506628277459239],
+      b = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572],
+      c = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783],
+      d = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416], q, r, x;
+    if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    else if (p > 1 - 0.02425) { q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    else { q = p - 0.5; r = q * q; x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+    var e = Phi(x) - p; x = x - e / phi(x); return x;
+  }
+  // P(X>h, Y>h) for standard bivariate normal with correlation rho, via Plackett's identity:
+  // d/drho P = phi2(h,h;rho). Integrate from 0 with 64-pt composite Simpson.
+  function upper2(h, rho) {
+    var base = (1 - Phi(h)) * (1 - Phi(h)); if (rho === 0) return base;
+    var n = 400, H = rho / n, s = 0;
+    for (var i = 0; i <= n; i++) {
+      var r = i * H, w = (i === 0 || i === n) ? 1 : (i % 2 ? 4 : 2);
+      var om = 1 - r * r; if (om < 1e-12) om = 1e-12;
+      s += w * Math.exp(-h * h / (1 + r)) / (2 * Math.PI * Math.sqrt(om));
+    }
+    return base + s * H / 3;
+  }
+  function reliability(sigma, tau, k) { return 1 / (1 + (sigma * sigma + tau * tau) / k); }
+  function singleR(sigma, tau) { return 1 / (1 + sigma * sigma + tau * tau); }
+  function spearmanBrown(r1, k) { return k * r1 / (1 + (k - 1) * r1); }
+  // Two independent committees (fresh reviewers) of the same reliability R, top fraction p accepted.
+  function twoCommittees(p, R) {
+    var t = PhiInv(1 - p), both = upper2(t, R);
+    return { both: both, flip: 1 - both / p, disagree: 2 * (p - both), rejFlip: (p - both) / (1 - p), randomDisagree: 2 * p * (1 - p) };
+  }
+  function fitR(p, disagree) { // inverse: reliability implied by an observed disagreement rate
+    var target = p - disagree / 2, lo = 0, hi = 0.9999;
+    if (target <= p * p) return 0;
+    for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (upper2(PhiInv(1 - p), m) < target) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  // Probability a paper with merit q is accepted (top p) by a committee with noise var v=(sigma^2+tau^2)/k
+  function pAccept(q, p, v) { var tS = PhiInv(1 - p) * Math.sqrt(1 + v); return 1 - Phi((tS - q) / Math.sqrt(v)); }
+  function reviewersFor(p, flipTarget, r1) { // smallest k reaching flip <= target
+    for (var k = 1; k <= 60; k++) { if (twoCommittees(p, spearmanBrown(r1, k)).flip <= flipTarget) return k; } return Infinity;
+  }
+  // --- Monte Carlo ---
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  function gauss(u) { var a = 1 - u(), b = u(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b); }
+  // Run one committee on given merits. Returns scores S and posterior P(q > qStar | S).
+  function committee(q, o, u) {
+    var N = q.length, k = o.k, M = Math.max(k + 1, Math.round(N * k / (o.load || 8))); // reviewer pool, each ~load papers
+    var bias = new Float64Array(M), sum = new Float64Array(M), cnt = new Float64Array(M), i, j;
+    for (j = 0; j < M; j++) bias[j] = o.tau * gauss(u);
+    var who = new Int32Array(N * k), raw = new Float64Array(N * k);
+    for (i = 0; i < N; i++) {
+      for (j = 0; j < k; j++) {
+        var r; do { r = (u() * M) | 0; var dup = false; for (var m = 0; m < j; m++) if (who[i * k + m] === r) dup = true; } while (dup);
+        who[i * k + j] = r; var s = q[i] + bias[r] + o.sigma * gauss(u); raw[i * k + j] = s; sum[r] += s; cnt[r]++;
+      }
+    }
+    var S = new Float64Array(N);
+    for (i = 0; i < N; i++) {
+      var acc = 0;
+      for (j = 0; j < k; j++) {
+        var rr = who[i * k + j], s2 = raw[i * k + j];
+        if (o.calibrate) { // subtract reviewer's shrunken mean offset (leave-one-out)
+          var n = cnt[rr] - 1, mean = n > 0 ? (sum[rr] - s2) / n : 0;
+          var vb = o.tau * o.tau, shrink = n > 0 ? vb / (vb + (1 + o.sigma * o.sigma) / n) : 0;
+          s2 -= shrink * mean;
+        }
+        acc += s2;
+      }
+      S[i] = acc / k;
+    }
+    return S;
+  }
+  function vEff(o) { // effective per-committee noise variance; calibration leaves residual harshness var tau^2(1-shrink)
+    var vb = o.tau * o.tau, n = (o.load || 8) - 1, V = 1 + o.sigma * o.sigma, res = vb;
+    if (o.calibrate && vb > 0) res = vb * (1 - vb / (vb + V / n));
+    return (o.sigma * o.sigma + res) / o.k;
+  }
+  function decide(S, o, u) { // policies: 'rank' | 'partial' | 'fundable'
+    var N = S.length, slots = Math.round(o.p * N), i;
+    var v = o.vEff, R = 1 / (1 + v), sdPost = Math.sqrt(R * v);
+    var idx = Array.from({ length: N }, function (_, i) { return i; }).sort(function (a, b) { return S[b] - S[a]; });
+    // funding line = posterior mean merit at the last fundable rank (as in Heyard et al. 2022)
+    var qLine = R * (S[idx[slots - 1]] + S[idx[Math.min(slots, N - 1)]]) / 2;
+    var post = new Float64Array(N); for (i = 0; i < N; i++) post[i] = Phi((R * S[i] - qLine) / sdPost);
+    var acc = new Uint8Array(N), band = new Uint8Array(N);
+    if (o.policy === 'rank') { for (i = 0; i < slots; i++) acc[idx[i]] = 1; }
+    else {
+      var hi = o.policy === 'partial' ? o.bandHi : 2, lo = o.bandLo; // fundable-pool: everyone above lo enters draw
+      var sure = [], pool = [];
+      for (i = 0; i < N; i++) { var j = idx[i]; if (post[j] >= hi) sure.push(j); else if (post[j] >= lo) pool.push(j); }
+      var take = Math.min(sure.length, slots); for (i = 0; i < take; i++) acc[sure[i]] = 1;
+      var left = slots - take;
+      if (left > 0 && pool.length) {
+        if (left >= pool.length) { pool.forEach(function (j) { acc[j] = 1; }); left -= pool.length; }
+        else { for (i = pool.length - 1; i > 0; i--) { var r = (u() * (i + 1)) | 0, t = pool[i]; pool[i] = pool[r]; pool[r] = t; } for (i = 0; i < left; i++) acc[pool[i]] = 1; left = 0; }
+        pool.forEach(function (j) { band[j] = 1; });
+      }
+      if (left > 0) { for (i = 0; i < N && left > 0; i++) if (!acc[idx[i]]) { acc[idx[i]] = 1; left--; } }
+    }
+    return { acc: acc, post: post, band: band };
+  }
+  function simulate(o) { // full replication: two independent committees, metrics averaged over reps
+    var u = rng(o.seed || 7), reps = o.reps || 40, N = o.N || 400, m = { flip: 0, meanQ: 0, recall: 0, bandFrac: 0, oracleQ: 0 };
+    o.vEff = vEff(o);
+    for (var r = 0; r < reps; r++) {
+      var q = new Float64Array(N), i; for (i = 0; i < N; i++) q[i] = gauss(u);
+      var A = decide(committee(q, o, u), o, u), B = decide(committee(q, o, u), o, u);
+      var slots = Math.round(o.p * N), sorted = Array.from(q).sort(function (a, b) { return b - a; }), cut = sorted[slots - 1];
+      var nA = 0, both = 0, sq = 0, top = 0, bf = 0, oq = 0;
+      for (i = 0; i < N; i++) { if (A.acc[i]) { nA++; sq += q[i]; if (B.acc[i]) both++; if (q[i] >= cut) top++; } if (A.band[i]) bf++; }
+      for (i = 0; i < slots; i++) oq += sorted[i];
+      m.flip += 1 - both / nA; m.meanQ += sq / nA; m.recall += top / slots; m.bandFrac += bf / N; m.oracleQ += oq / slots;
+    }
+    for (var key in m) m[key] /= reps; return m;
+  }
+  return { erf: erf, Phi: Phi, PhiInv: PhiInv, upper2: upper2, reliability: reliability, singleR: singleR, spearmanBrown: spearmanBrown,
+    twoCommittees: twoCommittees, fitR: fitR, pAccept: pAccept, reviewersFor: reviewersFor, rng: rng, gauss: gauss, vEff: vEff, committee: committee, decide: decide, simulate: simulate };
+})();
+if (typeof module !== 'undefined') module.exports = RL;
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=400;
+const P={k:4,sigma:1.71,tau:0.5,cal:false,p:0.227,guard:0.1};
+const fmtP=x=>(100*x).toFixed(x<0.1?1:0)+' %';
+
+/* ---------- worker ---------- */
+const wsrc=$('core-src').textContent+`
+self.onmessage=function(ev){var m=ev.data,o=m.o,REPS=Math.min(120,Math.round(30*Math.max(1,0.2/o.p)));
+ if(m.type==='price'){var hs=[0,0.03,0.06,0.09,0.12,0.15,0.18,0.21,0.24,0.27,0.3],out=[];
+  var base=RL.simulate(Object.assign({},o,{policy:'rank',reps:REPS,N:400,seed:17}));
+  for(var i=0;i<hs.length;i++){var r=hs[i]===0?base:RL.simulate(Object.assign({},o,{policy:'partial',bandLo:0.5-hs[i],bandHi:0.5+hs[i],reps:REPS,N:400,seed:17}));
+   out.push({h:hs[i],band:r.bandFrac,cap:r.meanQ/r.oracleQ,flip:r.flip});}
+  self.postMessage({type:'price',id:m.id,base:{cap:base.meanQ/base.oracleQ,flip:base.flip},pts:out});}
+ if(m.type==='k'){var ks=[1,2,3,4,6,8,10,12],pts=[];
+  for(var j=0;j<ks.length;j++){var r2=RL.simulate(Object.assign({},o,{k:ks[j],policy:'rank',reps:50,N:400,seed:29}));pts.push({k:ks[j],flip:r2.flip});}
+  self.postMessage({type:'k',id:m.id,pts:pts});}
+};`;
+let worker=null;
+try{worker=new Worker(URL.createObjectURL(new Blob([wsrc],{type:'text/javascript'})));}catch(e){worker=null;}
+let reqId=0;
+function askWorker(){
+  reqId++;const o={sigma:P.sigma,tau:P.tau,k:P.k,p:P.p,calibrate:P.cal,load:8};
+  if(worker){worker.postMessage({type:'price',id:reqId,o});worker.postMessage({type:'k',id:reqId,o});}
+  else{ // fallback on main thread, fewer reps
+    setTimeout(()=>{const hs=[0,0.06,0.12,0.18,0.24,0.3];const base=RL.simulate(Object.assign({},o,{policy:'rank',reps:8,N:400,seed:17}));
+      onPrice({id:reqId,base:{cap:base.meanQ/base.oracleQ,flip:base.flip},pts:hs.map(h=>{const r=h?RL.simulate(Object.assign({},o,{policy:'partial',bandLo:.5-h,bandHi:.5+h,reps:8,N:400,seed:17})):base;return{h,band:r.bandFrac,cap:r.meanQ/r.oracleQ,flip:r.flip};})});},30);}
+}
+if(worker)worker.onmessage=ev=>{const m=ev.data;if(m.id!==reqId)return;if(m.type==='price')onPrice(m);else onK(m);};
+
+/* ---------- model state ---------- */
+let rand=RL.rng(20261201);
+const q=new Float64Array(N);for(let i=0;i<N;i++)q[i]=RL.gauss(rand);
+const meritRank=new Float64Array(N);{const idx=[...Array(N).keys()].sort((a,b)=>q[a]-q[b]);idx.forEach((j,r)=>meritRank[j]=r/(N-1));}
+let SA,SB,accA,accB,cutA,cutB,sdS=1,vEff=1,Rel=0.5;
+const dots=[];for(let i=0;i<N;i++)dots.push({x:0,y:0,ox:0,oy:0,tx:0,ty:0,t:1,ph:Math.random()*6.28,sz:1.7+Math.random()*1.2});
+let flips=[],runs=0;
+const opt=()=>({k:P.k,sigma:P.sigma,tau:P.tau,calibrate:P.cal,load:8});
+function decideTop(S){const idx=[...S.keys()].sort((a,b)=>S[b]-S[a]);const n=Math.round(P.p*N);const acc=new Uint8Array(N);for(let i=0;i<n;i++)acc[idx[i]]=1;const cut=(S[idx[n-1]]+S[idx[Math.min(n,N-1)]])/2;return{acc,cut};}
+function model(){vEff=RL.vEff(opt());Rel=1/(1+vEff);sdS=Math.sqrt(1+vEff);}
+function runA(){SA=RL.committee(q,opt(),rand);}
+function runB(){SB=RL.committee(q,opt(),rand);}
+function decideAll(countRun){
+  const a=decideTop(SA),b=decideTop(SB);accA=a.acc;accB=b.acc;cutA=a.cut;cutB=b.cut;
+  let nA=0,both=0;for(let i=0;i<N;i++){if(accA[i]){nA++;if(accB[i])both++;}}
+  const f=1-both/nA;if(countRun){flips.push(f);if(flips.length>40)flips.shift();runs++;}
+  return f;
+}
+function setTargets(animate){
+  for(let i=0;i<N;i++){const d=dots[i];d.tx=SA[i]/sdS;d.ty=SB[i]/sdS;if(animate&&!reduce){d.ox=d.x;d.oy=d.y;d.t=0;}else{d.x=d.tx;d.y=d.ty;d.ox=d.x;d.oy=d.y;d.t=1;}}
+}
+let lastFlip=0;
+function fullRefresh(){model();runA();runB();flips=[];runs=0;lastFlip=decideAll(true);setTargets(true);updatePanel(true);drawOdds();drawK();askWorkerDebounced();updateInverseFromMain();}
+function redrawB(){runB();lastFlip=decideAll(true);setTargets(true);updatePanel(false);}
+function recut(){lastFlip=decideAll(false);flips=[lastFlip];updatePanel(false);drawOdds();drawK();askWorkerDebounced();}
+
+/* ---------- count-up ---------- */
+const tweens={};
+function countTo(el,val,fmt,dur=700){const key=el.id;const from=tweens[key]?tweens[key].cur:val*0;const t0=performance.now();const tok={};tweens[key]={cur:from,tok};
+  const step=now=>{if(tweens[key].tok!==tok)return;const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);const c=from+(val-from)*e;tweens[key].cur=c;el.textContent=fmt(c);if(t<1)requestAnimationFrame(step);};
+  if(reduce){tweens[key].cur=val;el.textContent=fmt(val);}else requestAnimationFrame(step);}
+
+function updatePanel(){
+  const mean=flips.reduce((a,b)=>a+b,0)/flips.length;
+  const an=RL.twoCommittees(P.p,Rel);
+  countTo($('vFlip'),100*mean,v=>v.toFixed(0)+' %');
+  $('vText').textContent=`This draw: ${(100*lastFlip).toFixed(0)} %. Model expectation ${(100*an.flip).toFixed(1)} %. A coin-flipping committee would give ${(100*(1-P.p)).toFixed(0)} %.`;
+  countTo($('sR'),Rel,v=>v.toFixed(2));
+  // true top set missed by A
+  const slots=Math.round(P.p*N);const tidx=[...q.keys()].sort((a,b)=>q[b]-q[a]);let miss=0;for(let i=0;i<slots;i++)if(!accA[tidx[i]])miss++;
+  countTo($('sMiss'),100*miss/slots,v=>v.toFixed(0)+' %');
+  let luck=0;for(let i=0;i<N;i++){const pa=RL.pAccept(q[i],P.p,vEff);if(pa>0.1&&pa<0.9)luck++;}
+  countTo($('sLuck'),luck,v=>Math.round(v)+' / '+N);
+  $('sRuns').textContent=runs;$('sRuns2').textContent=`running mean over the last ${flips.length} committee${flips.length>1?'s':''}`;
+  // what you saw
+  countTo($('w1'),100*an.flip,v=>v.toFixed(0)+' %');
+  countTo($('w2'),100*an.rejFlip,v=>v.toFixed(0)+' %');
+  const r1=RL.singleR(P.sigma,P.cal?Math.sqrt(Math.max(0,vEff*P.k-P.sigma*P.sigma)):P.tau);
+  const kn=RL.reviewersFor(P.p,0.25,r1);$('w3').textContent=isFinite(kn)?kn:'> 60';
+  $('w3t').textContent=`reviewers per abstract would be needed to bring the flip rate down to 25 % (you use ${P.k}; that is ${isFinite(kn)?(kn*N).toLocaleString('en'):'—'} reviews for 400 abstracts).`;
+  $('w2t').textContent=`is the chance that a rejected abstract is accepted on a re-run. Random decisions would give ${(100*P.p).toFixed(0)} %.`;
+}
+
+/* ---------- hero canvas ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,dpr=1;
+const pad={l:44,r:18,t:22,b:44};const R0=3.1;let axY=0;
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;pad.b=W<620?70:44;pad.l=W<620?34:44;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0);}
+const X=v=>pad.l+(v+R0)/(2*R0)*(W-pad.l-pad.r), Y=v=>H-pad.b-(v+R0)/(2*R0)*(H-pad.t-pad.b);
+const Xi=px=>(px-pad.l)/(W-pad.l-pad.r)*2*R0-R0, Yi=py=>(H-pad.b-py)/(H-pad.t-pad.b)*2*R0-R0;
+let showMerit=false,showBand=false,auto=true,pinned=-1,hover=-1,drag=null,lastRedraw=performance.now(),firstMove=true;
+function meritColor(t){ // indigo -> lavender -> rose -> gold
+  const st=[[61,74,160],[138,124,240],[224,82,126],[255,207,122]];const s=Math.min(2.999,t*3),i=Math.floor(s),f=s-i;const a=st[i],b=st[i+1];
+  return `rgb(${a[0]+(b[0]-a[0])*f|0},${a[1]+(b[1]-a[1])*f|0},${a[2]+(b[2]-a[2])*f|0})`;}
+function bandEdges(){ // committee-score values where posterior P(q>q*) = 0.5 ± h, standardised
+  const sd=Math.sqrt(Rel*vEff),h=P.guard;
+  const s=P0=>(cutA+sd*RL.PhiInv(P0)/Rel)/sdS;return[s(Math.max(0.001,0.5-h)),s(Math.min(0.999,0.5+h))];}
+function frame(now){
+  if(auto&&!drag&&now-lastRedraw>3400){lastRedraw=now;redrawB();}
+  cx.clearRect(0,0,W,H);
+  // grid
+  cx.strokeStyle='#ffffff10';cx.lineWidth=1;cx.font='11px Inter,Arial,sans-serif';cx.fillStyle='#c9d3f5aa';
+  for(let v=-3;v<=3;v++){cx.beginPath();cx.moveTo(X(v),Y(-R0));cx.lineTo(X(v),Y(R0));cx.moveTo(X(-R0),Y(v));cx.lineTo(X(R0),Y(v));cx.stroke();}
+  cx.textAlign='center';cx.fillText('Committee A score  →',X(0),H-pad.b+30);
+  cx.save();cx.translate(pad.l-22,Y(0));cx.rotate(-Math.PI/2);cx.fillText('Committee B score  →',0,0);cx.restore();
+  const xa=X(cutA/sdS),yb=Y(cutB/sdS);
+  // quadrant washes
+  const g=cx.createRadialGradient(X(R0),Y(R0),10,X(R0),Y(R0),Math.max(W,H)*.6);g.addColorStop(0,'#ffcf7a2a');g.addColorStop(1,'#ffcf7a00');
+  cx.fillStyle=g;cx.fillRect(xa,Y(R0),X(R0)-xa,yb-Y(R0));
+  cx.fillStyle='#ff6f9c14';cx.fillRect(xa,yb,X(R0)-xa,Y(-R0)-yb);
+  cx.fillStyle='#a99bff14';cx.fillRect(X(-R0),Y(R0),xa-X(-R0),yb-Y(R0));
+  if(showBand){const [lo,hi]=bandEdges();cx.fillStyle='#8a7cf033';cx.fillRect(X(lo),Y(R0),X(hi)-X(lo),Y(-R0)-Y(R0));cx.fillRect(X(-R0),Y(hi),X(R0)-X(-R0),Y(lo)-Y(hi));
+    cx.fillStyle='#d9d2ffcc';cx.textAlign='center';cx.fillText('guard band',(X(lo)+X(hi))/2,Y(-R0)-26);}
+  // cut lines
+  cx.setLineDash([6,6]);cx.lineWidth=1.5;cx.strokeStyle=drag==='x'?'#fff':'#ffc9dacc';cx.beginPath();cx.moveTo(xa,Y(-R0));cx.lineTo(xa,Y(R0));cx.stroke();
+  cx.strokeStyle=drag==='y'?'#fff':'#ffc9dacc';cx.beginPath();cx.moveTo(X(-R0),yb);cx.lineTo(X(R0),yb);cx.stroke();cx.setLineDash([]);
+  // handles
+  for(const [hx,hy] of [[xa,Y(-R0)+0],[X(-R0),yb]]){cx.fillStyle='#fff';cx.beginPath();cx.arc(hx,hy,6,0,7);cx.fill();cx.strokeStyle='#e0527e';cx.lineWidth=2;cx.stroke();}
+  // quadrant labels
+  cx.font='600 12px Inter,Arial,sans-serif';cx.textAlign='right';
+  cx.fillStyle='#ffcf7a';cx.fillText('accepted twice',X(R0)-8,Y(R0)+16);
+  cx.fillStyle='#ff8fb1';cx.fillText('A accepts, B rejects',X(R0)-8,Y(-R0)-10);
+  cx.textAlign='left';cx.fillStyle='#b9adff';cx.fillText('B accepts, A rejects',X(-R0)+8,Y(R0)+16);
+  cx.fillStyle='#c9d3f580';cx.fillText('rejected twice',X(-R0)+8,Y(-R0)-10);
+  // dots
+  for(let i=0;i<N;i++){const d=dots[i];
+    if(d.t<1){d.t=Math.min(1,d.t+0.016);const e=d.t<.5?4*d.t*d.t*d.t:1-Math.pow(-2*d.t+2,3)/2;d.x=d.ox+(d.tx-d.ox)*e;d.y=d.oy+(d.ty-d.oy)*e;}
+    const px=X(Math.max(-R0,Math.min(R0,d.x))),py=Y(Math.max(-R0,Math.min(R0,d.y)));
+    let col,al;
+    if(showMerit){col=meritColor(meritRank[i]);al=0.95;}
+    else if(accA[i]&&accB[i]){col='#ffcf7a';al=1;}else if(accA[i]){col='#ff6f9c';al=1;}else if(accB[i]){col='#a99bff';al=1;}else{col='#c9d3f5';al=0.38;}
+    // trail
+    if(d.t<1){const ax=X(Math.max(-R0,Math.min(R0,d.ox))),ay=Y(Math.max(-R0,Math.min(R0,d.oy)));const tg=cx.createLinearGradient(ax,ay,px,py);
+      tg.addColorStop(0,'rgba(255,255,255,0)');tg.addColorStop(1,col);cx.strokeStyle=tg;cx.globalAlpha=al*0.55*(1-d.t*0.6);cx.lineWidth=1.2;cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(px,py);cx.stroke();}
+    const tw=reduce?1:1+0.18*Math.sin(now/600+d.ph);
+    cx.globalAlpha=al;cx.fillStyle=col;
+    if(al===1&&!showMerit){cx.shadowColor=col;cx.shadowBlur=8;}
+    cx.beginPath();cx.arc(px,py,d.sz*tw,0,7);cx.fill();cx.shadowBlur=0;cx.globalAlpha=1;
+  }
+  // pinned halo
+  const focus=pinned>=0?pinned:hover;
+  if(focus>=0){const d=dots[focus],px=X(Math.max(-R0,Math.min(R0,d.x))),py=Y(Math.max(-R0,Math.min(R0,d.y)));const pa=RL.pAccept(q[focus],P.p,vEff);
+    const nT=48,on=Math.round(nT*pa),rr=16;
+    for(let j=0;j<nT;j++){const a=-Math.PI/2+j/nT*Math.PI*2;cx.strokeStyle=j<on?'#ffcf7a':'#ffffff33';cx.lineWidth=2;cx.beginPath();cx.moveTo(px+Math.cos(a)*rr,py+Math.sin(a)*rr);cx.lineTo(px+Math.cos(a)*(rr+6),py+Math.sin(a)*(rr+6));cx.stroke();}
+    cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(px,py,7,0,7);cx.stroke();
+    placeTip(focus,px,py,pa);
+  } else $('tip').style.opacity=0;
+  requestAnimationFrame(frame);
+}
+function placeTip(i,px,py,pa){const t=$('tip');const top=Math.round((1-meritRank[i])*100);
+  t.innerHTML=`Abstract #${i+1} · true merit: <b>top ${Math.max(1,top)} %</b><br>A: ${accA[i]?'accepted':'rejected'} · B: ${accB[i]?'accepted':'rejected'}<br>Accepted by <b>${Math.round(pa*100)} of 100</b> parallel committees`;
+  t.style.opacity=1;const w=t.offsetWidth,h=t.offsetHeight;let lx=px+22,ly=py-h-10;if(lx+w>W-8)lx=px-w-22;if(ly<8)ly=py+22;t.style.left=lx+'px';t.style.top=ly+'px';}
+function nearest(mx,my){let b=-1,bd=196;for(let i=0;i<N;i++){const d=dots[i];const dx=X(d.x)-mx,dy=Y(d.y)-my,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;b=i;}}return b;}
+function setPFrom(axis,val){const S=axis==='x'?SA:SB;const s=val*sdS;let c=0;for(let i=0;i<N;i++)if(S[i]>s)c++;P.p=Math.max(0.03,Math.min(0.8,c/N));$('pr').value=P.p;$('pOut').textContent=(100*P.p).toFixed(1)+' %';recut();}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const dx=Math.abs(mx-X(cutA/sdS)),dy=Math.abs(my-Y(cutB/sdS));
+  if(Math.min(dx,dy)<16){drag=dx<dy?'x':'y';cv.setPointerCapture(e.pointerId);hideHint();return;}
+  const n=nearest(mx,my);pinned=(n===pinned)?-1:n;hideHint();});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  if(drag){setPFrom(drag,drag==='x'?Xi(mx):Yi(my));return;}
+  if(e.pointerType==='mouse'){hover=nearest(mx,my);const dx=Math.abs(mx-X(cutA/sdS)),dy=Math.abs(my-Y(cutB/sdS));cv.style.cursor=Math.min(dx,dy)<16?(dx<dy?'ew-resize':'ns-resize'):(hover>=0?'pointer':'crosshair');}});
+cv.addEventListener('pointerup',()=>{drag=null;});cv.addEventListener('pointerleave',()=>{hover=-1;});
+function hideHint(){$('hint').style.opacity=0;}
+
+/* ---------- controls ---------- */
+function syncControls(){$('k').value=P.k;$('kOut').textContent=P.k;$('load').textContent=(P.k*N).toLocaleString('en');
+  $('sig').value=P.sigma;$('sOut').textContent=P.sigma.toFixed(2);$('r1Out').textContent=RL.singleR(P.sigma,P.tau).toFixed(2);
+  $('tau').value=P.tau;$('tOut').textContent=P.tau.toFixed(2);$('cal').classList.toggle('on',P.cal);$('cal').setAttribute('aria-pressed',P.cal);
+  $('pr').value=P.p;$('pOut').textContent=(100*P.p).toFixed(1)+' %';}
+let fr=null;const deb=(fn,ms)=>{let t;return()=>{clearTimeout(t);t=setTimeout(fn,ms);};};
+const refreshDeb=deb(fullRefresh,120);const askWorkerDebounced=deb(askWorker,250);
+$('k').oninput=e=>{P.k=+e.target.value;syncControls();clearPreset();refreshDeb();};
+$('sig').oninput=e=>{P.sigma=+e.target.value;syncControls();clearPreset();refreshDeb();};
+$('tau').oninput=e=>{P.tau=+e.target.value;syncControls();clearPreset();refreshDeb();};
+$('cal').onclick=()=>{P.cal=!P.cal;syncControls();refreshDeb();};
+$('pr').oninput=e=>{P.p=+e.target.value;syncControls();clearPreset();recut();};
+$('tAuto').onclick=()=>{auto=!auto;$('tAuto').classList.toggle('on',auto);$('tAuto').setAttribute('aria-pressed',auto);lastRedraw=performance.now();};
+$('tNew').onclick=()=>{lastRedraw=performance.now();redrawB();};
+$('tMerit').onclick=()=>{showMerit=!showMerit;$('tMerit').classList.toggle('on',showMerit);$('tMerit').setAttribute('aria-pressed',showMerit);
+  $('key').innerHTML=showMerit?'<span><i style="background:rgb(61,74,160)"></i>lowest true merit</span><span><i style="background:#e0527e"></i>high</span><span><i style="background:#ffcf7a"></i>highest true merit</span>':'<span><i style="background:var(--gold)"></i>accepted by both</span><span><i style="background:#ff6f9c"></i>A only</span><span><i style="background:#a99bff"></i>B only</span><span><i style="background:#c9d3f566"></i>rejected by both</span>';};
+$('tBand').onclick=()=>{showBand=!showBand;$('tBand').classList.toggle('on',showBand);$('tBand').setAttribute('aria-pressed',showBand);};
+$('gb').oninput=e=>{P.guard=+e.target.value;$('gbOut').textContent=`${Math.round(100*(.5-P.guard))}–${Math.round(100*(.5+P.guard))} %`;drawPrice();};
+
+// presets: sigma chosen so that the committee reliability matches the published figure
+function sigFor(R,k,tau){return Math.sqrt(Math.max(0.04,k*(1/R-1)-tau*tau));}
+const R14=RL.fitR(0.25,0.259),R21=RL.fitR(0.227,0.230),rJ=0.34;
+const PRESETS=[
+ {name:'NeurIPS 2021',set:()=>({k:4,tau:0.5,sigma:sigFor(R21,4,0.5),p:0.227,cal:false}),note:`Reliability R = ${R21.toFixed(2)}, fitted to the 2021 duplicate-review experiment (22.7 % acceptance, 23.0 % disagreement). Four reviewers assumed.`},
+ {name:'NeurIPS 2014',set:()=>({k:3,tau:0.5,sigma:sigFor(R14,3,0.5),p:0.25,cal:false}),note:`Reliability R = ${R14.toFixed(2)}, fitted to the 2014 experiment (25 % acceptance, 25.9 % disagreement). Three reviewers assumed.`},
+ {name:'Journal reviewers, ICC 0.34',set:()=>({k:2,tau:0.4,sigma:Math.sqrt(1/rJ-1-0.16),p:0.3,cal:false}),note:'Single-reviewer reliability 0.34 from the Bornmann et al. (2010) meta-analysis, two reviewers, 30 % acceptance.'},
+ {name:'Elite: top 5 %',set:()=>({k:4,tau:0.5,sigma:sigFor(R21,4,0.5),p:0.05,cal:false}),note:'Same committee as NeurIPS 2021, but only 5 % get an oral slot. Being more selective makes the decision more arbitrary, as the 2021 organisers also found.'},
+ {name:'Ten reviewers',set:()=>({k:10,tau:0.5,sigma:sigFor(R21,4,0.5),p:0.227,cal:false}),note:'NeurIPS-grade reviewers, but ten of them per paper: 2.5× the workload. Count how many flips remain.'},
+ {name:'Harsh vs lenient, calibrated',set:()=>({k:3,tau:1.2,sigma:1.0,p:0.25,cal:true}),note:'Reviewers differ a lot in harshness (τ = 1.2). Toggle calibration to see how much of the noise is just harsh and lenient people.'},
+];
+let presetIdx=0;
+function clearPreset(){presetIdx=-1;[...$('presets').children].forEach(b=>b.classList.remove('on'));$('presetNote').textContent='Custom settings.';}
+PRESETS.forEach((pr,i)=>{const b=document.createElement('button');b.className='pill'+(i===0?' on':'');b.textContent=pr.name;b.onclick=()=>applyPreset(i);$('presets').appendChild(b);});
+function applyPreset(i){presetIdx=i;Object.assign(P,PRESETS[i].set());[...$('presets').children].forEach((b,j)=>b.classList.toggle('on',j===i));$('presetNote').textContent=PRESETS[i].note;syncControls();fullRefresh();}
+
+/* ---------- SVG helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function frameSvg(svg){svg.innerHTML='';const r=svg.getBoundingClientRect();const w=Math.max(260,r.width),h=r.height||320;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return{w,h};}
+function axes(svg,w,h,m,xs,ys,xt,yt,xlab,ylab){const g=el('g',{class:'axis'},svg);
+  xt.forEach(v=>{el('line',{x1:xs(v),x2:xs(v),y1:m.t,y2:h-m.b},g);const t=el('text',{x:xs(v),y:h-m.b+16,'text-anchor':'middle'},g);t.textContent=v.label||v;});
+  yt.forEach(v=>{el('line',{x1:m.l,x2:w-m.r,y1:ys(v),y2:ys(v)},g);const t=el('text',{x:m.l-6,y:ys(v)+4,'text-anchor':'end'},g);t.textContent=v;});
+  const a=el('text',{x:(m.l+w-m.r)/2,y:h-4,'text-anchor':'middle'},g);a.textContent=xlab;
+  const b=el('text',{x:12,y:(m.t+h-m.b)/2,'text-anchor':'middle',transform:`rotate(-90 12 ${(m.t+h-m.b)/2})`},g);b.textContent=ylab;}
+function animPath(p){if(reduce)return;const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)';p.style.strokeDashoffset=0;}
+
+/* ---------- odds chart ---------- */
+function drawOdds(){const svg=$('chOdds');const {w,h}=frameSvg(svg);const m={l:44,r:14,t:16,b:40};
+  const xs=v=>m.l+(v+3)/6*(w-m.l-m.r),ys=v=>m.t+(1-v)*(h-m.t-m.b);
+  // coin-toss zone
+  let lo=null,hi=null;for(let v=-3;v<=3;v+=0.005){const pa=RL.pAccept(v,P.p,vEff);if(lo===null&&pa>0.1)lo=v;if(hi===null&&pa>=0.9)hi=v;}
+  if(hi===null)hi=3;el('rect',{x:xs(lo),y:m.t,width:Math.max(0,xs(hi)-xs(lo)),height:h-m.t-m.b,fill:'#8a7cf026',rx:6},svg);
+  axes(svg,w,h,m,xs,ys,[-3,-2,-1,0,1,2,3],[0,.25,.5,.75,1],'true merit (SD from the mean)','P(accepted)');
+  const qs=RL.PhiInv(1-P.p);el('line',{x1:xs(qs),x2:xs(qs),y1:m.t,y2:h-m.b,stroke:'#0b1f4b',"stroke-dasharray":'4 4','stroke-width':1},svg);
+  const tl=el('text',{x:xs(qs)-6,y:ys(0.62),fill:'#0b1f4b','font-size':11,'text-anchor':'end'},svg);tl.textContent='merit cut-off';
+  // ideal step
+  el('path',{d:`M${xs(-3)},${ys(0)}L${xs(qs)},${ys(0)}L${xs(qs)},${ys(1)}L${xs(3)},${ys(1)}`,fill:'none',stroke:'#0b1f4b33','stroke-width':1.5},svg);
+  // dots
+  const g=el('g',{},svg);for(let i=0;i<N;i++){if(q[i]<-3||q[i]>3)continue;const jy=(Math.sin(i*12.9898)*43758.5453%1+1)%1;const yy=accA[i]?ys(1)+4+jy*14:ys(0)-4-jy*14;
+    el('circle',{cx:xs(q[i]),cy:yy,r:2.3,fill:accA[i]?'#e0527e':'#5b5bd6','fill-opacity':.55},g);}
+  let d='';for(let v=-3;v<=3.0001;v+=0.02){d+=(d?'L':'M')+xs(v).toFixed(1)+','+ys(RL.pAccept(v,P.p,vEff)).toFixed(1);}
+  const p=el('path',{d,fill:'none',stroke:'#e0527e','stroke-width':3,'stroke-linecap':'round'},svg);animPath(p);
+  countTo($('o1'),hi-lo,v=>v.toFixed(2));countTo($('o2'),100*RL.pAccept(qs,P.p,vEff),v=>v.toFixed(0)+' %');
+  countTo($('o3'),100*RL.pAccept(RL.PhiInv(0.975),P.p,vEff),v=>v.toFixed(0)+' %');countTo($('o4'),100*RL.pAccept(0,P.p,vEff),v=>v.toFixed(v<1?1:0)+' %');
+}
+
+/* ---------- price chart ---------- */
+let priceData=null;
+function onPrice(m){priceData=m;drawPrice(true);}
+function drawPrice(anim){const svg=$('chPrice');const {w,h}=frameSvg(svg);const m={l:48,r:14,t:16,b:40};
+  if(!priceData){const t=el('text',{x:w/2,y:h/2,'text-anchor':'middle',fill:'#42537e'},svg);t.textContent='Simulating conferences…';return;}
+  const pts=priceData.pts,base=priceData.base;const xmax=Math.max(0.05,Math.ceil(Math.max(...pts.map(p=>p.band))*20)/20);
+  const caps=pts.map(p=>p.cap);const ymin=Math.max(0,Math.floor((Math.min(...caps,base.cap)-0.04)*20)/20),ymax=Math.min(1,Math.ceil((Math.max(...caps,base.cap)+0.02)*20)/20);
+  const xs=v=>m.l+v/xmax*(w-m.l-m.r),ys=v=>m.t+(ymax-v)/(ymax-ymin)*(h-m.t-m.b);
+  // free zone: band share where loss < 1%
+  let free=0;for(const p of pts){if(p.cap>=base.cap*0.98)free=Math.max(free,p.band);else break;}
+  el('rect',{x:xs(0),y:m.t,width:xs(free)-xs(0),height:h-m.t-m.b,fill:'#2f8f6322',rx:6},svg);
+  const xt=[];for(let v=0;v<=xmax+1e-9;v+=xmax>0.3?0.1:0.05)xt.push({valueOf:()=>v,label:Math.round(v*100)+' %'});
+  const yt=[];for(let v=ymin;v<=ymax+1e-9;v+=0.05)yt.push(+v.toFixed(2));
+  axes(svg,w,h,m,v=>xs(+v),ys,xt,yt,'share of abstracts entering the lottery','merit captured vs. oracle');
+  el('line',{x1:xs(0),x2:xs(xmax),y1:ys(base.cap),y2:ys(base.cap),stroke:'#f0954a','stroke-width':2,'stroke-dasharray':'6 5'},svg);
+  let d='';pts.forEach(p=>{d+=(d?'L':'M')+xs(p.band).toFixed(1)+','+ys(p.cap).toFixed(1);});
+  const path=el('path',{d,fill:'none',stroke:'#5b5bd6','stroke-width':3,'stroke-linejoin':'round'},svg);if(anim)animPath(path);
+  pts.forEach(p=>el('circle',{cx:xs(p.band),cy:ys(p.cap),r:3.5,fill:'#5b5bd6'},svg));
+  // current guard
+  let cur=pts[0];pts.forEach(p=>{if(Math.abs(p.h-P.guard)<Math.abs(cur.h-P.guard))cur=p;});
+  el('circle',{cx:xs(cur.band),cy:ys(cur.cap),r:8,fill:'none',stroke:'#e0527e','stroke-width':2.5},svg);
+  const loss=100*(base.cap-cur.cap)/base.cap;
+  $('priceTxt').innerHTML=`With this band <b>${Math.round(cur.band*100)} %</b> of abstracts go into the lottery. Merit captured: <b>${(100*cur.cap).toFixed(1)} %</b> of a perfect oracle vs <b>${(100*base.cap).toFixed(1)} %</b> for rank-and-cut (${loss<=0.3?'no measurable loss':'loss '+loss.toFixed(1)+' %'}). Up to <b>${Math.round(free*100)} %</b> of abstracts can be drawn by lot for a merit loss of 2 % or less.`;
+}
+
+/* ---------- reviewers chart ---------- */
+let kData=null;
+function onK(m){kData=m;drawK();}
+function drawK(){const svg=$('chK');const {w,h}=frameSvg(svg);const m={l:44,r:14,t:16,b:40};
+  const r1=RL.singleR(P.sigma,P.cal?Math.sqrt(Math.max(0,vEff*P.k-P.sigma*P.sigma)):P.tau);
+  const xs=v=>m.l+(v-1)/14*(w-m.l-m.r),ys=v=>m.t+(1-v)*(h-m.t-m.b);
+  axes(svg,w,h,m,xs,ys,[1,3,5,7,9,11,13,15],[0,.25,.5,.75,1],'reviewers per abstract','accepts flipped');
+  el('line',{x1:xs(1),x2:xs(15),y1:ys(1-P.p),y2:ys(1-P.p),stroke:'#0b1f4b55','stroke-dasharray':'4 4'},svg);
+  el('line',{x1:xs(1),x2:xs(15),y1:ys(.25),y2:ys(.25),stroke:'#2f8f6366'},svg);
+  const t25=el('text',{x:w-m.r-4,y:ys(.25)-5,'text-anchor':'end',fill:'#2f8f63','font-size':11},svg);t25.textContent='25 % target';
+  let d='';for(let k=1;k<=15;k+=0.1){const R=RL.spearmanBrown(r1,k);d+=(d?'L':'M')+xs(k).toFixed(1)+','+ys(RL.twoCommittees(P.p,R).flip).toFixed(1);}
+  el('path',{d,fill:'none',stroke:'#e0527e','stroke-width':3},svg);
+  if(kData)kData.pts.forEach(p=>el('circle',{cx:xs(p.k),cy:ys(p.flip),r:4.5,fill:'#5b5bd6',stroke:'#fff','stroke-width':1.5},svg));
+  const fc=RL.twoCommittees(P.p,RL.spearmanBrown(r1,P.k)).flip;
+  el('circle',{cx:xs(P.k),cy:ys(fc),r:9,fill:'none',stroke:'#0b1f4b','stroke-width':2},svg);
+  const lb=el('text',{x:xs(P.k)+12,y:ys(fc)-10,fill:'#0b1f4b','font-size':12,'font-weight':600},svg);lb.textContent=`you: ${P.k} → ${(100*fc).toFixed(0)} %`;
+  svg.onclick=e=>{const r=svg.getBoundingClientRect();const k=Math.round(1+(e.clientX-r.left-m.l*r.width/w)/((w-m.l-m.r)*r.width/w)*14);P.k=Math.max(1,Math.min(12,k));syncControls();clearPreset();fullRefresh();};
+}
+
+/* ---------- inverse calculator ---------- */
+function updateInverse(){const p=+$('iP').value,k=+$('iK').value,r=+$('iR').value;
+  $('iPo').textContent=Math.round(p*100)+' %';$('iKo').textContent=k;$('iRo').textContent=r.toFixed(2);
+  const R=RL.spearmanBrown(r,k),tc=RL.twoCommittees(p,R),v=1/R-1;
+  let luck=0;for(let i=0;i<2000;i++){const qq=RL.PhiInv((i+0.5)/2000);const pa=RL.pAccept(qq,p,v);if(pa>0.1&&pa<0.9)luck++;}
+  const kn=RL.reviewersFor(p,0.25,r);
+  $('io1').textContent=R.toFixed(2);$('io2').textContent=(100*tc.flip).toFixed(0)+' %';$('io3').textContent=Math.round(luck/20);$('io4').textContent=isFinite(kn)?kn:'> 60';
+  return {p,k,r,R,flip:tc.flip,rej:tc.rejFlip,luck:luck/20,kn};}
+function updateInverseFromMain(){}
+['iP','iK','iR'].forEach(id=>$(id).oninput=updateInverse);
+$('copyBtn').onclick=async()=>{const s=updateInverse();
+  const txt=`Review consistency estimate (Second Committee model)\nAcceptance rate ${Math.round(s.p*100)} %, ${s.k} reviewer(s) per submission, inter-reviewer correlation ${s.r.toFixed(2)}\nCommittee reliability R = ${s.R.toFixed(2)}\nAccepted submissions a second committee would reject: ${(100*s.flip).toFixed(0)} %\nRejected submissions a second committee would accept: ${(100*s.rej).toFixed(0)} %\nSubmissions with acceptance chance between 10 % and 90 %: ${Math.round(s.luck)} per 100\nReviewers needed for a 25 % flip rate: ${isFinite(s.kn)?s.kn:'> 60'}\nModel: normal merit, independent reviewers, Spearman-Brown, bivariate-normal two-committee overlap.`;
+  try{await navigator.clipboard.writeText(txt);$('copyOut').textContent='Copied.';}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('copyOut').textContent='Copied.';}catch(_){$('copyOut').textContent='Copy blocked by the browser.';}ta.remove();}};
+
+/* ---------- boot ---------- */
+resize();window.addEventListener('resize',deb(()=>{resize();drawOdds();drawPrice();drawK();},150));
+Object.assign(P,PRESETS[0].set());$('presetNote').textContent=PRESETS[0].note;syncControls();
+$('gbOut').textContent=`${Math.round(100*(.5-P.guard))}–${Math.round(100*(.5+P.guard))} %`;
+model();runA();runB();lastFlip=decideAll(true);setTargets(false);
+// start from a collapsed diagonal so the first frame moves
+for(const d of dots){d.ox=d.tx;d.oy=d.tx;d.x=d.ox;d.y=d.oy;d.t=reduce?1:0;}
+updatePanel();drawOdds();drawK();drawPrice();updateInverse();askWorker();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
+
+</body></html>

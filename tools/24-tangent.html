@@ -1,0 +1,722 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tangent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday science for a pilot-scientist: exact, airy, a little thrilling
+   IDEA one tangent line decides how fast a glider flies, when a bee leaves a flower and when you stop polishing
+   PICTURE a live cross-country race on a navy sky: thermals, clouds, three sawtooth trails; a draggable polar beside it
+   COLOUR his site: pink ground #fff7f9, navy ink, rose = tangent pilot, peach = cautious, lavender = you
+   TYPE Inter 200–700
+   LAYOUT title row, full-width stage with side panel, control cards, story sections; phone: stacked */
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.k1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.k2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.k3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding:44px 0 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:end}
+.eyebrow{font-size:.78rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.7rem,7.6vw,5.8rem);line-height:.98;margin:.16em 0 .18em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:650px}
+.claim{justify-self:end;max-width:430px;border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem}
+.claim strong{display:block;font-size:3.3rem;font-weight:200;letter-spacing:-.05em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:18px}.claim{justify-self:start}}
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.scene{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.scene{min-height:470px}
+.skybox{position:absolute;inset:0}
+#sky{display:block;width:100%;height:100%;cursor:crosshair}
+#pol{display:block;width:100%}
+.tip{position:absolute;left:58px;top:14px;pointer-events:none;color:#dfe6ffc0;font-size:.76rem;max-width:46%;line-height:1.45}
+.banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.96);background:#0b1f4bcc;border:1px solid #ffffff2a;color:#fff;border-radius:22px;padding:14px 22px;text-align:center;font-size:.9rem;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;backdrop-filter:blur(6px);max-width:86%}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner b{display:block;font-size:1.5rem;font-weight:300;letter-spacing:-.02em}
+.panel{padding:18px;color:#fff;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px}
+.plbl{font-size:.74rem;color:#ffc9da;font-weight:500}
+#pol{height:190px;border-radius:16px;background:#ffffff08;border:1px solid #ffffff14;touch-action:none;cursor:ns-resize}
+.pil{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:8px 12px}
+.pil i{width:10px;height:10px;border-radius:50%}
+.pil b{font-weight:600;font-size:.84rem;display:block}
+.pil small{display:block;color:#c9d3f5;font-size:.72rem;line-height:1.35}
+.pil strong{font-weight:200;font-size:1.45rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.pil strong em{font-style:normal;font-size:.7rem;color:#c9d3f5;margin-left:3px;letter-spacing:0}
+.tally{font-size:.74rem;color:#dfe6ffcc;line-height:1.45}
+.tally b{color:#fff;font-weight:600}
+@media(max-width:980px){.stage{grid-template-columns:1fr;border-radius:24px}.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr;gap:9px}.panel .wide{grid-column:1/-1}}
+@media(max-width:980px){.scene{min-height:0}.skybox{position:relative;aspect-ratio:1.8/1}}
+@media(max-width:620px){.skybox{aspect-ratio:1/1.1}.tip{position:static;max-width:none;padding:10px 16px 12px;border-top:1px solid #ffffff14}.claim{display:none}.promise{font-size:1rem}.panel{grid-template-columns:1fr}.pil strong{font-size:1.25rem}}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px}
+.lbl{font-size:.8rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
+.lbl:first-child{margin-top:2px}
+.lbl b{font-size:1.1rem;color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:12px 0 6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--rose);outline-offset:2px}
+.hint{font-size:.78rem;color:var(--soft);margin:4px 0 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:.82rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;min-height:36px}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible,button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.presets .pills{margin-top:0}
+.presets>span{font-size:.82rem;color:var(--soft);font-weight:500}
+section{padding:64px 0 0}
+h2{font-size:clamp(1.8rem,4vw,2.75rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.06rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.95rem}
+.big{font-size:3rem;font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 10px;white-space:nowrap}
+.big small{font-size:1rem;letter-spacing:0;color:var(--soft);font-weight:400}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}.spot h3{color:#fff}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.vs div{border:1px solid #ffffff22;border-radius:18px;padding:12px 14px}
+.vs b{display:block;font-size:.8rem;color:#ffc9da;font-weight:500;margin-bottom:4px}
+.vs span{font-size:.9rem;color:#fff;line-height:1.45;display:block}
+.fig{position:relative;height:400px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{height:300px}
+svg text{paint-order:stroke;stroke:#fffffff0;stroke-width:4px;stroke-linejoin:round}
+@media(max-width:600px){.fig{height:340px}.fig.sm{height:270px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.8rem;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:6px;vertical-align:4px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:500;font-size:.8rem}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:9px 18px;font:inherit;font-size:.86rem;cursor:pointer;min-height:40px}
+.btn:hover{background:#1a3576}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 12px}
+.res div{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:#ffffffa0}
+.res b{display:block;font-size:clamp(1.2rem,2.2vw,1.7rem);font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.res span{font-size:.78rem;color:var(--soft)}
+.rule{font-size:1.25rem;font-weight:300;letter-spacing:-.02em;line-height:1.35;margin:6px 0 10px}
+.rule b{font-weight:600;color:var(--rose)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{padding:7px 0 7px 26px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--soft);position:relative}
+.checks li::before{content:"✓";position:absolute;left:2px;color:#2f8f63;font-weight:700}
+.checks b{color:var(--ink);font-weight:600}
+.note{font-size:.8rem;color:var(--soft);margin-top:10px}
+.twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.twin{grid-template-columns:1fr}}
+.twin h3{font-size:.95rem}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding:56px 0 40px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.big{font-size:2.4rem}}
+</style>
+
+<div class="bg" aria-hidden="true"><div class="blob k1"></div><div class="blob k2"></div><div class="blob k3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Gliding and decisions</div>
+  <h1>Fly the <b>tangent</b></h1>
+  <p class="promise">A glider pilot choosing how fast to fly, a bee deciding when to leave a flower and you deciding when to stop polishing a draft solve the same problem, with the same line touching the same kind of curve. Watch three pilots race the same sky, then take the line home.</p>
+ </div>
+ <div class="claim"><strong id="claimV">–</strong><span id="claimT">faster across country than a pilot who flies best glide and climbs every thermal to the top, averaged over simulated days.</span></div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <div class="skybox"><canvas id="sky" aria-label="Live cross-country race: three gliders fly a 60 km course through thermals under cumulus clouds"></canvas></div>
+  <div class="tip" id="tip">Drag a cloud to move it, up or down to change its thermal · tap the sky to add a thermal · drag the dot on the polar to set your MacCready</div>
+  <div class="banner" id="banner"></div>
+ </div>
+ <div class="panel">
+  <div class="wide"><div class="plbl">Speed polar · ASK 21 · drag your MacCready dot</div><canvas id="pol" aria-label="Glider speed polar with tangent lines; drag vertically to set your MacCready value"></canvas></div>
+  <div class="pil"><i style="background:#ff6f98"></i><div><b>Tangent pilot</b><small id="s0">–</small></div><strong id="v0">–</strong></div>
+  <div class="pil"><i style="background:#f6b27a"></i><div><b>Cautious pilot</b><small id="s1">–</small></div><strong id="v1">–</strong></div>
+  <div class="pil"><i style="background:#a497ff"></i><div><b>You</b><small id="s2">–</small></div><strong id="v2">–</strong></div>
+  <div class="tally wide" id="tally">Day 1 is in the air…</div>
+ </div>
+</div>
+
+<div class="controls">
+ <div class="card">
+  <div class="lbl">Thermal strength (core)<b id="vW">–</b></div>
+  <input type="range" id="rW" min="1.5" max="5.5" step="0.1" value="2.6" aria-label="Typical thermal core strength">
+  <div class="lbl">Thermal spacing<b id="vL">–</b></div>
+  <input type="range" id="rL" min="1.5" max="7" step="0.1" value="3" aria-label="Mean thermal spacing along track">
+ </div>
+ <div class="card">
+  <div class="lbl">Cloudbase<b id="vZ">–</b></div>
+  <input type="range" id="rZ" min="900" max="2600" step="50" value="1600" aria-label="Cloudbase height">
+  <div class="lbl">Sinking air between thermals<b id="vS">–</b></div>
+  <input type="range" id="rS" min="0" max="1" step="0.05" value="0.2" aria-label="Air sink between thermals">
+ </div>
+ <div class="card">
+  <div class="lbl">Your MacCready setting<b id="vM">–</b></div>
+  <input type="range" id="rM" min="0" max="4" step="0.05" value="0.6" aria-label="Your MacCready setting">
+  <div class="lbl">Water ballast (wing loading ×)<b id="vK">–</b></div>
+  <input type="range" id="rK" min="1" max="1.45" step="0.01" value="1" aria-label="Wing loading factor">
+ </div>
+ <div class="card">
+  <div class="lbl">Race speed</div>
+  <div class="pills" id="pSpd"><button class="pill" data-v="0.5">calm</button><button class="pill on" data-v="1">normal</button><button class="pill" data-v="2.5">fast</button></div>
+  <div class="pills"><button class="pill" id="bNew">New day</button><button class="pill" id="bMatch">Set mine to the tangent</button></div>
+ </div>
+ <div class="card presets">
+  <span>Try</span>
+  <div class="pills" id="pPre">
+   <button class="pill" data-p="dutch">Dutch spring day</button><button class="pill" data-p="boom">Booming day, high base</button><button class="pill" data-p="weak">Weak and low</button><button class="pill" data-p="sink">Lots of sink</button><button class="pill" data-p="ballast">Ballast on a strong day</button><button class="pill" data-p="greedy">You: greedy, MC 3.5</button>
+  </div>
+ </div>
+</div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <p class="sub">The three gliders share one sky and one airframe. They differ only in two rules: how fast to fly between thermals, and when to leave one.</p>
+ <div class="g3">
+  <div class="card"><h3>Fly faster when the next climb is good</h3><div class="big" id="w1">–</div><p id="w1t">is the tangent pilot's cruise speed, set by a MacCready value of –. Faster costs height, but the height is cheap when climbs are strong.</p></div>
+  <div class="card"><h3>Leave before the thermal dies</h3><div class="big" id="w2">–</div><p id="w2t">is where the tangent pilot leaves the typical thermal: the moment the climb falls to the MacCready value. The cautious pilot hangs on almost to cloudbase.</p></div>
+  <div class="card"><h3>Two rules, one number</h3><div class="big" id="w3">–</div><p id="w3t">mean cross-country speed of the tangent pilot over simulated days, against – for the cautious one. Same glider, same air.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g21">
+  <div class="card">
+   <p>Between thermals a glider trades height for distance. Fly slowly and you lose little height but take a long time; fly fast and you arrive sooner but lower, and must spend longer climbing. The best speed is where a straight line from your expected climb rate, drawn on the vertical axis, just touches the polar curve. Glider pilots have used this since Wolfgang Späte's tables in 1938; Paul MacCready made it a rotating ring around the variometer, described in <i>Soaring</i> in 1954.</p>
+   <p>In 1976 the ecologist Eric Charnov published the marginal value theorem: a forager should leave a food patch when its intake rate falls to the average rate of the whole habitat, travel included. Graphically, a line from the travel time on the axis touches the gain curve. It is the same construction, turned on its side.</p>
+   <p>The page puts both in one sky. Inside a thermal the climb rate changes with height, so the thermal is the patch: the solver finds that the best band starts and ends where the climb equals the MacCready value, and that this same value sets the cruise speed. The setting is the marginal climb at the edge of the band, a little below the average climb inside it.</p>
+  </div>
+  <div class="card spot">
+   <h3>One rule for anything with diminishing returns</h3>
+   <div class="vs">
+    <div><b>Glider</b><span>Leave the thermal when it lifts you more slowly than your MacCready value. Cruise at the speed its tangent touches.</span></div>
+    <div><b>Forager or project</b><span>Leave the patch when it pays you more slowly than your best average rate, switching time included.</span></div>
+   </div>
+   <p style="margin-top:14px">The counter-intuitive half: the richer the world around you, the earlier you should leave what you are doing and the faster you should move between opportunities.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>The same tangent, <b>twice</b></h2>
+ <p class="sub">One slider makes the world richer: stronger thermals for the glider, shorter switching time for the forager. Watch both tangents swing the same way.</p>
+ <div class="card">
+  <div class="lbl" style="max-width:520px">How rich is the world<b id="vR">–</b></div>
+  <input type="range" id="rR" min="0" max="1" step="0.01" value="0.45" aria-label="Richness of the environment" style="max-width:520px">
+  <div class="twin" style="margin-top:8px">
+   <div><h3>Glider: speed to fly</h3><div class="fig sm" id="figA"></div></div>
+   <div><h3>Forager: time in the patch</h3><div class="fig sm" id="figB"></div></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Where to climb, and <b>how hard to push</b></h2>
+ <p class="sub" id="sweepSub">Left: the climb inside a typical thermal, by height, with the band the solver picks. Right: thousands of simulated days flown at every MacCready setting.</p>
+ <div class="g2">
+  <div class="card"><div class="fig" id="figBand"></div>
+   <div class="legend"><span><i style="border-color:var(--rose)"></i>Achieved climb, typical thermal</span><span><i style="border-color:#e0527e44;border-top-width:8px"></i>Optimal band</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>MacCready value</span></div></div>
+  <div class="card"><div class="fig" id="figSweep"></div>
+   <div class="legend"><span><i style="border-color:var(--rose)"></i>Mean speed, simulated</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>Tangent theory</span><span><i style="border-color:var(--peach);border-top-style:dashed"></i>Cautious pilot</span><span><i style="border-color:var(--lav)"></i>You</span></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Use it on <b>your work</b></h2>
+ <p class="sub">Any task with diminishing returns is a thermal: a literature search, a debugging session, reviewing a manuscript, tuning anything. Drag the dots to shape how value builds up, set the switching time, and the tangent tells you when to stop.</p>
+ <div class="g21">
+  <div class="card"><div class="fig" id="figMVT"></div>
+   <div class="pills" id="pMvt"><button class="pill on" data-m="lit">Literature search</button><button class="pill" data-m="dbg">Debugging session</button><button class="pill" data-m="rev">Reviewing a manuscript</button><button class="pill" data-m="slides">Polishing slides</button></div>
+   <p class="note">Curves are illustrative examples; drag them to your own experience.</p></div>
+  <div class="card">
+   <div class="lbl">Switching time to the next task<b id="vT">–</b></div>
+   <input type="range" id="rT" min="0.1" max="6" step="0.05" value="1" aria-label="Switching time in hours">
+   <div class="res"><div><b id="oT">–</b><span>stop after</span></div><div><b id="oR">–</b><span>best average rate</span></div><div><b id="oG">–</b><span>value banked</span></div></div>
+   <p class="rule" id="oRule">–</p>
+   <p style="color:var(--soft);font-size:.9rem">Stopping at the end of the curve instead would give <b id="oEnd">–</b>; stopping at half the optimum, <b id="oHalf">–</b>.</p>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="bCopy">Copy the rule</button><span class="hint" id="cpMsg"></span></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2">
+  <div class="card">
+   <h3>Model</h3>
+   <p>Polar: a quadratic through the ASK 21's published points, sink s(v) = a v² + b v + c. Ballast factor k scales speeds and sinks by √k, which keeps the best glide ratio.</p>
+   <div class="eq">MacCready:  maximise  V = v·m / (m + s(v) + σ)   ⇒   a v² = m + σ + c</div>
+   <p>Thermal: Lenschow's mean-updraft shape, as used by Allen (2006), scaled to each thermal's core strength W; circling at 35° bank adds sink s<sub>min</sub>/cos<sup>1.5</sup>35°.</p>
+   <div class="eq">climb(h) = W · f(h/zᵢ)/0.4577 − s_circ,   f(x) = x^(1/3)(1 − 1.1x)</div>
+   <p>Cycle: glide L at speed v losing L(s+σ)/v, climb it back in the band [lo, hi]. Minimise time per cycle over v and lo:</p>
+   <div class="eq">climb(lo) = climb(hi) = m   and   a v² = m + σ + c        (lo ≥ safety height)</div>
+   <div class="eq">Charnov:  maximise g(t)/(τ + t)   ⇒   g′(t*) = g(t*)/(τ + t*)</div>
+   <p>Race: thermals drawn per day (lognormal strength, random spacing), 2 s time steps. Tangent and you: take a thermal if its peak climb reaches your MacCready value, leave above the peak once the climb drops below it, back off to best glide under 400 m. Cautious: best-glide speed, takes thermals over 0.8 m/s, leaves when the climb falls under 0.5 m/s. The sweep chart runs in a Web Worker.</p>
+  </div>
+  <div class="card">
+   <h3>Verification</h3>
+   <p>Checked in node before publishing, against published values, analytic results and brute force.</p>
+   <ul class="checks">
+    <li>Polar: min sink <b>0.640 m/s at 67.0 km/h</b>, best glide <b>34.07 at 90.0 km/h</b>; published 0.64 at 67 and 34 at 90.</li>
+    <li>Speed to fly: closed form vs brute-force search, m = 0.5–4 m/s, σ = 0 and 0.5: max difference <b>0.0002 m/s</b>. MC 2 → 139.2 km/h.</li>
+    <li>Ballast k = 1.3: best glide still <b>34.07</b>, at 102.6 km/h = 90·√1.3.</li>
+    <li>Updraft shape: peak <b>0.458 at z/zᵢ = 0.227</b>; Allen quotes 0.45 near 0.25.</li>
+    <li>Band solver vs brute force over speed and band (W 2.6, L 3 km): <b>73.27 vs 73.26 km/h</b>; climb at both edges 1.722 = MacCready of the chosen speed 1.722.</li>
+    <li>Charnov: g′(t*) = g/(τ+t*) to 5 decimals, e.g. <b>1.58922 = 1.58922</b> (τ = 2).</li>
+    <li>400 simulated days, default sky: theory MacCready <b>1.63</b>, best simulated setting 1.75 on a flat top (77.9 vs 75.5 km/h at 1.5); cautious pilot 42.3 km/h.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Timeline and references</h3>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>What</th><th>Reference</th></tr></thead><tbody>
+   <tr><td class="n">1938</td><td>Wolfgang Späte wins the Rhön contest using a table of speeds to fly</td><td>Wikipedia, “Speed to fly”</td></tr>
+   <tr><td class="n">1947</td><td>Full solution including sinking air, Pirie and Dewing</td><td>Sailplane &amp; Glider (via Wikipedia)</td></tr>
+   <tr><td class="n">1954</td><td>MacCready describes the Optimum Airspeed Selector</td><td>P. MacCready, Soaring</td></tr>
+   <tr><td class="n">1976</td><td>The marginal value theorem</td><td>E.L. Charnov, Theor. Popul. Biol. 9, 129–136</td></tr>
+   <tr><td class="n">Feb 1979</td><td>ASK 21 first flight; glide 34 at 90 km/h, sink 0.64 m/s at 67 km/h</td><td>Wikipedia, “Schleicher ASK 21”</td></tr>
+   <tr><td class="n">2006</td><td>Updraft model for autonomous soaring, Lenschow profile, eq. 11</td><td>M.J. Allen, AIAA Aerospace Sciences Meeting, NTRS 20060004052</td></tr>
+   <tr><td class="n">2008</td><td>Falcons fly close to the MacCready optimum between thermals</td><td>Z. Ákos, M. Nagy, T. Vicsek, arXiv 0902.0312</td></tr>
+   <tr><td class="n">5 Dec 2026</td><td>Band solver, race simulator and the glider–forager twin view</td><td>This page (verified in node)</td></tr>
+  </tbody></table></div>
+  <p class="note">Limits: two-dimensional course without wind, every thermal on track is found, round thermals with a mean profile, no thermal-finding time or risk model beyond a safety height. Thermal strengths and spacings are synthetic. Not a flight-planning tool.</p>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+<script id="core">
+/* Tangent — numerical core. Glider polar + MacCready speed-to-fly, thermal-band optimiser
+   (marginal value theorem in the vertical), Charnov MVT for any gain curve, and a seeded
+   cross-country race simulator. Pure functions, no DOM; shared by page, worker and node tests. */
+var TAN = (function () {
+  // ASK 21 at reference mass: min sink 0.64 m/s at 67 km/h, best L/D 34 at 90 km/h (Wikipedia, ASK 21)
+  var VMS = 67 / 3.6, VLD = 90 / 3.6, SMIN = 0.64;
+  var A0 = SMIN / (VLD * VLD - VMS * VMS), B0 = -2 * A0 * VMS, C0 = A0 * VLD * VLD;
+  function polar(k) { k = k || 1; var r = Math.sqrt(k); return { a: A0 / r, b: B0, c: C0 * r, k: k }; } // ballast: v·√k, s·√k
+  function sink(p, v) { return p.a * v * v + p.b * v + p.c; }
+  function vMinSink(p) { return -p.b / (2 * p.a); }
+  function vBestGlide(p) { return Math.sqrt(p.c / p.a); }
+  function minSink(p) { return sink(p, vMinSink(p)); }
+  /* MacCready: maximise v·m/(m+s(v)+σ) -> a v² = m + σ + c (tangent from (0,-(m+σ)) to the polar) */
+  function stf(p, m, sigma) { var q = (m + (sigma || 0) + p.c) / p.a; return Math.max(vMinSink(p), Math.sqrt(Math.max(q, 0))); }
+  function xc(p, v, m, sigma) { return m <= 0 ? 0 : v * m / (m + sink(p, v) + (sigma || 0)); }
+  /* circling sink: min sink scaled by load factor n^1.5, n = 1/cos(bank) */
+  function circSink(p, bankDeg) { var c = Math.cos((bankDeg || 35) * Math.PI / 180); return minSink(p) / Math.pow(c, 1.5); }
+  /* Lenschow mean-updraft shape (Allen 2006, eq. 11): f = (z/zi)^(1/3)(1-1.1 z/zi); peak 0.4577 at z/zi = 0.2273 */
+  function shape(x) { return x <= 0 ? 0 : Math.cbrt(x) * (1 - 1.1 * x); }
+  var XPK = 1 / 4.4, FPK = shape(1 / 4.4);
+  function climb(W, h, zi, sc) { return W * shape(h / zi) / FPK - sc; } // achieved climb in a thermal of peak core W
+  /* Stationary cross-country cycle with thermals L km apart: glide L at speed v (height loss L(s+σ)/v),
+     then climb that height back in the band [lo, lo+Δh]. Minimise time per cycle over v and lo.
+     Theory: optimum has c(lo) = c(hi) = c_edge and a v² = c_edge + σ + c (MacCready ring = marginal climb). */
+  function band(W, zi, sc, p, sigma, L, N, floor) {
+    floor = floor || 0;
+    N = N || 600; sigma = sigma || 0; var dh = zi / N, T = [0], Bd = [0], i;
+    for (i = 1; i <= N; i++) { var cm = climb(W, (i - 0.5) * dh, zi, sc); T.push(T[i - 1] + (cm > 1e-6 ? dh / cm : 0)); Bd.push(Bd[i - 1] + (cm > 1e-6 ? 0 : 1)); }
+    function tcAt(h) { var k = Math.floor(h / dh), f = h / dh - k; if (k >= N) return { t: T[N], b: Bd[N] }; return { t: T[k] + f * (T[k + 1] - T[k]), b: Bd[k] + (f > 0 ? Bd[k + 1] - Bd[k] : 0) }; }
+    function bestLo(D) { var best = null; for (var j = Math.ceil(floor / dh - 1e-9); j <= N; j++) { var lo = j * dh, hi = lo + D; if (hi > zi) break; var A = tcAt(lo), B = tcAt(hi); if (B.b - A.b > 0) continue; var tc = B.t - A.t; if (!best || tc < best.tc) best = { lo: lo, hi: hi, tc: tc }; } return best; }
+    var res = null, Lm = L * 1000, v;
+    for (v = vMinSink(p); v < 75; v += 0.1) { var D = Lm * (sink(p, v) + sigma) / v, b = bestLo(D); if (!b) continue; var t = Lm / v + b.tc; if (!res || t < res.t) res = { t: t, v: v, lo: b.lo, hi: b.hi, tc: b.tc }; }
+    if (!res) return null;
+    // refine v by golden section around the grid optimum
+    var a1 = res.v - 0.1, b1 = res.v + 0.1, g = 0.6180339887, f = function (vv) { var D = Lm * (sink(p, vv) + sigma) / vv, bb = bestLo(D); return bb ? Lm / vv + bb.tc : Infinity; };
+    for (i = 0; i < 40; i++) { var x1 = b1 - g * (b1 - a1), x2 = a1 + g * (b1 - a1); if (f(x1) < f(x2)) b1 = x2; else a1 = x1; }
+    v = (a1 + b1) / 2; var D2 = Lm * (sink(p, v) + sigma) / v, bb = bestLo(D2);
+    return { v: v, lo: bb.lo, hi: bb.hi, dh: D2, cLo: climb(W, bb.lo, zi, sc), cHi: climb(W, bb.hi, zi, sc), mAvg: D2 / bb.tc, V: Lm / (Lm / v + bb.tc), edgeMC: a_edge(p, v, sigma) };
+  }
+  function a_edge(p, v, sigma) { return p.a * v * v - p.c - (sigma || 0); } // the MacCready value whose tangent touches at v
+  /* Charnov 1976: maximise g(t)/(tau+t); g sampled as a function */
+  function mvt(g, tau, tMax) {
+    var best = { r: -1 }, n = 4000, i;
+    for (i = 1; i <= n; i++) { var t = tMax * i / n, r = g(t) / (tau + t); if (r > best.r) best = { r: r, t: t }; }
+    var lo = Math.max(1e-9, best.t - tMax / n), hi = Math.min(tMax, best.t + tMax / n), gr = 0.6180339887;
+    for (i = 0; i < 80; i++) { var a = hi - gr * (hi - lo), b = lo + gr * (hi - lo); if (g(a) / (tau + a) > g(b) / (tau + b)) hi = b; else lo = a; }
+    var ts = (lo + hi) / 2; return { t: ts, r: g(ts) / (tau + ts), g: g(ts) };
+  }
+  /* ---------- race simulator ---------- */
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.283185307179586 * r()); }
+  /* d = {W, gsd, zi, spacing (km), sigma, k, course (km), start (m), safety (m)} */
+  function makeDay(d, seed) {
+    var r = rng(seed), th = [], x = d.spacing * (0.3 + 0.7 * r());
+    while (x < d.course + 2) { th.push({ x: x, W: Math.max(0.6, d.W * Math.exp(Math.log(d.gsd) * gauss(r))) }); x += d.spacing * (0.35 + 1.3 * r()); }
+    return th;
+  }
+  function peakClimb(W, sc) { return W - sc; }
+  /* strategy: {mc: number|null (null = best glide, climb to top), topRule} */
+  function newGlider(d, strat) { return { x: 0, h: d.start, mode: 'glide', th: -1, t: 0, done: false, landed: false, strat: strat, nextTh: 0, v: 0, path: [[0, d.start]], climbs: 0, climbT: 0 }; }
+  function mcNow(g, d) { if (g.strat.mc == null) return 0; return g.h < d.safety ? 0 : g.strat.mc; } // low: back off to best glide
+  function step(g, d, th, p, sc, dt) {
+    if (g.done) return;
+    g.t += dt;
+    if (g.mode === 'climb') {
+      var T = th[g.th], c = climb(T.W, g.h, d.zi, sc), mc = g.strat.mc == null ? 0.5 : g.strat.mc;
+      var above = g.h > XPK * d.zi;
+      if ((above && c < mc) || c <= 0.02) { g.mode = 'glide'; g.path.push([g.x, g.h]); g.nextTh = g.th + 1; return; }
+      g.h += c * dt; g.climbT += dt; return;
+    }
+    var m = mcNow(g, d), v = g.strat.mc == null || m === 0 ? vBestGlide(p) : stf(p, m, d.sigma);
+    g.v = v;
+    var x0 = g.x, h0 = g.h, dx = v * dt / 1000, x1 = x0 + dx, h1 = h0 - (sink(p, v) + d.sigma) * dt;
+    // thermal crossing?
+    while (g.nextTh < th.length && th[g.nextTh].x <= x0) g.nextTh++;
+    if (g.nextTh < th.length && th[g.nextTh].x <= x1) {
+      var T2 = th[g.nextTh], f = (T2.x - x0) / dx, hx = h0 + (h1 - h0) * f;
+      if (hx > 0) {
+        var low = hx < d.safety, pk = peakClimb(T2.W, sc), cNow = climb(T2.W, hx, d.zi, sc), take;
+        if (g.strat.mc == null) take = (pk > 0.8 || low) && pk > 0.3 && cNow > 0.05;
+        else take = (pk >= g.strat.mc || (low && pk > 0.3)) && (cNow > 0.05);
+        if (take && hx < 0.85 * d.zi) { g.x = T2.x; g.h = hx; g.t -= dt * (1 - f); g.mode = 'climb'; g.th = g.nextTh; g.climbs++; g.path.push([g.x, g.h]); return; }
+      }
+      g.nextTh++;
+    }
+    if (h1 <= 0) { var fl = h0 / (h0 - h1); g.x = x0 + dx * fl; g.h = 0; g.done = true; g.landed = true; g.path.push([g.x, 0]); return; }
+    if (x1 >= d.course) { var ff = (d.course - x0) / dx; g.x = d.course; g.h = h0 + (h1 - h0) * ff; g.t -= dt * (1 - ff); g.done = true; g.path.push([g.x, g.h]); return; }
+    g.x = x1; g.h = h1;
+  }
+  function race(d, strats, seed, dt, tMax) {
+    var p = polar(d.k), sc = circSink(p, 35), th = makeDay(d, seed), gs = strats.map(function (s) { return newGlider(d, s); });
+    dt = dt || 2; tMax = tMax || 5 * 3600;
+    for (var t = 0; t < tMax; t += dt) { var all = true; for (var i = 0; i < gs.length; i++) { step(gs[i], d, th, p, sc, dt); if (!gs[i].done) all = false; } if (all) break; }
+    return gs.map(function (g) { return { finished: g.done && !g.landed, landed: g.landed, t: g.t, x: g.x, speed: g.done && !g.landed ? d.course / (g.t / 3600) : 0 }; });
+  }
+  /* theory MacCready for a day: band optimum for the median thermal */
+  function theoryMC(d) { var p = polar(d.k), sc = circSink(p, 35); return band(d.W, d.zi, sc, p, d.sigma, d.spacing, 300, d.safety); }
+  return { A0: A0, B0: B0, C0: C0, polar: polar, sink: sink, vMinSink: vMinSink, vBestGlide: vBestGlide, minSink: minSink, stf: stf, xc: xc, circSink: circSink, shape: shape, XPK: XPK, FPK: FPK, climb: climb, band: band, mvt: mvt, rng: rng, gauss: gauss, makeDay: makeDay, newGlider: newGlider, step: step, race: race, theoryMC: theoryMC };
+})();
+if (typeof module !== 'undefined') module.exports = TAN;
+</script>
+<script>
+{
+const T = TAN, $ = id => document.getElementById(id);
+const st = { W:2.6, gsd:1.35, zi:1600, spacing:3, sigma:0.2, k:1, course:60, start:1000, safety:400, you:0.6, speed:1 };
+const COL = ['#ff6f98', '#f6b27a', '#a497ff'];
+let P, SC, TH, tMC, day = 1, seed = 20261205, race = null, tally = { wins:[0,0,0], sp:[[],[],[]], days:0 };
+const kmh = v => (v * 3.6);
+const f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
+function d() { return { W:st.W, gsd:st.gsd, zi:st.zi, spacing:st.spacing, sigma:st.sigma, k:st.k, course:st.course, start:Math.min(st.start, 0.68 * st.zi), safety:st.safety }; }
+function derive() { P = T.polar(st.k); SC = T.circSink(P, 35); TH = T.theoryMC(d()); tMC = TH ? Math.max(0.1, TH.edgeMC) : 1; }
+
+/* ---------- count-up ---------- */
+const cu = new Map();
+function count(el, to, fmt) { const from = cu.has(el) ? cu.get(el) : 0; cu.set(el, to); const t0 = performance.now();
+  const go = now => { const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+
+/* ---------- race ---------- */
+function newRace(keepSeed) {
+  if (!keepSeed) seed = (seed * 16807) % 2147483647;
+  const dd = d(), r = T.rng(seed ^ 0x9e37), th = T.makeDay(dd, seed);
+  th.forEach(t => decorate(t, r));
+  const strats = [{ mc:tMC }, { mc:null }, { mc:st.you }];
+  race = { d:dd, th, gs:strats.map(s => T.newGlider(dd, s)), t:0, end:0, done:false };
+  $('banner').classList.remove('on');
+}
+function decorate(t, r) {
+  r = r || Math.random;
+  t.puffs = Array.from({ length:6 }, () => ({ dx:(r() - .5) * 2.2, dy:r() * 0.9, s:.55 + r() * .6 }));
+  t.parts = Array.from({ length:Math.round(10 + 7 * t.W) }, () => ({ h:r(), o:(r() - .5) * 2, ph:r() * 6.28 }));
+}
+function stepRace(dtSim) {
+  if (!race || race.done) return;
+  const n = Math.ceil(dtSim / 2), h = dtSim / n;
+  for (let i = 0; i < n; i++) { race.t += h; race.gs.forEach(g => T.step(g, race.d, race.th, P, SC, h)); }
+  const all = race.gs.every(g => g.done), lead = race.gs.filter(g => g.done && !g.landed).length;
+  if (all || race.t > 4.5 * 3600 || (lead >= 2 && race.t > race.gs.filter(g => g.done && !g.landed).reduce((a, g) => Math.max(a, g.t), 0) * 1.35)) endRace();
+}
+function endRace() {
+  race.done = true; race.end = performance.now(); tally.days++;
+  const res = race.gs.map(g => g.done && !g.landed ? st.course / (g.t / 3600) : 0);
+  let w = 0; res.forEach((v, i) => { if (v > res[w]) w = i; if (v > 0) tally.sp[i].push(v); });
+  if (res[w] > 0) tally.wins[w]++;
+  const names = ['Tangent pilot', 'Cautious pilot', 'You'];
+  $('banner').innerHTML = `Day ${day} · <b style="color:${COL[w]}">${names[w]} wins</b>` + res.map((v, i) => `${names[i]} ${v > 0 ? f1(v) + ' km/h' : race.gs[i].landed ? 'landed out' : 'still flying'}`).join(' · ');
+  $('banner').classList.add('on');
+  const avg = a => a.length ? f1(a.reduce((x, y) => x + y, 0) / a.length) : '–';
+  $('tally').innerHTML = `After <b>${tally.days}</b> day${tally.days > 1 ? 's' : ''}: wins <b style="color:${COL[0]}">${tally.wins[0]}</b> · <b style="color:${COL[1]}">${tally.wins[1]}</b> · <b style="color:${COL[2]}">${tally.wins[2]}</b>. Mean speed ${avg(tally.sp[0])} · ${avg(tally.sp[1])} · ${avg(tally.sp[2])} km/h.`;
+}
+
+/* ---------- sky drawing ---------- */
+const sky = $('sky'), cx = sky.getContext('2d'); let dpr = 1, W = 0, H = 0;
+const pol = $('pol'), px = pol.getContext('2d'); let PW = 0, PH = 0;
+function size() { dpr = Math.min(2, window.devicePixelRatio || 1); W = sky.clientWidth; H = sky.clientHeight; sky.width = W * dpr; sky.height = H * dpr; PW = pol.clientWidth; PH = pol.clientHeight; pol.width = PW * dpr; pol.height = PH * dpr; hills(); }
+const ro = new ResizeObserver(size); ro.observe(sky); ro.observe(pol);
+let H1 = [], H2 = [];
+function hills() { const r = T.rng(77); H1 = []; H2 = []; for (let i = 0; i <= 60; i++) { H1.push(r()); H2.push(r()); } }
+function geo() { const sm = W < 520, X0 = sm ? 34 : 50, X1 = W - (sm ? 12 : 22), Y0 = 16, Y1 = H - (sm ? 30 : 34), top = st.zi * 1.14;
+  return { sm, X0, X1, Y0, Y1, x:k => X0 + k / st.course * (X1 - X0), y:h => Y1 - h / top * (Y1 - Y0), kinv:x => (x - X0) / (X1 - X0) * st.course, hinv:y => (Y1 - y) / (Y1 - Y0) * top }; }
+let drag = null, hoverTh = null;
+function drawSky(now, dt) {
+  const g = geo(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  // sky glow
+  let gr = cx.createLinearGradient(0, g.Y0, 0, g.Y1); gr.addColorStop(0, 'rgba(91,91,214,0)'); gr.addColorStop(.75, 'rgba(138,124,240,.10)'); gr.addColorStop(1, 'rgba(224,82,126,.28)'); cx.fillStyle = gr; cx.fillRect(0, 0, W, g.Y1);
+  // height ticks
+  cx.font = '11px Inter, Arial'; cx.fillStyle = '#8fa0d0'; cx.textAlign = 'right';
+  const stepH = st.zi > 1800 ? 500 : 250;
+  for (let h = stepH; h < st.zi * 1.1; h += stepH) { const Y = g.y(h); cx.strokeStyle = 'rgba(255,255,255,.05)'; cx.beginPath(); cx.moveTo(g.X0, Y); cx.lineTo(g.X1, Y); cx.stroke(); if (!g.sm || h % 500 === 0) cx.fillText(h + (g.sm ? '' : ' m'), g.X0 - 6, Y + 4); }
+  // safety height
+  cx.setLineDash([2, 6]); cx.strokeStyle = 'rgba(255,192,138,.35)'; cx.beginPath(); cx.moveTo(g.X0, g.y(st.safety)); cx.lineTo(g.X1, g.y(st.safety)); cx.stroke(); cx.setLineDash([]);
+  // cloudbase
+  const yb = g.y(st.zi * 0.92); cx.setLineDash([4, 6]); cx.strokeStyle = 'rgba(255,255,255,.16)'; cx.beginPath(); cx.moveTo(g.X0, yb); cx.lineTo(g.X1, yb); cx.stroke(); cx.setLineDash([]);
+  cx.textAlign = 'left'; cx.fillStyle = 'rgba(223,230,255,.5)'; cx.fillText('cloudbase', g.X0 + 4, yb + 14);
+  if (!race) return;
+  const sim = race.t;
+  // thermals: rising particles
+  for (const t of race.th) { if (t.x > st.course + .5) continue; const X = g.x(t.x), hot = hoverTh === t || (drag && drag.t === t), wpx = 5 + 2.2 * t.W;
+    const cg = cx.createLinearGradient(X - wpx * 2, 0, X + wpx * 2, 0), al = .035 + .02 * t.W; cg.addColorStop(0, 'rgba(255,201,218,0)'); cg.addColorStop(.5, `rgba(255,201,218,${al})`); cg.addColorStop(1, 'rgba(255,201,218,0)');
+    cx.fillStyle = cg; cx.fillRect(X - wpx * 2, yb, wpx * 4, g.Y1 - yb);
+    for (const p of t.parts) { const c = T.shape(p.h * .91) / T.FPK; p.h += dt * (0.05 + 0.09 * c * t.W / 2.6) * st.speed; if (p.h > .91) p.h = 0.02;
+      const Y = g.y(p.h * st.zi), xx = X + p.o * wpx * (0.6 + Math.cbrt(p.h)) + Math.sin(now / 600 + p.ph) * 1.5; const a = .25 + .5 * Math.min(1, c * t.W / 4);
+      cx.fillStyle = `rgba(255,236,244,${a})`; cx.fillRect(xx, Y, 1.6, 1.6 + c * 2.2); }
+    // cloud
+    const R = (g.sm ? 9 : 13) * Math.sqrt(t.W / 2.6) * Math.min(1.5, Math.max(.8, W / 1000));
+    for (const q of t.puffs) { const cxp = X + q.dx * R, cyp = yb - R * (.35 + q.dy * .8), rr = R * q.s; const rg = cx.createRadialGradient(cxp, cyp - rr * .3, rr * .1, cxp, cyp, rr * 1.1);
+      rg.addColorStop(0, hot ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,.95)'); rg.addColorStop(.7, 'rgba(232,236,255,.75)'); rg.addColorStop(1, 'rgba(232,236,255,0)'); cx.fillStyle = rg; cx.beginPath(); cx.arc(cxp, cyp, rr * 1.1, 0, 7); cx.fill(); }
+    cx.fillStyle = 'rgba(200,208,240,.35)'; cx.fillRect(X - R * 1.2, yb - 2, R * 2.4, 2);
+    if (hot || W > 900) { cx.fillStyle = hot ? '#fff' : 'rgba(223,230,255,.55)'; cx.textAlign = 'center'; cx.font = (hot ? '600 ' : '') + '11px Inter, Arial'; cx.fillText((t.W - SC).toFixed(1) + ' m/s', X, yb - R * 1.9); cx.font = '11px Inter, Arial'; }
+  }
+  // terrain
+  for (const [arr, col, amp] of [[H2, 'rgba(26,53,118,.9)', 16], [H1, '#0a1838', 9]]) { cx.fillStyle = col; cx.beginPath(); cx.moveTo(0, H);
+    for (let i = 0; i <= 60; i++) { const X = i / 60 * W, Y = g.Y1 + 4 - amp * (0.4 + 0.6 * arr[i]) * (0.6 + 0.4 * Math.sin(i * .7)); i ? cx.lineTo(X, Y) : cx.lineTo(0, Y); } cx.lineTo(W, H); cx.fill(); }
+  // start/finish
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.setLineDash([3, 4]); for (const k of [0, st.course]) { cx.beginPath(); cx.moveTo(g.x(k), g.Y0 + 6); cx.lineTo(g.x(k), g.Y1); cx.stroke(); } cx.setLineDash([]);
+  cx.fillStyle = '#8fa0d0'; cx.textAlign = 'center'; const sk = g.sm ? 20 : 10;
+  for (let k = sk; k < st.course; k += sk) cx.fillText(k + ' km', g.x(k), H - 10);
+  cx.fillStyle = '#fff'; cx.fillText('finish', g.x(st.course) - 18, g.Y0 + 14);
+  // trails and gliders
+  race.gs.forEach((gl, i) => {
+    cx.save(); cx.strokeStyle = COL[i]; cx.globalAlpha = i === 1 ? .8 : .95; cx.lineWidth = i === 0 ? 2.2 : 1.8; cx.shadowColor = COL[i]; cx.shadowBlur = 10; cx.lineJoin = 'round';
+    cx.beginPath(); gl.path.forEach((p, j) => j ? cx.lineTo(g.x(p[0]), g.y(p[1])) : cx.moveTo(g.x(p[0]), g.y(p[1]))); cx.lineTo(g.x(gl.x), g.y(gl.h)); cx.stroke(); cx.restore();
+    let X = g.x(gl.x), Y = g.y(gl.h), ang = 0;
+    if (gl.mode === 'climb' && !gl.done) { const ph = now / 420 + i * 2; X += Math.cos(ph) * 7; Y += Math.sin(ph) * 2.2; ang = Math.cos(ph) > 0 ? 0 : Math.PI; }
+    else if (!gl.done) { const sl = (T.sink(P, gl.v || 25) + st.sigma) / (gl.v || 25); ang = Math.atan2(sl * (g.Y1 - g.Y0) / (st.zi * 1.14) * 1000, (g.X1 - g.X0) / st.course) * .9; }
+    if (gl.landed) { cx.strokeStyle = COL[i]; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(X - 5, Y - 5); cx.lineTo(X + 5, Y + 5); cx.moveTo(X + 5, Y - 5); cx.lineTo(X - 5, Y + 5); cx.stroke(); return; }
+    cx.save(); cx.translate(X, Y); cx.rotate(ang); cx.fillStyle = '#fff'; cx.shadowColor = COL[i]; cx.shadowBlur = 14;
+    cx.beginPath(); cx.ellipse(0, 0, 9, 1.8, 0, 0, 7); cx.fill(); cx.fillRect(-9, -5, 1.6, 5); cx.fillStyle = COL[i]; cx.fillRect(-3, -1, 6, 2); cx.restore();
+  });
+}
+/* ---------- polar ---------- */
+function polGeo() { const sm = PW < 260, X0 = 30, X1 = PW - 10, Y0 = 12, Y1 = PH - 22, vMax = 220 / 3.6, mMax = 4.2, sMax = 3.6;
+  return { X0, X1, Y0, Y1, vMax, x:v => X0 + v / vMax * (X1 - X0), yz:Y0 + mMax / (mMax + sMax) * (Y1 - Y0), y:m => Y0 + (mMax - m) / (mMax + sMax) * (Y1 - Y0), minv:y => mMax - (y - Y0) / (Y1 - Y0) * (mMax + sMax), sm }; }
+function drawPolar() {
+  if (!PW) return; const g = polGeo(); px.setTransform(dpr, 0, 0, dpr, 0, 0); px.clearRect(0, 0, PW, PH); px.font = '10px Inter, Arial';
+  px.strokeStyle = 'rgba(255,255,255,.18)'; px.beginPath(); px.moveTo(g.X0, g.Y0); px.lineTo(g.X0, g.Y1); px.moveTo(g.X0, g.yz); px.lineTo(g.X1, g.yz); px.stroke();
+  px.fillStyle = '#8fa0d0'; px.textAlign = 'center'; for (const v of [50, 100, 150, 200]) px.fillText(v, g.x(v / 3.6), g.Y1 + 13);
+  px.textAlign = 'right'; for (const m of [1, 2, 3, 4]) px.fillText('+' + m, g.X0 - 4, g.y(m) + 3); for (const m of [-2]) px.fillText(m, g.X0 - 4, g.y(m) + 3);
+  px.textAlign = 'left'; px.fillText('km/h', g.X1 - 26, g.yz - 5);
+  const vm = T.vMinSink(P) * .8, curve = (off, col, dash) => { px.setLineDash(dash || []); px.strokeStyle = col; px.lineWidth = 2; px.beginPath(); for (let v = vm; v <= g.vMax; v += .5) { const Y = g.y(-(T.sink(P, v) + off)); v === vm ? px.moveTo(g.x(v), Y) : px.lineTo(g.x(v), Y); } px.stroke(); px.setLineDash([]); };
+  curve(0, 'rgba(255,255,255,.85)'); if (st.sigma > 0) curve(st.sigma, 'rgba(255,255,255,.3)', [3, 4]);
+  const tang = (m, col, w, vFix) => { const v = vFix || T.stf(P, m, st.sigma), Yv = g.y(-(T.sink(P, v) + st.sigma)), Y0 = g.y(m), X = g.x(v);
+    px.strokeStyle = col; px.lineWidth = w; px.beginPath(); px.moveTo(g.X0, Y0); const ext = 1.25; px.lineTo(g.X0 + (X - g.X0) * ext, Y0 + (Yv - Y0) * ext); px.stroke();
+    px.fillStyle = col; px.beginPath(); px.arc(X, Yv, 3.5, 0, 7); px.fill(); px.beginPath(); px.arc(g.X0, Y0, w > 2 ? 6 : 4, 0, 7); px.fill(); return v; };
+  tang(0, 'rgba(246,178,122,.8)', 1.4, T.vBestGlide(P) );
+  tang(tMC, COL[0], 1.8);
+  const vy = tang(st.you, COL[2], 2.4);
+  px.fillStyle = '#fff'; px.beginPath(); px.arc(g.X0, g.y(st.you), 2.5, 0, 7); px.fill();
+  px.fillStyle = '#dfe6ff'; px.textAlign = 'left'; px.fillText('MC ' + f2(st.you) + ' → ' + Math.round(kmh(vy)) + ' km/h', g.X0 + 10, g.y(st.you) - 7 < g.Y0 + 8 ? g.y(st.you) + 14 : g.y(st.you) - 7);
+}
+pol.addEventListener('pointerdown', e => { pol.setPointerCapture(e.pointerId); polSet(e); pol.onpointermove = polSet; });
+pol.addEventListener('pointerup', () => { pol.onpointermove = null; });
+function polSet(e) { const r = pol.getBoundingClientRect(), g = polGeo(), m = Math.max(0, Math.min(4, g.minv(e.clientY - r.top))); setYou(Math.round(m * 20) / 20); }
+function setYou(m) { st.you = m; $('rM').value = m; labels(); if (race) race.gs[2].strat.mc = m; drawSweep(); }
+
+/* ---------- sky interaction ---------- */
+function pick(e) { const r = sky.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = geo(); let best = null, bd = 22;
+  if (race) for (const t of race.th) { const dx = Math.abs(g.x(t.x) - x); if (dx < bd && y < g.Y1 - 20) { bd = dx; best = t; } } return { x, y, g, t:best }; }
+sky.addEventListener('pointermove', e => { if (drag) { const p = pick(e), dy = drag.y0 - p.y; drag.t.x = Math.max(0.3, Math.min(st.course - .3, p.g.kinv(p.x)));
+  drag.t.W = Math.max(1.2, Math.min(6, drag.W0 + dy / 40)); resort(); drag.moved = true; } else hoverTh = pick(e).t; });
+sky.addEventListener('pointerdown', e => { sky.setPointerCapture(e.pointerId); const p = pick(e);
+  if (p.t && !race.gs.some(g => g.mode === 'climb' && race.th[g.th] === p.t && !g.done)) drag = { t:p.t, y0:p.y, W0:p.t.W, moved:false };
+  else if (!p.t && race) { const k = p.g.kinv(p.x); if (k > .2 && k < st.course - .2) { const h = Math.max(0, Math.min(1, p.g.hinv(p.y) / st.zi)); const t = { x:k, W:1.6 + 3.6 * h }; decorate(t); race.th.push(t); resort(); } } });
+sky.addEventListener('pointerup', () => { drag = null; });
+sky.addEventListener('pointerleave', () => { hoverTh = null; });
+function resort() { const refs = race.gs.map(g => g.mode === 'climb' ? race.th[g.th] : null); race.th.sort((a, b) => a.x - b.x);
+  race.gs.forEach((g, i) => { if (refs[i]) g.th = race.th.indexOf(refs[i]); else { let j = 0; while (j < race.th.length && race.th[j].x <= g.x) j++; g.nextTh = j; } }); }
+
+/* ---------- panel text ---------- */
+function panel() { if (!race) return; race.gs.forEach((g, i) => { const sp = g.t > 30 ? kmh(g.x * 1000 / g.t) : 0, mc = i === 1 ? 'best glide' : 'MC ' + f2(g.strat.mc);
+  let s; if (g.landed) s = `landed out at ${f1(g.x)} km`; else if (g.done) s = `finished in ${Math.floor(g.t / 60)} min`; else if (g.mode === 'climb') s = `${mc} · circling +${Math.max(0, T.climb(race.th[g.th].W, g.h, st.zi, SC)).toFixed(1)} m/s at ${Math.round(g.h)} m`; else s = `${mc} · cruising ${Math.round(kmh(g.v || 0))} km/h at ${Math.round(g.h)} m`;
+  $('s' + i).textContent = s; $('v' + i).innerHTML = (g.done && !g.landed ? f1(st.course / (g.t / 3600)) : sp ? f1(sp) : '–') + '<em>km/h</em>'; }); }
+
+/* ---------- main loop ---------- */
+let last = 0, ptxt = 0;
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; if (!W) return;
+  if (race && !race.done) stepRace(dt * 150 * st.speed);
+  else if (race && race.done && now - race.end > 3600) { day++; newRace(); }
+  drawSky(now, dt); drawPolar(); if (now - ptxt > 200) { panel(); ptxt = now; } }
+
+/* ---------- controls ---------- */
+function labels() { $('vW').textContent = f1(st.W) + ' m/s'; $('vL').textContent = f1(st.spacing) + ' km'; $('vZ').textContent = st.zi + ' m'; $('vS').textContent = f2(st.sigma) + ' m/s';
+  $('vM').textContent = f2(st.you) + ' m/s'; $('vK').textContent = '× ' + f2(st.k); }
+const bind = (id, key) => $(id).addEventListener('input', e => { st[key] = +e.target.value; changed(); });
+bind('rW', 'W'); bind('rL', 'spacing'); bind('rZ', 'zi'); bind('rS', 'sigma'); bind('rK', 'k');
+$('rM').addEventListener('input', e => setYou(+e.target.value));
+let tCh = 0;
+function changed() { labels(); derive(); clearTimeout(tCh); tCh = setTimeout(() => { tally = { wins:[0,0,0], sp:[[],[],[]], days:0 }; day = 1; $('tally').textContent = 'New sky: day 1 is in the air…'; newRace(true); stories(); requestSweep(); }, 180); }
+document.querySelectorAll('#pSpd .pill').forEach(b => b.onclick = () => { document.querySelectorAll('#pSpd .pill').forEach(x => x.classList.toggle('on', x === b)); st.speed = +b.dataset.v; });
+$('bNew').onclick = () => { day++; newRace(); };
+$('bMatch').onclick = () => setYou(Math.round(tMC * 20) / 20);
+const PRE = { dutch:{ W:2.6, spacing:3, zi:1600, sigma:.2, k:1, you:.6 }, boom:{ W:4.6, spacing:4.5, zi:2500, sigma:.3, k:1, you:1.5 }, weak:{ W:1.8, spacing:2.5, zi:1000, sigma:.1, k:1, you:1.5 },
+  sink:{ W:3, spacing:4, zi:1700, sigma:.8, k:1, you:1 }, ballast:{ W:4.4, spacing:4, zi:2200, sigma:.3, k:1.4, you:2.5 }, greedy:{ W:2.6, spacing:3, zi:1600, sigma:.2, k:1, you:3.5 } };
+document.querySelectorAll('#pPre .pill').forEach(b => b.onclick = () => { const p = PRE[b.dataset.p]; Object.assign(st, p);
+  [['rW', 'W'], ['rL', 'spacing'], ['rZ', 'zi'], ['rS', 'sigma'], ['rK', 'k'], ['rM', 'you']].forEach(([id, k]) => $(id).value = st[k]);
+  document.querySelectorAll('#pPre .pill').forEach(x => x.classList.toggle('on', x === b)); changed(); });
+
+/* ---------- svg helpers ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+function svgIn(box) { let s = box.querySelector('svg'); if (!s) { s = document.createElementNS(NS, 'svg'); box.appendChild(s); } return s; }
+const ticks = (lo, hi, n) => { const st0 = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(st0)), m = st0 / p, s = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(+v.toFixed(6)); return out; };
+
+/* ---------- stories ---------- */
+let sweep = null;
+function stories() {
+  if (!TH) return;
+  count($('w1'), kmh(TH.v), v => Math.round(v) + ' km/h'); $('w1t').innerHTML = `is the tangent pilot's cruise speed on this sky, set by a MacCready value of <b>${f2(TH.edgeMC)} m/s</b>. Faster costs height, but height is cheap when climbs are strong. Best glide would be ${Math.round(kmh(T.vBestGlide(P)))} km/h.`;
+  count($('w2'), TH.hi, v => Math.round(v) + ' m');
+  $('w2t').innerHTML = `is where the tangent pilot leaves the typical thermal, the moment the climb falls to ${f2(TH.cHi)} m/s. The best band is ${Math.round(TH.lo)}–${Math.round(TH.hi)} m (floor set by the ${st.safety} m safety height); the cautious pilot climbs on towards ${Math.round(0.88 * st.zi)} m.`;
+  drawBand(); drawTwin();
+}
+function drawBand() {
+  const box = $('figBand'), s = svgIn(box), Wd = box.clientWidth, Hd = box.clientHeight; if (!Wd || !TH) return;
+  const m = { l:48, r:18, t:16, b:40 }, cMax = Math.max(1, st.W * 1.45 - SC + .3), cMin = -SC - .1, x = c => m.l + (c - cMin) / (cMax - cMin) * (Wd - m.l - m.r), y = h => Hd - m.b - h / (st.zi) * (Hd - m.t - m.b);
+  let o = ''; for (const c of ticks(cMin, cMax, Wd < 520 ? 4 : 7)) o += `<line x1="${x(c)}" x2="${x(c)}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b14"/><text x="${x(c)}" y="${Hd - m.b + 16}" font-size="12" text-anchor="middle" fill="#42537e">${c}</text>`;
+  for (const h of ticks(0, st.zi, 5)) o += `<text x="${m.l - 6}" y="${y(h) + 4}" font-size="12" text-anchor="end" fill="#42537e">${h}</text>`;
+  o += `<text x="${Wd - m.r}" y="${Hd - 6}" font-size="12" text-anchor="end" fill="#42537e">achieved climb, m/s</text><text x="${m.l}" y="${m.t - 4}" font-size="12" fill="#42537e">height, m</text>`;
+  o += `<rect x="${m.l}" y="${y(TH.hi)}" width="${Wd - m.l - m.r}" height="${y(TH.lo) - y(TH.hi)}" fill="#e0527e22"/>`;
+  o += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b44"/>`;
+  const path = (Wt, col, w, op) => { let p = ''; for (let i = 0; i <= 160; i++) { const h = i / 160 * st.zi * .91; p += (i ? 'L' : 'M') + x(T.climb(Wt, h, st.zi, SC)).toFixed(1) + ',' + y(h).toFixed(1); } return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`; };
+  o += path(st.W / st.gsd, '#e0527e', 1.2, .35) + path(st.W * st.gsd, '#e0527e', 1.2, .35) + path(st.W, '#e0527e', 3, 1);
+  o += `<line x1="${x(TH.edgeMC)}" x2="${x(TH.edgeMC)}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b" stroke-dasharray="5 5"/>`;
+  o += `<circle cx="${x(TH.cHi)}" cy="${y(TH.hi)}" r="5" fill="#e0527e"/><text x="${x(TH.cHi) + 9}" y="${y(TH.hi) - 8}" font-size="12.5" fill="#0b1f4b" font-weight="600">leave: climb = MacCready ${f2(TH.edgeMC)}</text>`;
+  o += `<text x="${x(TH.cLo) + 9}" y="${y(TH.lo) + 16}" font-size="12" fill="#42537e">enter at ${Math.round(TH.lo)} m</text>`;
+  o += `<text x="${x(cMax) - 4}" y="${y(st.zi * .97)}" font-size="12" text-anchor="end" fill="#42537e">weaker and stronger thermals (±1 GSD)</text>`;
+  s.innerHTML = o;
+}
+function drawSweep() {
+  const box = $('figSweep'), s = svgIn(box), Wd = box.clientWidth, Hd = box.clientHeight; if (!Wd) return;
+  if (!sweep) { s.innerHTML = `<text x="${Wd / 2}" y="${Hd / 2}" text-anchor="middle" font-size="13" fill="#42537e">Flying simulated days…</text>`; return; }
+  const m = { l:46, r:16, t:22, b:40 }, mx = sweep.mcs[sweep.mcs.length - 1], vmax = Math.max(...sweep.sp, sweep.caut) * 1.1, x = c => m.l + c / mx * (Wd - m.l - m.r), y = v => Hd - m.b - v / vmax * (Hd - m.t - m.b);
+  let o = ''; for (const v of ticks(0, vmax, 5)) o += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#0b1f4b12"/><text x="${m.l - 6}" y="${y(v) + 4}" font-size="12" text-anchor="end" fill="#42537e">${v}</text>`;
+  for (const c of ticks(0, mx, Wd < 520 ? 4 : 8)) o += `<text x="${x(c)}" y="${Hd - m.b + 16}" font-size="12" text-anchor="middle" fill="#42537e">${c}</text>`;
+  o += `<text x="${Wd - m.r}" y="${Hd - 6}" font-size="12" text-anchor="end" fill="#42537e">MacCready setting, m/s</text><text x="${m.l}" y="${m.t - 8}" font-size="12" fill="#42537e">mean cross-country speed, km/h</text>`;
+  o += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(sweep.caut)}" y2="${y(sweep.caut)}" stroke="#f0954a" stroke-dasharray="6 5" stroke-width="2"/><text x="${Wd - m.r}" y="${y(sweep.caut) - 6}" font-size="12" text-anchor="end" fill="#b8661f">cautious ${f1(sweep.caut)}</text>`;
+  let p = '', a = ''; sweep.mcs.forEach((c, i) => { const v = sweep.sp[i]; if (!(v > 0)) return; p += (p ? 'L' : 'M') + x(c).toFixed(1) + ',' + y(v).toFixed(1); });
+  a = p + `L${x(mx)},${y(0)}L${x(sweep.mcs[0])},${y(0)}Z`;
+  o += `<defs><linearGradient id="swg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e0527e" stop-opacity=".22"/><stop offset="1" stop-color="#8a7cf0" stop-opacity="0"/></linearGradient></defs>`;
+  o += `<path d="${a}" fill="url(#swg)"/><path class="dr" d="${p}" fill="none" stroke="#e0527e" stroke-width="3" stroke-linejoin="round"/>`;
+  sweep.mcs.forEach((c, i) => { if (sweep.lo[i] >= 0.02) o += `<text x="${x(c)}" y="${y(sweep.sp[i]) + 18}" font-size="10.5" text-anchor="middle" fill="#b8661f">${Math.round(sweep.lo[i] * 100)}%</text>`; });
+  const tm = Math.min(mx, sweep.tMC); o += `<line x1="${x(tm)}" x2="${x(tm)}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b" stroke-dasharray="5 5"/><text x="${x(tm) + 6}" y="${m.t + 12}" font-size="12.5" font-weight="600" fill="#0b1f4b">tangent ${f2(sweep.tMC)}</text>`;
+  const yv = interp(st.you); o += `<circle cx="${x(Math.min(mx, st.you))}" cy="${y(yv)}" r="7" fill="#8a7cf0" stroke="#fff" stroke-width="2"/><text x="${x(Math.min(mx, st.you)) + (st.you > mx * .7 ? -10 : 10)}" y="${y(yv) + 22}" text-anchor="${st.you > mx * .7 ? 'end' : 'start'}" font-size="12.5" fill="#5b4fd0" font-weight="600">you ${f1(yv)}</text>`;
+  s.innerHTML = o; const dr = s.querySelector('.dr'); if (dr && dr.getTotalLength && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const L = dr.getTotalLength(); dr.style.strokeDasharray = L; dr.style.strokeDashoffset = L; dr.getBoundingClientRect(); dr.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)'; dr.style.strokeDashoffset = 0; }
+}
+function interp(c) { if (!sweep) return 0; const a = sweep.mcs; if (c <= a[0]) return sweep.sp[0]; for (let i = 1; i < a.length; i++) if (c <= a[i]) { const f = (c - a[i - 1]) / (a[i] - a[i - 1]); return sweep.sp[i - 1] + f * (sweep.sp[i] - sweep.sp[i - 1]); } return sweep.sp[a.length - 1]; }
+
+/* ---------- twin tangents ---------- */
+function drawTwin() {
+  const r = +$('rR').value, mR = 0.3 + 3.7 * r, tau = 0.3 + 5.7 * (1 - r) ** 1.4; $('vR').textContent = r < .33 ? 'poor' : r < .66 ? 'average' : 'rich';
+  // A: polar
+  let box = $('figA'), s = svgIn(box), Wd = box.clientWidth, Hd = box.clientHeight; if (!Wd) return;
+  const p1 = T.polar(1), m = { l:40, r:14, t:14, b:34 }, vMax = 230 / 3.6, top = 4.2, bot = 3.2, x = v => m.l + v / vMax * (Wd - m.l - m.r), y = q => m.t + (top - q) / (top + bot) * (Hd - m.t - m.b);
+  let o = `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#0b1f4b33"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b33"/>`;
+  for (const v of [50, 100, 150, 200]) o += `<text x="${x(v / 3.6)}" y="${y(0) + 16}" font-size="12" text-anchor="middle" fill="#42537e">${v}</text>`;
+  for (const q of [-2, 2, 4]) o += `<text x="${m.l - 6}" y="${y(q) + 4}" font-size="12" text-anchor="end" fill="#42537e">${q > 0 ? '+' : ''}${q}</text>`;
+  let pp = ''; for (let v = 15; v <= vMax; v += .5) { if (T.sink(p1, v) > bot) break; pp += (v === 15 ? 'M' : 'L') + x(v).toFixed(1) + ',' + y(-T.sink(p1, v)).toFixed(1); } o += `<path d="${pp}" fill="none" stroke="#0b1f4b" stroke-width="2.5"/>`;
+  const v = T.stf(p1, mR, 0), sv = -T.sink(p1, v), X = x(v), Y = y(sv), ext = 1.3; o += `<line x1="${m.l}" y1="${y(mR)}" x2="${m.l + (X - m.l) * ext}" y2="${y(mR) + (Y - y(mR)) * ext}" stroke="#e0527e" stroke-width="2.5"/>`;
+  o += `<circle cx="${m.l}" cy="${y(mR)}" r="6" fill="#e0527e"/><circle cx="${X}" cy="${Y}" r="6" fill="#fff" stroke="#e0527e" stroke-width="3"/>`;
+  o += `<text x="${m.l + 10}" y="${y(mR) - 8}" font-size="12.5" fill="#0b1f4b">expected climb ${f1(mR)} m/s</text><text x="${X}" y="${Y + 24}" font-size="13" font-weight="600" text-anchor="middle" fill="#e0527e">${Math.round(kmh(v))} km/h</text>`;
+  o += `<text x="${Wd - m.r}" y="${y(0) - 6}" font-size="12" text-anchor="end" fill="#42537e">airspeed, km/h</text>`;
+  s.innerHTML = o;
+  // B: MVT
+  box = $('figB'); s = svgIn(box); Wd = box.clientWidth; Hd = box.clientHeight;
+  const g = t => 10 * (1 - Math.exp(-t / 2)), sol = T.mvt(g, tau, 12), tMin = -6.3, tMx = 10, xb = t => m.l + (t - tMin) / (tMx - tMin) * (Wd - m.l - m.r), yb = q => Hd - m.b - q / 11 * (Hd - m.t - m.b);
+  o = `<line x1="${m.l}" x2="${Wd - m.r}" y1="${yb(0)}" y2="${yb(0)}" stroke="#0b1f4b33"/><line x1="${xb(0)}" x2="${xb(0)}" y1="${m.t}" y2="${Hd - m.b}" stroke="#0b1f4b33"/>`;
+  for (const t of [-6, -4, -2, 2, 4, 6, 8]) o += `<text x="${xb(t)}" y="${yb(0) + 16}" font-size="12" text-anchor="middle" fill="#42537e">${t}</text>`;
+  pp = ''; for (let t = 0; t <= tMx; t += .05) pp += (t ? 'L' : 'M') + xb(t).toFixed(1) + ',' + yb(g(t)).toFixed(1); o += `<path d="${pp}" fill="none" stroke="#0b1f4b" stroke-width="2.5"/>`;
+  const X2 = xb(sol.t), Y2 = yb(sol.g); o += `<line x1="${xb(-tau)}" y1="${yb(0)}" x2="${xb(-tau) + (X2 - xb(-tau)) * 1.3}" y2="${yb(0) + (Y2 - yb(0)) * 1.3}" stroke="#e0527e" stroke-width="2.5"/>`;
+  o += `<rect x="${xb(-tau)}" y="${yb(0) - 3}" width="${xb(0) - xb(-tau)}" height="6" rx="3" fill="#f0954a"/><circle cx="${xb(-tau)}" cy="${yb(0)}" r="6" fill="#e0527e"/><circle cx="${X2}" cy="${Y2}" r="6" fill="#fff" stroke="#e0527e" stroke-width="3"/>`;
+  o += `<text x="${xb(-tau)}" y="${yb(0) - 12}" font-size="12.5" fill="#0b1f4b" text-anchor="${tau > 4 ? 'start' : 'middle'}">travel ${f1(tau)} h</text><text x="${X2}" y="${Y2 + 24}" font-size="13" font-weight="600" text-anchor="middle" fill="#e0527e">leave at ${f1(sol.t)} h</text>`;
+  o += `<text x="${Wd - m.r}" y="${yb(0) - 6}" font-size="12" text-anchor="end" fill="#42537e">time in patch, h</text>`;
+  s.innerHTML = o;
+}
+$('rR').addEventListener('input', drawTwin);
+
+/* ---------- MVT tool ---------- */
+const MV = { lit:{ tau:1, tMax:8, pts:[0, 5.5, 8.2, 9.4, 10, 10.3], unit:'relevant papers' }, dbg:{ tau:.5, tMax:6, pts:[0, 1.2, 4.5, 6.5, 7.2, 7.5], unit:'bugs fixed' },
+  rev:{ tau:2, tMax:10, pts:[0, 6, 9, 10.5, 11.2, 11.5], unit:'substantive issues' }, slides:{ tau:.3, tMax:5, pts:[0, 4, 6, 6.8, 7.2, 7.4], unit:'quality points' } };
+let mv = JSON.parse(JSON.stringify(MV.lit)), mvDrag = -1;
+function pchip(xs, ys) { const n = xs.length, h = [], dl = [], mm = []; for (let i = 0; i < n - 1; i++) { h.push(xs[i + 1] - xs[i]); dl.push((ys[i + 1] - ys[i]) / h[i]); }
+  mm[0] = Math.max(0, ((2 * h[0] + h[1]) * dl[0] - h[0] * dl[1]) / (h[0] + h[1])); if (mm[0] > 3 * dl[0]) mm[0] = 3 * dl[0]; mm[n - 1] = Math.max(0, dl[n - 2] / 2); for (let i = 1; i < n - 1; i++) mm[i] = dl[i - 1] * dl[i] <= 0 ? 0 : (h[i - 1] * 2 + h[i] + h[i - 1] + 2 * h[i]) / ((h[i - 1] * 2 + h[i]) / dl[i - 1] + (h[i - 1] + 2 * h[i]) / dl[i]);
+  return t => { if (t <= xs[0]) return ys[0]; if (t >= xs[n - 1]) return ys[n - 1]; let i = 0; while (t > xs[i + 1]) i++; const s = (t - xs[i]) / h[i], s2 = s * s, s3 = s2 * s;
+    return (2 * s3 - 3 * s2 + 1) * ys[i] + (s3 - 2 * s2 + s) * h[i] * mm[i] + (-2 * s3 + 3 * s2) * ys[i + 1] + (s3 - s2) * h[i] * mm[i + 1]; }; }
+const mvXs = () => mv.pts.map((_, i) => i / (mv.pts.length - 1) * mv.tMax);
+function mvSolve() { const g = pchip(mvXs(), mv.pts); return { g, sol:T.mvt(g, mv.tau, mv.tMax) }; }
+function drawMVT() {
+  const box = $('figMVT'), s = svgIn(box), Wd = box.clientWidth, Hd = box.clientHeight; if (!Wd) return;
+  const { g, sol } = mvSolve(), m = { l:40, r:18, t:18, b:40 }, tMin = -Math.max(2, mv.tau * 1.15), yMax = Math.max(...mv.pts) * 1.15, x = t => m.l + (t - tMin) / (mv.tMax - tMin) * (Wd - m.l - m.r), y = q => Hd - m.b - q / yMax * (Hd - m.t - m.b);
+  let o = `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#0b1f4b33"/><line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${y(0)}" stroke="#0b1f4b33"/>`;
+  for (const t of ticks(tMin, mv.tMax, Wd < 520 ? 5 : 9)) o += `<text x="${x(t)}" y="${y(0) + 16}" font-size="12" text-anchor="middle" fill="#42537e">${t}</text>`;
+  for (const q of ticks(0, yMax, 4)) if (q > 0) o += `<line x1="${x(0)}" x2="${Wd - m.r}" y1="${y(q)}" y2="${y(q)}" stroke="#0b1f4b10"/><text x="${x(0) - 6}" y="${y(q) + 4}" font-size="12" text-anchor="end" fill="#42537e">${q}</text>`;
+  o += `<text x="${Wd - m.r}" y="${Hd - 6}" font-size="12" text-anchor="end" fill="#42537e">hours on the task</text><text x="${x(0) + 6}" y="${m.t}" font-size="12" fill="#42537e">${mv.unit}</text>`;
+  o += `<rect x="${x(-mv.tau)}" y="${y(0) - 3}" width="${x(0) - x(-mv.tau)}" height="6" rx="3" fill="#f0954a"/><text x="${(x(-mv.tau) + x(0)) / 2}" y="${y(0) - 10}" font-size="12" text-anchor="middle" fill="#b8661f">switch</text>`;
+  let pp = '', ar = ''; for (let i = 0; i <= 200; i++) { const t = i / 200 * mv.tMax; pp += (i ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(g(t)).toFixed(1); }
+  for (let i = 0; i <= 100; i++) { const t = i / 100 * sol.t; ar += (i ? 'L' : 'M') + x(t).toFixed(1) + ',' + y(g(t)).toFixed(1); } ar += `L${x(sol.t)},${y(0)}L${x(0)},${y(0)}Z`;
+  o += `<path d="${ar}" fill="#e0527e1c"/><path d="${pp}" fill="none" stroke="#0b1f4b" stroke-width="2.5"/>`;
+  const X = x(sol.t), Y = y(sol.g), x0 = x(-mv.tau), ext = Math.min(1.5, (Wd - m.r - x0) / (X - x0)); o += `<line x1="${x0}" y1="${y(0)}" x2="${x0 + (X - x0) * ext}" y2="${y(0) + (Y - y(0)) * ext}" stroke="#e0527e" stroke-width="2.5"/>`;
+  o += `<line x1="${X}" x2="${X}" y1="${Y}" y2="${y(0)}" stroke="#e0527e" stroke-dasharray="4 4"/><circle cx="${X}" cy="${Y}" r="6" fill="#fff" stroke="#e0527e" stroke-width="3"/><text x="${X + 8}" y="${Y + 22}" font-size="13" font-weight="600" fill="#e0527e">stop at ${f1(sol.t)} h</text>`;
+  mvXs().forEach((t, i) => { if (i) o += `<circle data-i="${i}" cx="${x(t)}" cy="${y(mv.pts[i])}" r="9" fill="#8a7cf0" stroke="#fff" stroke-width="2.5" style="cursor:ns-resize"/>`; });
+  s.innerHTML = o; s.dataset.ymax = yMax; s.dataset.mt = m.t; s.dataset.mb = m.b;
+  const rEnd = g(mv.tMax) / (mv.tau + mv.tMax), rHalf = g(sol.t / 2) / (mv.tau + sol.t / 2), mg = (g(sol.t + .05) - g(sol.t - .05)) / .1;
+  count($('oT'), sol.t, v => f1(v) + ' h'); count($('oR'), sol.r, v => f2(v) + '/h'); count($('oG'), sol.g, v => f1(v));
+  $('oRule').innerHTML = `Stop when the last hour adds less than <b>${f2(sol.r)}</b> ${mv.unit}. That is your best average rate including the ${f1(mv.tau)} h switch, and at ${f1(sol.t)} h the task is paying exactly that (${f2(mg)}/h).`;
+  $('oEnd').textContent = f2(rEnd) + '/h (' + Math.round(100 * (rEnd / sol.r - 1)) + ' %)'; $('oHalf').textContent = f2(rHalf) + '/h (' + Math.round(100 * (rHalf / sol.r - 1)) + ' %)';
+  $('vT').textContent = f2(mv.tau) + ' h';
+}
+$('figMVT').addEventListener('pointerdown', e => { const c = e.target.closest('circle[data-i]'); if (!c) return; mvDrag = +c.dataset.i; $('figMVT').setPointerCapture(e.pointerId); e.preventDefault(); });
+$('figMVT').addEventListener('pointermove', e => { if (mvDrag < 0) return; const s = $('figMVT').querySelector('svg'), r = s.getBoundingClientRect(), yMax = +s.dataset.ymax, mt = +s.dataset.mt, mb = +s.dataset.mb;
+  let q = (r.height - mb - (e.clientY - r.top)) / (r.height - mt - mb) * yMax; const lo = mv.pts[mvDrag - 1] + .05, hi = mvDrag < mv.pts.length - 1 ? mv.pts[mvDrag + 1] - .05 : 99; mv.pts[mvDrag] = Math.max(lo, Math.min(hi, q)); drawMVT(); });
+$('figMVT').addEventListener('pointerup', () => { mvDrag = -1; });
+$('figMVT').style.touchAction = 'none';
+$('rT').addEventListener('input', e => { mv.tau = +e.target.value; drawMVT(); });
+document.querySelectorAll('#pMvt .pill').forEach(b => b.onclick = () => { mv = JSON.parse(JSON.stringify(MV[b.dataset.m])); $('rT').value = mv.tau; document.querySelectorAll('#pMvt .pill').forEach(x => x.classList.toggle('on', x === b)); drawMVT(); });
+$('bCopy').onclick = () => { const t = $('oRule').textContent + ` (stop after about ${$('oT').textContent}; marginal value theorem, Charnov 1976.)`;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $('cpMsg').textContent = 'Copied.', () => $('cpMsg').textContent = 'Copy is blocked here; select the rule text instead.'); };
+
+/* ---------- worker: Monte Carlo sweep ---------- */
+const wsrc = $('core').textContent + `
+onmessage = e => { const m = e.data, d = m.d, mcs = []; for (let c = 0; c <= 4.001; c += 0.2) mcs.push(+c.toFixed(2));
+  const strats = mcs.map(c => ({ mc: c })).concat([{ mc: null }]), acc = strats.map(() => ({ s: 0, n: 0, lo: 0 }));
+  for (let k = 1; k <= m.days; k++) { const r = TAN.race(d, strats, k * 7919 + 13, 2); r.forEach((o, i) => { if (o.finished) { acc[i].s += o.speed; acc[i].n++; } else if (o.landed) acc[i].lo++; }); }
+  const sp = acc.map(a => a.n ? a.s / a.n : 0), lo = acc.map(a => a.lo / m.days);
+  postMessage({ id: m.id, mcs, sp: sp.slice(0, mcs.length), lo: lo.slice(0, mcs.length), caut: sp[mcs.length], cautLo: lo[mcs.length] }); };`;
+let worker = null, reqId = 0; try { worker = new Worker(URL.createObjectURL(new Blob([wsrc], { type:'text/javascript' }))); worker.onmessage = onSweep; } catch (e) { worker = null; }
+function requestSweep() { sweep = null; drawSweep(); const msg = { id:++reqId, d:d(), days:220 }; if (worker) worker.postMessage(msg); else setTimeout(() => onSweep({ data:localSweep(msg) }), 30); }
+function localSweep(m) { const mcs = [], sp = [], lo = []; for (let c = 0; c <= 4.001; c += .4) mcs.push(+c.toFixed(2)); const strats = mcs.map(c => ({ mc:c })).concat([{ mc:null }]), acc = strats.map(() => ({ s:0, n:0, lo:0 }));
+  for (let k = 1; k <= 60; k++) T.race(m.d, strats, k * 7919 + 13, 2).forEach((o, i) => { if (o.finished) { acc[i].s += o.speed; acc[i].n++; } else if (o.landed) acc[i].lo++; });
+  acc.forEach((a, i) => { if (i < mcs.length) { sp.push(a.n ? a.s / a.n : 0); lo.push(a.lo / 60); } }); const c = acc[mcs.length]; return { id:m.id, mcs, sp, lo, caut:c.n ? c.s / c.n : 0 }; }
+function onSweep(e) { const r = e.data; if (r.id !== reqId) return; sweep = r; sweep.tMC = tMC; drawSweep();
+  const vt = interp(tMC), gain = sweep.caut > 0 ? (vt / sweep.caut - 1) * 100 : 0;
+  count($('claimV'), gain, v => '+' + Math.round(v) + ' %'); count($('w3'), vt, v => f1(v) + ' km/h');
+  $('w3t').innerHTML = `mean cross-country speed of the tangent pilot over ${220} simulated days on this sky, against <b>${f1(sweep.caut)} km/h</b> for the cautious one. Same glider, same air.`;
+  $('sweepSub').textContent = `Left: the climb inside a typical thermal by height, with the band the solver picks. Right: 220 simulated days flown at every MacCready setting; orange percentages are land-outs. The theory line lands on the flat top of the simulated curve.`; }
+
+/* ---------- boot ---------- */
+const roF = new ResizeObserver(() => { drawBand(); drawSweep(); drawTwin(); drawMVT(); });
+['figBand', 'figSweep', 'figA', 'figB', 'figMVT'].forEach(id => roF.observe($(id)));
+labels(); derive(); newRace(true); stories(); drawMVT(); requestSweep(); size(); requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>

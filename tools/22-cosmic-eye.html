@@ -1,0 +1,620 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cosmic Eye</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-inspiring, one live physics instrument
+   IDEA a muography observatory: the sky is the X-ray tube, time is the dose
+   PICTURE a navy cross-section of a mountain, muon streaks raining in, view fans, a reconstruction glowing where mass is missing
+   COLOUR his website: #fff7f9 ground with drifting blobs, ink #0b1f4b, rose / indigo / peach / lavender
+   TYPE Inter 200-700
+   LAYOUT title band, full-width stage, control card, live figures; phone: title, stage, controls */
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+header{padding:44px 0 22px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:14px}}
+.eyebrow{font-size:.8rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.5rem,7vw,5.4rem);line-height:.98;margin:.16em 0 .18em;font-weight:200;letter-spacing:-.045em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:640px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:440px;justify-self:end}
+.quote b{display:block;font-size:1.12rem;font-weight:300;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+@media(max-width:860px){.quote{justify-self:start}}
+@media(max-width:600px){.quote{display:none}.promise{font-size:1rem}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:#0b1f4b;box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset}
+.stage canvas{display:block;width:100%;aspect-ratio:2.15/1;touch-action:none;cursor:crosshair}
+@media(max-width:700px){.stage{border-radius:24px}.stage canvas{aspect-ratio:0.95/1}}
+.hud{position:absolute;left:18px;top:16px;color:#fff;pointer-events:none;display:flex;gap:22px;flex-wrap:wrap}
+.hud div{line-height:1.1}
+.hud small{display:block;color:#c9d3f5;font-size:.72rem;margin-bottom:3px}
+.hud strong{font-size:1.9rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gauges{position:absolute;right:16px;top:14px;display:flex;gap:10px;pointer-events:none}
+.gauge{width:92px;text-align:center;color:#fff}
+.gauge svg{width:92px;height:92px;display:block}
+.gauge small{display:block;color:#c9d3f5;font-size:.7rem;line-height:1.2;margin-top:-2px}
+.tip{position:absolute;left:18px;bottom:14px;color:#dfe6ffcc;font-size:.78rem;pointer-events:none;max-width:calc(100% - 36px)}
+.tip b{color:#ffc9da;font-weight:600}
+@media(max-width:700px){.hud{left:12px;top:10px;gap:14px}.hud strong{font-size:1.3rem}.gauges{right:8px;top:8px;gap:2px}.gauge{width:64px}.gauge svg{width:64px;height:64px}.gauge small{font-size:.62rem}.tip{display:none}}
+
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px}
+.controls{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px 22px}
+@media(max-width:980px){.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.controls{grid-template-columns:1fr}}
+.lbl{font-size:.78rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:.82rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;min-height:36px}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.accent{background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-color:transparent}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+.hint{font-size:.78rem;color:var(--soft);margin-top:6px}
+.stats{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{padding:14px 18px}
+.stat small{display:block;color:var(--soft);font-size:.78rem}
+.stat strong{display:block;font-size:2rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:.78rem;color:var(--soft)}
+.advice{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--ink);color:#fff;border-color:transparent}
+.card.advice p{margin:0;color:#dfe6ffdd;font-size:.95rem}
+.advice p b{color:#fff}
+.advice .big{font-size:2.3rem;font-weight:200;letter-spacing:-.03em;color:#ffc9da;white-space:nowrap}
+@media(max-width:700px){.advice{grid-template-columns:1fr;gap:6px}}
+
+section{padding:56px 0 0}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.95rem}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend i.d{background:none;border-top:2px dashed currentColor;height:0}
+.idea-pic{display:block;width:100%;height:auto}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.card.spot p{color:#dfe6ffcc}
+.spot .v{font-size:3.1rem;font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.spot small{color:#ffc9da;font-size:.8rem}
+.tag{display:inline-block;font-size:.74rem;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px;font-weight:500}
+.about li{color:var(--soft);font-size:.93rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.ok{color:#2f8f63;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:.8rem}
+td.y{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.copy{margin-top:10px}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding:56px 0 40px}
+@media(max-width:600px){table{font-size:.8rem}th,td{padding:7px 5px}}
+</style>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Physics and imaging</div>
+  <h1>Cosmic <b>Eye</b></h1>
+  <p class="promise">X-ray a mountain with particles that fall from the sky. Hide a chamber, place detectors, and watch the void appear from nothing but counting. Then let the tool tell you how many days to wait and where your next detector should go.</p>
+ </div>
+ <div class="quote"><b>About one muon crosses a hand-sized area every second.</b>Made 15 km up by cosmic rays, they pass through hundreds of metres of rock. Count where more get through, and you have found missing mass.</div>
+</header>
+
+<div class="stage" id="stage">
+ <canvas id="cv" aria-label="Cross-section of a mountain with muon detectors. Drag detectors or paint hidden voids."></canvas>
+ <div class="hud"><div><small>Days counting</small><strong id="hDay">0.0</strong></div><div><small>Muons recorded</small><strong id="hMu">0</strong></div></div>
+ <div class="gauges">
+  <div class="gauge"><svg viewBox="0 0 92 92" id="gK"></svg><small>Known-shape test</small></div>
+  <div class="gauge"><svg viewBox="0 0 92 92" id="gB"></svg><small>Blind search</small></div>
+ </div>
+ <div class="tip" id="tip"><b>Drag</b> a detector · switch to <b>Carve</b> and paint inside the rock · tap the <b>+</b> ghost to add the best next detector</div>
+</div>
+
+<div class="card controls">
+ <div><div class="lbl">Target</div>
+  <div class="pills" id="pScene"><button class="pill on" data-s="volcano">Volcano conduit</button><button class="pill" data-s="single">One eye only</button><button class="pill" data-s="pyramid">Pyramid corridor</button><button class="pill" data-s="ore">Dense ore lens</button><button class="pill" data-s="sketch">Draw your own</button></div>
+  <div class="hint" id="sceneNote"></div></div>
+ <div><div class="lbl">Your hand</div>
+  <div class="pills" id="pTool"><button class="pill on" data-t="move">Move detectors</button><button class="pill" data-t="carve">Carve void</button><button class="pill" data-t="dense">Pack dense rock</button><button class="pill" data-t="erase">Restore rock</button></div>
+  <div class="lbl" style="margin-top:12px">Brush <b id="vBrush">4 cells</b></div><input type="range" id="rBrush" min="1" max="10" value="4" aria-label="Brush size"></div>
+ <div><div class="lbl">Clock</div>
+  <div class="pills" id="pSpeed"><button class="pill" id="bPlay">Pause</button><button class="pill" data-v="0.25">¼ day/s</button><button class="pill on" data-v="1">1 day/s</button><button class="pill" data-v="10">10 days/s</button><button class="pill" id="bReset">Restart</button></div>
+  <div class="lbl" style="margin-top:12px">Detector area <b id="vArea">1 m²</b></div><input type="range" id="rArea" min="-2" max="1" step="0.25" value="0" aria-label="Detector area"></div>
+ <div style="grid-column:1/-1"><div class="pills" style="margin-top:0"><button class="pill accent" id="bAdd">Add detector at best spot</button><button class="pill" id="bRem">Remove last detector</button><button class="pill on" id="tTruth">Show the hidden answer</button><button class="pill on" id="tFan">Show view fans</button><button class="pill on" id="tRec">Show reconstruction</button><button class="pill on" id="tPlan">Show placement map</button></div></div>
+</div>
+
+<div class="stats">
+ <div class="card stat"><small>Known-shape significance</small><strong id="sK">0.0σ</strong><span id="sK2">5σ expected in —</span></div>
+ <div class="card stat"><small>Blind-search significance</small><strong id="sB">0.0σ</strong><span id="sB2">5σ expected in —</span></div>
+ <div class="card stat"><small>Directions through rock</small><strong id="sN">0</strong><span id="sN2">angular bins, all detectors</span></div>
+ <div class="card stat"><small>Thickest line of sight</small><strong id="sX">—</strong><span id="sX2">minimum muon energy —</span></div>
+</div>
+<div class="card advice"><div class="big" id="aBig">—</div><p id="aTxt">Computing the best place for the next detector…</p><button class="pill" id="bCopy" style="background:#fff">Copy run summary</button></div>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <p class="sub">Muography turns three facts into an imaging method. You never send anything into the object. The sky is the source and patience is the dose.</p>
+ <div class="g3">
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 130" aria-hidden="true"><defs><linearGradient id="ia" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dfe6ff"/><stop offset="1" stop-color="#ffd9e4"/></linearGradient></defs><rect width="300" height="130" rx="18" fill="url(#ia)"/><g stroke="#5b5bd6" stroke-width="1.6" stroke-linecap="round"><line x1="40" y1="8" x2="70" y2="120"/><line x1="120" y1="8" x2="128" y2="120"/><line x1="200" y1="8" x2="180" y2="120"/><line x1="268" y1="8" x2="232" y2="120"/><line x1="90" y1="8" x2="150" y2="120" opacity=".5"/></g><circle cx="150" cy="14" r="6" fill="#e0527e"/><text x="164" y="18" font-size="11" fill="#0b1f4b" font-family="Inter">cosmic ray hits the air</text></svg>
+   <span class="tag">A free, steady source</span><h3>The sky is the X-ray tube</h3><p>Cosmic rays hit the upper atmosphere and make muons, heavy cousins of the electron. They arrive from every direction, most steeply from overhead and fewer near the horizon. They are predictable enough to be described by a formula.</p></div>
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 130" aria-hidden="true"><rect width="300" height="130" rx="18" fill="#0b1f4b"/><path d="M20 120 L150 30 L280 120Z" fill="#4b5180"/><ellipse cx="168" cy="78" rx="18" ry="9" fill="#0b1f4b" stroke="#ffc9da" stroke-dasharray="3 3"/><g stroke-width="1.6"><line x1="60" y1="118" x2="230" y2="10" stroke="#ffc9da"/><line x1="60" y1="118" x2="180" y2="10" stroke="#8a7cf0" opacity=".55"/><line x1="60" y1="118" x2="130" y2="10" stroke="#8a7cf0" opacity=".55"/></g><rect x="50" y="114" width="20" height="7" rx="3" fill="#ffd9a8"/></svg>
+   <span class="tag">Rock is a slow filter</span><h3>Fewer arrive through more mass</h3><p>A muon loses about 2 MeV for every gram of rock per cm² it crosses. Crossing 100 m of rock takes about 60 GeV. So the count from each direction measures the mass along that line. A hidden void lets extra muons through.</p></div>
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 130" aria-hidden="true"><rect width="300" height="130" rx="18" fill="#fff"/><path d="M30 110 Q 120 108 150 70 T 280 20" fill="none" stroke="#5b5bd6" stroke-width="3"/><path d="M30 112 Q 160 112 210 70 T 280 30" fill="none" stroke="#f0954a" stroke-width="3"/><line x1="30" y1="45" x2="280" y2="45" stroke="#e0527e" stroke-dasharray="5 5"/><text x="34" y="40" font-size="11" fill="#e0527e" font-family="Inter">5σ discovery</text><text x="218" y="124" font-size="11" fill="#42537e" font-family="Inter">days →</text></svg>
+   <span class="tag">Counting is the measurement</span><h3>Time buys certainty</h3><p>Counts are random, so a 2% excess means nothing until you have counted enough. Signal grows like t and noise like √t. The question becomes: how many days, and from where?</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>What you just <b>saw</b></h2>
+ <p class="sub" id="sawTxt">Two ways to call a discovery, computed live from the counts above. If you already know the shape you are testing, significance rises like √t. If you are searching blind, you pay a look-elsewhere penalty first, then rise like t.</p>
+ <div class="g21">
+  <div class="card"><div class="fig" id="fZ"></div>
+   <div class="legend"><span style="color:#5b5bd6"><i style="background:#5b5bd6"></i>known shape, observed</span><span style="color:#5b5bd6"><i class="d"></i>expected</span><span style="color:#f0954a"><i style="background:#f0954a"></i>blind search, observed</span><span style="color:#f0954a"><i class="d"></i>expected</span></div></div>
+  <div class="card spot"><small>The decision this informs</small><div class="v" id="vDec">—</div><p id="tDec" style="margin-top:12px">Computing…</p></div>
+ </div>
+ <div class="g2" style="margin-top:16px">
+  <div class="card"><h3>One detector sees only lines</h3><p>A single detector measures the total mass along each direction. A void anywhere on that line gives the same count. So one eye paints a streak, not a spot. Try the <b>One eye only</b> target. A second view crosses the first, and the void condenses where the lines intersect.</p></div>
+  <div class="card"><h3>Every direction, one detector</h3><div class="pills" id="pDet" style="margin-top:0"></div><div class="fig sm" id="fA"></div><p class="hint">Observed count ÷ count expected for solid rock, per viewing direction. Bars show ±1σ counting noise. The dashed curve is the truth. Above 1 means less mass than expected along that line.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The physics <b>in two curves</b></h2>
+ <p class="sub">Everything on this page follows from these two relations. The first is how much energy a muon needs to cross a given thickness of rock. The second is how many muons above that energy arrive from each zenith angle.</p>
+ <div class="g2">
+  <div class="card"><h3>Energy needed to cross rock</h3><div class="fig sm" id="fE"></div><p class="hint">Standard rock (2.65 g/cm³). Ionisation dominates below ~500 GeV, the critical energy. Above it, radiative losses take over.</p></div>
+  <div class="card"><h3>Muons that make it through</h3><div class="fig sm" id="fF"></div><p class="hint">Muons per m² per day per steradian above that energy, versus zenith angle. Near the horizon the flux is weak but harder, which is why thick targets are viewed nearly sideways.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Thinking you can <b>take elsewhere</b></h2>
+ <p class="sub">The method lives in particle physics and geoscience. Its way of thinking applies to any measurement that counts events and looks from a limited set of angles.</p>
+ <div class="g3">
+  <div class="card"><span class="tag">Plan the dose</span><h3>Decide the exposure before you start</h3><p>With a hypothesis in hand, the expected significance per day is computable before a single count. That turns "let's measure and see" into a budget: days to 5σ, and whether the experiment is worth it at all.</p></div>
+  <div class="card"><span class="tag">Views beat patience</span><h3>A new angle can beat more time</h3><p id="tView">Doubling the counting time raises significance by 41%. A well-placed new viewpoint often does far more, because it removes an ambiguity that time alone cannot.</p></div>
+  <div class="card"><span class="tag">Subtract the expected</span><h3>The signal is the deviation</h3><p>Raw counts are dominated by geometry and thickness. What matters is the ratio to a reference model of "nothing hidden". A good reference model is what makes a 3% excess readable.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model</h3>
+   <ul>
+    <li><b>Flux at the surface</b>: Guan et al. (2015) modification of the Gaisser formula, valid at all zenith angles and low energies.<div class="eq">dI/dE = 0.14·[E(1+3.64/(E·cosθ*^1.29))]^−2.7 · [1/(1+1.1E·cosθ*/115) + 0.054/(1+1.1E·cosθ*/850)]</div>cos θ* corrects for Earth's curvature (Chirkin parameters P1…P5). Units: cm⁻² s⁻¹ sr⁻¹ GeV⁻¹.</li>
+    <li><b>Energy loss</b>: −dE/dX = a(E) + b(E)·E, with a and b interpolated from the PDG table for standard rock. Integrated with RK4 to give the minimum energy E<sub>min</sub>(X) for opacity X = ∫ρ dl (g/cm²).</li>
+    <li><b>Forward model</b>: each detector has 72 viewing directions, 4–176° in elevation. Expected counts per direction are N = I(&gt;E<sub>min</sub>, θ) · S · Δα · Δψ · t, with azimuthal acceptance Δψ = 0.3 rad. Counts are Poisson-sampled.</li>
+    <li><b>Known-shape test</b> (matched filter): Z = Σw(N−N<sub>ref</sub>)/√(Σw²N<sub>ref</sub>), with w = (N<sub>void</sub>−N<sub>ref</sub>)/N<sub>ref</sub>. Expected Z = z₁√t.</li>
+    <li><b>Blind search</b>: χ² over the n directions through rock. Z<sub>blind</sub> = (χ² − n)/√(2n). Expected = t·z₁²/√(2n).</li>
+    <li><b>Reconstruction</b>: each direction's count is inverted to an opacity, and the deficit versus the reference model is spread back along the line by SART (signed, 20 sweeps, relaxation 0.3, each line weighted by its counting noise, then one light smoothing pass) on a coarse grid inside the rock.</li>
+    <li><b>Placement map</b>: for candidate positions along the surface, the tool computes the significance per day that a new detector there would add if the hidden structure is real.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Verification (run in node before publishing)</h3>
+   <ul id="verList">
+   </ul>
+   <h3 style="margin-top:12px">Limits</h3>
+   <ul><li>A 2D cross-section, not 3D. No multiple scattering, no detector background and no fake tracks. Real muography at kilometre thickness is often background-limited, so these exposure times are a best case. No uncertainty in the reference density model is included either; in practice that is often the biggest error. Scenes are schematic and synthetic. The pyramid is not a survey of any real monument.</li></ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Muography milestones</h3>
+  <div class="scroll"><table><thead><tr><th>Year</th><th>What happened</th><th>Reference</th></tr></thead><tbody id="tbl"></tbody></table></div></div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools · Scenes are synthetic; physics constants from the cited sources</footer>
+</div>
+
+<script type="text/plain" id="coreSrc">// Cosmic Eye numerical core: muon flux, energy loss, opacity ray tracing, forward model, inversion.
+// Shared verbatim by node verification and the page's Web Worker.
+var MU = (function(){
+  // PDG RPP (cosmic-ray review, Table "muons in standard rock"): E (GeV), range R (km w.e.), a (MeV g^-1 cm^2), b (1e-6 g^-1 cm^2)
+  var PDG = [[10,0.05,2.17,1.90],[100,0.41,2.44,3.04],[1000,2.45,2.68,3.92],[10000,6.09,2.93,4.35]];
+  function ab(E){ // log-E interpolation of a (GeV per g/cm2) and b (per g/cm2), clamped
+    var l=Math.log10(Math.max(E,1e-3)), i, t;
+    if(l<=1){i=0;t=0;} else if(l>=4){i=2;t=1;} else {i=Math.min(2,Math.floor(l-1)); t=(l-1)-i;}
+    var a=PDG[i][2]+(PDG[i+1][2]-PDG[i][2])*t, b=PDG[i][3]+(PDG[i+1][3]-PDG[i][3])*t;
+    // below 10 GeV ionisation loss falls slowly toward ~1.8 at a few hundred MeV (minimum ionising); keep a gentle slope
+    if(l<1){ a=2.17-0.18*(1-Math.max(l,-1))/2; }
+    return [a*1e-3, b*1e-6];
+  }
+  function dEdX(E){var p=ab(E);return p[0]+p[1]*E;}
+  // Table: opacity X (g/cm2) -> minimum surface energy Emin (GeV), via RK4 integration of dE/dX = a(E)+b(E)E
+  var E0=0.16, NX=600, XMAX=2e6, LX=[], LE=[];
+  (function(){
+    var X=0, E=E0, lx0=Math.log(10), lx1=Math.log(XMAX);
+    LX.push(0); LE.push(E0);
+    for(var k=1;k<=NX;k++){
+      var Xn=Math.exp(lx0+(lx1-lx0)*(k-1)/(NX-1)), n=Math.max(4,Math.ceil((Xn-X)/200)), h=(Xn-X)/n;
+      for(var j=0;j<n;j++){var k1=dEdX(E),k2=dEdX(E+h*k1/2),k3=dEdX(E+h*k2/2),k4=dEdX(E+h*k3);E+=h*(k1+2*k2+2*k3+k4)/6;}
+      X=Xn; LX.push(X); LE.push(E);
+    }
+  })();
+  function interp(xs,ys,x){ // monotone xs
+    if(x<=xs[0])return ys[0]; var n=xs.length; if(x>=xs[n-1])return ys[n-1];
+    var lo=0,hi=n-1; while(hi-lo>1){var m=(lo+hi)>>1; if(xs[m]>x)hi=m; else lo=m;}
+    var t=(x-xs[lo])/(xs[hi]-xs[lo]); return ys[lo]+(ys[hi]-ys[lo])*t;
+  }
+  function Emin(X){ return X<=0?E0:interp(LX,LE,X); }
+  function range(E){ return interp(LE,LX,E); }
+  // Guan et al. 2015 (arXiv:1509.06176) modified Gaisser formula, cm^-2 s^-1 sr^-1 GeV^-1
+  var P1=0.102573,P2=-0.068287,P3=0.958633,P4=0.0407253,P5=0.817285;
+  function cosStar(c){ c=Math.max(0,Math.min(1,c)); return Math.sqrt((c*c+P1*P1+P2*Math.pow(c,P3)+P4*Math.pow(c,P5))/(1+P1*P1+P2+P4)); }
+  function fluxDiff(E,c){ var cs=cosStar(c);
+    return 0.14*Math.pow(E*(1+3.64/(E*Math.pow(cs,1.29))),-2.7)*(1/(1+1.1*E*cs/115)+0.054/(1+1.1*E*cs/850)); }
+  function intFluxDirect(Em,c){ // integral Em..1e6 GeV in ln E, Simpson
+    var a=Math.log(Math.max(Em,0.1)), b=Math.log(1e6), n=400, h=(b-a)/n, s=0;
+    for(var i=0;i<=n;i++){var E=Math.exp(a+i*h), f=fluxDiff(E,c)*E, w=(i===0||i===n)?1:(i%2?4:2); s+=w*f;}
+    return s*h/3;
+  }
+  // 2D table in (log10 Emin, cos zenith) for speed
+  var TE=120, TC=61, TAB=new Float64Array(TE*TC), lE0=-1, lE1=5;
+  for(var i=0;i<TE;i++)for(var j=0;j<TC;j++){ TAB[i*TC+j]=Math.log(intFluxDirect(Math.pow(10,lE0+(lE1-lE0)*i/(TE-1)), j/(TC-1))+1e-300); }
+  function intFlux(Em,c){
+    var u=(Math.log10(Math.max(Em,0.1))-lE0)/(lE1-lE0)*(TE-1), v=Math.max(0,Math.min(1,c))*(TC-1);
+    u=Math.max(0,Math.min(TE-1.0001,u)); var i=Math.floor(u), j=Math.min(TC-2,Math.floor(v)), du=u-i, dv=v-j;
+    var f=(1-du)*(1-dv)*TAB[i*TC+j]+du*(1-dv)*TAB[(i+1)*TC+j]+(1-du)*dv*TAB[i*TC+j+1]+du*dv*TAB[(i+1)*TC+j+1];
+    return Math.exp(f);
+  }
+  // opacity along a ray. grid: {nx,nz,cell (m), rho Float32Array (g/cm3), row 0 = bottom}
+  function traceX(g,x0,z0,ang,out){ // ang = elevation measured from +x axis (0..pi), returns X in g/cm2
+    var dx=Math.cos(ang), dz=Math.sin(ang), step=0.5, x=x0/g.cell, z=z0/g.cell, X=0, n=0;
+    while(n++<4000){ x+=dx*step; z+=dz*step; if(x<0||x>=g.nx||z<0||z>=g.nz)break;
+      var r=g.rho[(z|0)*g.nx+(x|0)]; if(r>0){X+=r; if(out)out.push((z|0)*g.nx+(x|0));} }
+    return X*step*g.cell*100; // cells*step*m -> cm
+  }
+  function bins(nb){var a=[],lo=4*Math.PI/180,hi=Math.PI-lo;for(var k=0;k<nb;k++)a.push(lo+(hi-lo)*(k+0.5)/nb);return a;}
+  // expected counts per day per bin for detector d {x,z} (m), area S m^2, azimuthal acceptance dpsi rad
+  function response(g,d,nb,S,dpsi){
+    var an=bins(nb), dA=(Math.PI-8*Math.PI/180)/nb, out=new Float64Array(nb), Xs=new Float64Array(nb);
+    for(var k=0;k<nb;k++){ var X=traceX(g,d.x,d.z,an[k]); Xs[k]=X; var c=Math.sin(an[k]);
+      out[k]=intFlux(Emin(X),c)*S*1e4*dA*dpsi*86400; }
+    return {rate:out,X:Xs,ang:an};
+  }
+  // matched-filter significance per day: Z1 = sqrt(sum (Nv-Nr)^2/Nr) for t=1 day; Z(t)=Z1*sqrt(t)
+  function z1(rv,rr){var s=0;for(var k=0;k<rv.length;k++){if(rr[k]>0)s+=(rv[k]-rr[k])*(rv[k]-rr[k])/rr[k];}return Math.sqrt(s);}
+  // invert counts -> opacity: find X with intFlux(Emin(X),c)*K = N  (monotone decreasing in X)
+  function invertX(N,K,c){ var lo=0,hi=XMAX; if(N<=0)return NaN; if(intFlux(Emin(0),c)*K<=N)return 0;
+    for(var it=0;it<60;it++){var m=(lo+hi)/2; if(intFlux(Emin(m),c)*K>N)lo=m; else hi=m;} return (lo+hi)/2; }
+  // SART on a coarse grid of density deficit (g/cm3), constrained to cells where mask>0, with non-negativity
+  function sart(g,rays,cf,iters,relax,signed,smooth){ // rays: [{x,z,ang,dX}] dX g/cm2 deficit; cf coarse factor
+    var cx=Math.ceil(g.nx/cf), cz=Math.ceil(g.nz/cf), f=new Float64Array(cx*cz), mask=new Uint8Array(cx*cz);
+    for(var i=0;i<g.nz;i++)for(var j=0;j<g.nx;j++) if(g.body[i*g.nx+j]) mask[((i/cf)|0)*cx+((j/cf)|0)]=1;
+    var R=rays.map(function(r){ var cells=[]; traceXbody(g,r.x,r.z,r.ang,cells); var w={};
+      for(var q=0;q<cells.length;q++){var c=cells[q], k=(((c/g.nx)|0)/cf|0)*cx+(((c%g.nx)/cf)|0); w[k]=(w[k]||0)+0.5*g.cell*100;}
+      var idx=Object.keys(w).map(Number).filter(function(k){return mask[k];}), wt=idx.map(function(k){return w[k];});
+      var n2=0; for(var q=0;q<wt.length;q++)n2+=wt[q]*wt[q]; return {idx:idx,wt:wt,n2:n2,y:r.dX,s:(r.w===undefined?1:r.w)}; });
+    for(var it=0;it<iters;it++){ for(var r=0;r<R.length;r++){ var ry=R[r]; if(!ry.n2)continue; var p=0;
+        for(var q=0;q<ry.idx.length;q++)p+=ry.wt[q]*f[ry.idx[q]];
+        var c=relax*ry.s*(ry.y-p)/ry.n2; for(var q=0;q<ry.idx.length;q++){var k=ry.idx[q]; f[k]=signed?f[k]+c*ry.wt[q]:Math.max(0,f[k]+c*ry.wt[q]);} } }
+    if(smooth){var h=new Float64Array(f.length);for(var i=0;i<cz;i++)for(var j=0;j<cx;j++){if(!mask[i*cx+j])continue;var s=0,n=0;for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=cz||jj>=cx||!mask[ii*cx+jj])continue;var wq=(a||b)?1:2;s+=wq*f[ii*cx+jj];n+=wq;}h[i*cx+j]=s/n;}f=h;}
+    return {f:f,cx:cx,cz:cz,mask:mask};
+  }
+  function traceXbody(g,x0,z0,ang,out){ var dx=Math.cos(ang),dz=Math.sin(ang),x=x0/g.cell,z=z0/g.cell,n=0;
+    while(n++<4000){x+=dx*0.5;z+=dz*0.5;if(x<0||x>=g.nx||z<0||z>=g.nz)break;var c=(z|0)*g.nx+(x|0);if(g.body[c])out.push(c);} }
+  function poisson(m,rnd){ if(m<30){var L=Math.exp(-m),k=0,p=1;do{k++;p*=rnd();}while(p>L);return k-1;}
+    var u=rnd()||1e-12,v=rnd(); return Math.max(0,Math.round(m+Math.sqrt(m)*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))); }
+  return {PDG:PDG,ab:ab,dEdX:dEdX,Emin:Emin,range:range,cosStar:cosStar,fluxDiff:fluxDiff,intFluxDirect:intFluxDirect,intFlux:intFlux,
+    traceX:traceX,bins:bins,response:response,z1:z1,invertX:invertX,sart:sart,poisson:poisson};
+})();
+
+
+// Scene builders: return {name,nx,nz,cell,rhoRef,rhoTrue,body,dets,label}
+var SCENES = (function(){
+  var NX=220, NZ=100;
+  function blank(cell){var n=NX*NZ;return {nx:NX,nz:NZ,cell:cell,rhoRef:new Float32Array(n),rhoTrue:null,body:new Uint8Array(n)};}
+  function fin(s){s.rhoTrue=s.rhoRef.slice();return s;}
+  function disc(s,arr,cx,cz,rx,rz,val,onlyBody){for(var i=0;i<s.nz;i++)for(var j=0;j<s.nx;j++){var u=(j-cx)/rx,v=(i-cz)/rz;if(u*u+v*v<1&&(!onlyBody||s.body[i*s.nx+j]))arr[i*s.nx+j]=val;}}
+  function rect(s,arr,x0,z0,x1,z1,val){for(var i=Math.max(0,z0);i<Math.min(s.nz,z1);i++)for(var j=Math.max(0,x0);j<Math.min(s.nx,x1);j++)arr[i*s.nx+j]=val;}
+  function surface(s,j){for(var i=s.nz-1;i>=0;i--)if(s.body[i*s.nx+j])return i+1;return 0;}
+  function volcano(){
+    var s=blank(10); // 2.2 km x 1.0 km
+    for(var j=0;j<NX;j++){var x=(j-110)/110, h=8+56*Math.exp(-Math.pow(Math.abs(x)/0.42,1.55)); if(Math.abs(j-110)<6)h-=4*(1-Math.abs(j-110)/6);
+      for(var i=0;i<h&&i<NZ;i++){var c=i*NX+j; s.body[c]=1; s.rhoRef[c]=2.5+0.08*Math.sin(i*0.55+0.25*Math.sin(j*0.07));}}
+    fin(s);
+    // hidden truth: a gas-rich conduit and a shallow low-density pocket
+    for(var i=22;i<50;i++)for(var j=0;j<NX;j++){var w=2.2+0.04*(i-22), c=i*NX+j; if(Math.abs(j-110-0.06*(i-40))<w&&s.body[c])s.rhoTrue[c]=1.5;}
+    disc(s,s.rhoTrue,108,34,8,5,1.4,true);
+    s.dets=[{x:52*10,z:surface(s,52)*10+5},{x:166*10,z:surface(s,166)*10+5}];
+    s.name='Volcano'; s.span='2.2 km wide'; return s;
+  }
+  function pyramid(){
+    var s=blank(1.5); // 330 m x 150 m schematic section, base 230 m, height 146 m
+    var cx=110, half=230/2/1.5, H=146/1.5;
+    for(var j=0;j<NX;j++){var h=Math.max(0,H*(1-Math.abs(j-cx)/half)); if(h<=0)continue; h+=4;
+      for(var i=4;i<h&&i<NZ;i++){var c=i*NX+j;s.body[c]=1;s.rhoRef[c]=2.2;}
+      for(var i=0;i<4;i++){var c=i*NX+j;s.body[c]=1;s.rhoRef[c]=2.6;}}
+    for(var j=0;j<NX;j++)for(var i=0;i<4;i++){var c=i*NX+j;s.body[c]=1;s.rhoRef[c]=2.6;}
+    // known spaces (in both models): a sloping gallery and two chambers (schematic)
+    for(var t=0;t<1;t+=0.004){var x=cx-2+t*30, z=18+t*30; rect(s,s.rhoRef,Math.round(x)-1,Math.round(z)-3,Math.round(x)+2,Math.round(z)+3,0);}
+    rect(s,s.rhoRef,cx+26,46,cx+34,52,0); rect(s,s.rhoRef,cx-6,14,cx+2,19,0);
+    fin(s);
+    for(var t=0;t<1;t+=0.004){var x=cx-2+t*22, z=60+t*20; rect(s,s.rhoTrue,Math.round(x)-1,Math.round(z)-2,Math.round(x)+2,Math.round(z)+2,0);}
+    s.dets=[{x:(cx-2)*1.5,z:16*1.5},{x:(cx+62)*1.5,z:5*1.5}];
+    s.name='Pyramid'; s.span='330 m wide, schematic'; return s;
+  }
+  function single(){var s=volcano(); s.dets=[s.dets[0]]; s.name='One eye'; return s;}
+  function ore(){
+    var s=blank(6); // 1.3 km x 600 m hill
+    for(var j=0;j<NX;j++){var x=(j-110)/110,h=10+50*Math.exp(-x*x/0.22)+4*Math.sin(j*0.09);
+      for(var i=0;i<h&&i<NZ;i++){var c=i*NX+j;s.body[c]=1;s.rhoRef[c]=2.65;}}
+    fin(s); disc(s,s.rhoTrue,122,36,13,6,3.9,true);
+    s.dets=[{x:40*6,z:surface(s,40)*6+3},{x:190*6,z:surface(s,190)*6+3},{x:110*6,z:12*6}];
+    s.name='Ore lens'; s.span='1.3 km wide'; return s;
+  }
+  function sketch(){var s=volcano(); s.rhoTrue=s.rhoRef.slice(); s.name='Blank'; return s;}
+  return {volcano:volcano,pyramid:pyramid,single:single,ore:ore,sketch:sketch,surface:surface};
+})();
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SRC=$('coreSrc').textContent;
+(0,eval)(SRC); // defines MU and SCENES on the page for charts and painting
+const NB=72, DPSI=0.3, DA=(Math.PI-8*Math.PI/180)/NB, CF=4;
+const workerCode=SRC+`
+let G=null;
+function exitLen(g,d,ang){const dx=Math.cos(ang),dz=Math.sin(ang);let x=d.x/g.cell,z=d.z/g.cell,n=0,last=0,first=-1;while(n++<4000){x+=dx*0.5;z+=dz*0.5;if(x<0||x>=g.nx||z<0||z>=g.nz)break;if(g.body[(z|0)*g.nx+(x|0)]){if(first<0)first=n;last=n;}}return [first<0?0:first*0.5*g.cell,last*0.5*g.cell];}
+onmessage=function(e){const m=e.data;
+ if(m.type==='scene'){G=m.s;return;}
+ if(m.type==='model'){const g0={nx:G.nx,nz:G.nz,cell:G.cell,rho:G.rhoRef,body:G.body},g1={nx:G.nx,nz:G.nz,cell:G.cell,rho:m.rhoTrue,body:G.body};G.rhoTrue=m.rhoTrue;
+  const dets=m.dets.map(d=>{const r0=MU.response(g0,d,${NB},m.area,${DPSI}),r1=MU.response(g1,d,${NB},m.area,${DPSI});const L=[];for(let k=0;k<${NB};k++)L.push(exitLen(g0,d,r0.ang[k]));return {ang:Array.from(r0.ang),X:Array.from(r0.X),rr:Array.from(r0.rate),rv:Array.from(r1.rate),L:L};});
+  const cand=[];for(let j=3;j<G.nx-3;j+=3){let s=0;for(let i=G.nz-1;i>=0;i--)if(G.body[i*G.nx+j]){s=i+1;break;}
+   const d={x:(j+0.5)*G.cell,z:(s+0.4)*G.cell};const r0=MU.response(g0,d,${NB},m.area,${DPSI}),r1=MU.response(g1,d,${NB},m.area,${DPSI});cand.push({x:d.x,z:d.z,z1:MU.z1(r1.rate,r0.rate)});}
+  postMessage({type:'model',id:m.id,dets,cand});return;}
+ if(m.type==='recon'){const g0={nx:G.nx,nz:G.nz,cell:G.cell,rho:G.rhoRef,body:G.body};const rays=[];
+  m.dets.forEach((d,i)=>{const N=m.counts[i],M=m.model[i];for(let k=0;k<${NB};k++){if(M.X[k]<=0||N[k]<8)continue;const c=Math.sin(M.ang[k]);const K=m.area*1e4*${DA}*${DPSI}*86400*m.t;const Xh=MU.invertX(N[k],K,c);if(!isFinite(Xh))continue;const dl=Math.max(1,M.X[k]*0.01);const sl=Math.abs(Math.log(MU.intFlux(MU.Emin(M.X[k]+dl),c))-Math.log(MU.intFlux(MU.Emin(M.X[k]),c)))/dl;const sX=1/Math.sqrt(N[k])/Math.max(sl,1e-12);const s0=0.03*M.X[k];rays.push({x:d.x,z:d.z,ang:M.ang[k],dX:M.X[k]-Xh,w:1/(1+(sX/s0)*(sX/s0))});}});
+  const S=MU.sart(g0,rays,${CF},20,0.3,true,true);postMessage({type:'recon',id:m.id,f:S.f,cx:S.cx,cz:S.cz,mask:S.mask},[S.f.buffer,S.mask.buffer]);}
+};`;
+let W=null; try{W=new Worker(URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'})));}catch(e){W=null;}
+
+// ---------- state ----------
+const NOTES={volcano:'Synthetic stratovolcano, 2.2 km wide. Hidden: a gas-rich conduit (1.5 g/cm³) and a shallow pocket in 2.5 g/cm³ rock.',single:'The same volcano seen from one flank only. Watch the reconstruction smear along the lines of sight.',pyramid:'Schematic stone pyramid, 230 m base, 2.2 g/cm³. Known gallery and chambers are in the reference model; the hidden corridor is not. Detector A sits in a lower chamber.',ore:'Synthetic hill, 2.65 g/cm³, with a dense ore lens (3.9 g/cm³): it blocks muons, so you look for a deficit. Detector C sits in a tunnel.',sketch:'Nothing is hidden yet. Choose Carve void or Pack dense rock and paint inside the mountain.'};
+let S=null, dets=[], model=null, cand=[], counts=[], tDays=0, speed=1, playing=true, mode='move', brush=4, area=1, recon=null, modelId=0, reconBusy=false, sceneKey='volcano';
+let show={truth:true,fan:true,rec:true,plan:true}, hist=[], fmax=1, z1c=0, nRock=0, selDet=0, dirty=0;
+let seed=20261206; const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const LET='ABCDEFGH';
+
+function loadScene(k){sceneKey=k;S=SCENES[k]();dets=S.dets.map(d=>({x:d.x,z:d.z,flash:0}));$('sceneNote').textContent=NOTES[k];
+ if(W)W.postMessage({type:'scene',s:{nx:S.nx,nz:S.nz,cell:S.cell,rhoRef:S.rhoRef,body:S.body}});
+ buildRock();buildTruth();selDet=0;requestModel();}
+function requestModel(){modelId++;resetClock();
+ if(W)W.postMessage({type:'model',id:modelId,dets:dets.map(d=>({x:d.x,z:d.z})),rhoTrue:S.rhoTrue,area:area});}
+function resetClock(){tDays=0;hist=[];counts=dets.map(()=>new Float64Array(NB));recon=null;}
+if(W)W.onmessage=e=>{const m=e.data;
+ if(m.type==='model'&&m.id===modelId){model=m.dets;cand=m.cand;let s=0;nRock=0;model.forEach(M=>{const z=MU.z1(M.rv,M.rr);s+=z*z;M.X.forEach(x=>{if(x>0)nRock++;});});z1c=Math.sqrt(s);
+  fmax=0;for(let i=0;i<S.rhoRef.length;i++)fmax=Math.max(fmax,Math.abs(S.rhoTrue[i]-S.rhoRef[i]));if(!fmax)fmax=1;resetClock();updateStatic();drawAngular();}
+ if(m.type==='recon'){reconBusy=false;if(m.id===modelId)recon=m;}};
+
+// ---------- canvas & geometry ----------
+const cv=$('cv'), g=cv.getContext('2d'); let CW=0,CH=0,DPR=1,sc=1,ox=0,oy=0;
+function fit(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(r.width*DPR)||cv.height!==Math.round(r.height*DPR)){cv.width=Math.round(r.width*DPR);cv.height=Math.round(r.height*DPR);}
+ CW=r.width;CH=r.height;const narrow=CW<700;sc=Math.min(CW/S.nx,(CH-(narrow?6:10))/S.nz);if(narrow)sc=Math.min(CW/S.nx*1.3,(CH*0.78)/S.nz);ox=(CW-S.nx*sc)/2;oy=CH-S.nz*sc;}
+const toScr=(xm,zm)=>[ox+xm/S.cell*sc, oy+(S.nz-zm/S.cell)*sc];
+const toWorld=(px,py)=>[(px-ox)/sc*S.cell,(S.nz-(py-oy)/sc)*S.cell];
+
+// hi-res rock texture with smooth outline (bilinear body mask)
+const RS=4; let rockC=null, truthC=null, maskA=null;
+function bil(arr,x,z){const nx=S.nx,nz=S.nz;x-=.5;z-=.5;const i=Math.max(0,Math.min(nx-2,Math.floor(x))),j=Math.max(0,Math.min(nz-2,Math.floor(z)));const u=Math.max(0,Math.min(1,x-i)),v=Math.max(0,Math.min(1,z-j));
+ return arr[j*nx+i]*(1-u)*(1-v)+arr[j*nx+i+1]*u*(1-v)+arr[(j+1)*nx+i]*(1-u)*v+arr[(j+1)*nx+i+1]*u*v;}
+let bodyS=null;
+function smoothBody(){let a=Float32Array.from(S.body);for(let pass=0;pass<2;pass++){const b=new Float32Array(a.length);for(let i=0;i<S.nz;i++)for(let j=0;j<S.nx;j++){let s=0,n=0;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||jj>=S.nx){continue;}if(ii>=S.nz){n++;continue;}s+=a[ii*S.nx+jj];n++;}b[i*S.nx+j]=i===0?a[j]:s/n;}a=b;}bodyS=a;}
+function buildRock(){smoothBody();const w=S.nx*RS,h=S.nz*RS;rockC=document.createElement('canvas');rockC.width=w;rockC.height=h;const c=rockC.getContext('2d'),im=c.createImageData(w,h),D=im.data;
+ maskA=new Uint8Array(w*h);let s=7;const nz=()=>(s=s*16807%2147483647)/2147483647;
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){const x=(px+.5)/RS,z=S.nz-(py+.5)/RS;const b=bil(bodyS,x,z);if(b<0.5)continue;const r=bil(S.rhoRef,x,z);const o=(py*w+px)*4;
+  const n=nz()*10, strata=Math.sin(z*0.9+Math.sin(x*0.05)*2)*6;
+  if(r<0.3){D[o]=14;D[o+1]=24;D[o+2]=62;D[o+3]=255;}else{const t=Math.min(1,Math.max(0,(r-1.8)/2));D[o]=70+t*-8+strata+n;D[o+1]=76+t*-10+strata+n;D[o+2]=118+t*14+strata+n;D[o+3]=255;}
+  const edge=Math.min(1,(b-0.5)*10);D[o+3]=255*edge;maskA[py*w+px]=1;}
+ c.putImageData(im,0,0);
+ // rim light along surface
+ c.globalCompositeOperation='source-atop';const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,201,218,0.22)');gr.addColorStop(0.5,'rgba(138,124,240,0.05)');gr.addColorStop(1,'rgba(11,31,75,0.25)');c.fillStyle=gr;c.fillRect(0,0,w,h);}
+function buildTruth(){const w=S.nx*RS,h=S.nz*RS;truthC=document.createElement('canvas');truthC.width=w;truthC.height=h;const c=truthC.getContext('2d'),im=c.createImageData(w,h),D=im.data;
+ const diff=new Float32Array(S.nx*S.nz);for(let i=0;i<diff.length;i++)diff[i]=S.rhoTrue[i]-S.rhoRef[i];
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){if(!maskA[py*w+px])continue;const x=(px+.5)/RS,z=S.nz-(py+.5)/RS;const d=bil(diff,x,z);if(Math.abs(d)<0.25)continue;const o=(py*w+px)*4;
+  const edge=Math.abs(d)<0.45, hatch=((px+py)%10)<2;
+  if(d<0){D[o]=255;D[o+1]=201;D[o+2]=218;}else{D[o]=160;D[o+1]=200;D[o+2]=255;}D[o+3]=edge?235:(hatch?150:38);}
+ c.putImageData(im,0,0);}
+
+// recon image
+let recC=document.createElement('canvas');
+function buildRecon(){if(!recon)return;const {f,cx,cz,mask}=recon;recC.width=cx;recC.height=cz;const c=recC.getContext('2d'),im=c.createImageData(cx,cz),D=im.data;
+ let fm=0;for(let i=0;i<f.length;i++)if(mask[i])fm=Math.max(fm,Math.abs(f[i]));const zk=Math.max(0,stats().k),conf=Math.min(1,zk/4);const sc2=Math.max(fm,fmax*0.15);
+ for(let i=0;i<cz;i++)for(let j=0;j<cx;j++){const v0=f[i*cx+j]/sc2,v=Math.sign(v0)*Math.max(0,Math.abs(v0)-0.25)/0.75*(0.35+0.65*conf),o=((cz-1-i)*cx+j)*4;if(!mask[i*cx+j])continue;const a=Math.min(1,Math.abs(v)*1.15);
+  if(v>0){D[o]=255;D[o+1]=82;D[o+2]=140;}else{D[o]=120;D[o+1]=170;D[o+2]=255;}D[o+3]=255*a;}
+ c.putImageData(im,0,0);}
+
+// stars
+const stars=[];for(let i=0;i<120;i++)stars.push([Math.random(),Math.random()*0.8,Math.random()*1.2+0.2,Math.random()*6]);
+// particles
+let parts=[];
+function spawn(){if(!model||!dets.length)return;
+ // through-rock streak towards a detector, choosing a direction with probability ~ rate^0.4 (illustrative)
+ const di=(rnd()*dets.length)|0, M=model[di]; if(!M)return; let tot=0;const w=M.rv.map((r,k)=>M.X[k]>0?Math.pow(r,0.4):Math.pow(r,0.4)*0.15);w.forEach(v=>tot+=v);let u=rnd()*tot,k=0;for(;k<NB-1;k++){u-=w[k];if(u<=0)break;}
+ const ang=M.ang[k]+(rnd()-.5)*DA, d=dets[di];const [sx,sy]=toScr(d.x,d.z);const far=Math.hypot(CW,CH);
+ parts.push({type:1,x0:sx+Math.cos(ang)*far,y0:sy-Math.sin(ang)*far,x1:sx,y1:sy,t:0,sp:0.9+rnd()*0.5,di,rock:M.X[k]>0});
+ // absorbed muon: from top, stops inside rock
+ if(rnd()<0.8){const zen=Math.acos(Math.sqrt(rnd()))*(rnd()<.5?-1:1)*0.9;const x0=rnd()*CW;const dx=Math.sin(zen),dy=Math.cos(zen);
+  let x=x0,y=0,stop=null;const depth=20+rnd()*90;let inRock=0;for(let s=0;s<1600;s+=4){x=x0+dx*s;y=dy*s;if(x<0||x>CW||y>CH)break;const [wx,wz]=toWorld(x,y);const j=(wx/S.cell)|0,i=(wz/S.cell)|0;if(j>=0&&j<S.nx&&i>=0&&i<S.nz&&S.body[i*S.nx+j]){inRock+=4;if(inRock>depth){stop=[x,y];break;}}}
+  if(stop)parts.push({type:2,x0:x0,y0:0,x1:stop[0],y1:stop[1],t:0,sp:0.8+rnd()*0.4});}}
+
+// ---------- simulation tick ----------
+let last=performance.now(), acc=0, lastRecon=0, lastHist=0;
+function tick(now){const dt=Math.min(0.1,(now-last)/1000);last=now;fit();
+ if(playing&&model&&counts.length===model.length){const dd=dt*speed;tDays+=dd;
+  for(let i=0;i<model.length;i++){const M=model[i],N=counts[i];for(let k=0;k<NB;k++)N[k]+=MU.poisson(M.rv[k]*dd,rnd);}
+  if(now-lastHist>120){lastHist=now;const z=stats();hist.push([tDays,z.k,z.b]);if(hist.length>1200)hist=hist.filter((_,i)=>i%2===0);}
+  if(W&&!reconBusy&&now-lastRecon>450&&tDays>0.02){lastRecon=now;reconBusy=true;W.postMessage({type:'recon',id:modelId,dets:dets.map(d=>({x:d.x,z:d.z})),counts:counts.map(c=>Array.from(c)),model:model.map(M=>({X:M.X,ang:M.ang})),t:tDays,area:area});}
+  acc+=dt*(matchMedia('(prefers-reduced-motion: reduce)').matches?6:26);while(acc>1){acc--;spawn();}}
+ if(recon&&recon._built!==true){buildRecon();recon._built=true;}
+ draw(now);updateLive();requestAnimationFrame(tick);}
+
+function stats(){let num=0,den=0,chi=0,n=0,mu=0;if(!model)return {k:0,b:0,mu:0};
+ for(let i=0;i<model.length;i++){const M=model[i],N=counts[i];if(!N)continue;for(let k=0;k<NB;k++){mu+=N[k];const e=M.rr[k]*tDays;if(e<=0)continue;const w=(M.rv[k]-M.rr[k])/M.rr[k];num+=w*(N[k]-e);den+=w*w*e;if(M.X[k]>0){chi+=(N[k]-e)*(N[k]-e)/e;n++;}}}
+ return {k:den>0?num/Math.sqrt(den):0,b:n?(chi-n)/Math.sqrt(2*n):0,mu};}
+
+// ---------- drawing ----------
+function draw(now){g.setTransform(DPR,0,0,DPR,0,0);
+ const sky=g.createLinearGradient(0,0,0,CH);sky.addColorStop(0,'#081736');sky.addColorStop(0.7,'#0f2558');sky.addColorStop(1,'#1a2d66');g.fillStyle=sky;g.fillRect(0,0,CW,CH);
+ for(const s of stars){g.globalAlpha=0.25+0.25*Math.sin(now/900+s[3]);g.fillStyle='#dfe6ff';g.fillRect(s[0]*CW,s[1]*CH*0.7,s[2],s[2]);}g.globalAlpha=1;
+ // rock
+ g.imageSmoothingEnabled=true;g.drawImage(rockC,ox,oy,S.nx*sc,S.nz*sc);
+ // reconstruction, clipped to rock
+ if(show.rec&&recon){const tmp=getTmp();const t=tmp.getContext('2d');t.setTransform(1,0,0,1,0,0);t.clearRect(0,0,tmp.width,tmp.height);t.imageSmoothingEnabled=true;
+  const cx=recon.cx,cz=recon.cz;t.drawImage(recC,0,0,cx,cz,0,tmp.height-cz*CF*RS,cx*CF*RS,cz*CF*RS);t.globalCompositeOperation='destination-in';t.drawImage(rockC,0,0);t.globalCompositeOperation='source-over';
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=0.95;g.drawImage(tmp,ox,oy,S.nx*sc,S.nz*sc);g.restore();}
+ if(show.truth)g.drawImage(truthC,ox,oy,S.nx*sc,S.nz*sc);
+ // view fans coloured by per-direction z
+ if(show.fan&&model&&counts.length===model.length){g.lineCap='round';for(let i=0;i<dets.length;i++){const M=model[i],N=counts[i],d=dets[i];if(!M)continue;for(let k=0;k<NB;k++){if(M.X[k]<=0)continue;const e=M.rr[k]*tDays;const z=e>0?(N[k]-e)/Math.sqrt(e):0;
+  const [a,b]=M.L[k];const p0=toScr(d.x+Math.cos(M.ang[k])*a,d.z+Math.sin(M.ang[k])*a),p1=toScr(d.x+Math.cos(M.ang[k])*b,d.z+Math.sin(M.ang[k])*b);
+  const al=Math.min(0.85,0.03+Math.max(0,Math.abs(z)-1)/5);g.strokeStyle=z>=0?`rgba(255,170,200,${al})`:`rgba(150,190,255,${al})`;g.lineWidth=z>=0?1+Math.min(2,Math.abs(z)/3):1;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke();}}}
+ // particles
+ parts=parts.filter(p=>p.t<1.25);g.lineCap='round';
+ for(const p of parts){p.t+=0.016*p.sp*(p.type===1?1.4:1.6);const t=Math.min(1,p.t),x=p.x0+(p.x1-p.x0)*t,y=p.y0+(p.y1-p.y0)*t,tl=0.16,t0=Math.max(0,t-tl),xa=p.x0+(p.x1-p.x0)*t0,ya=p.y0+(p.y1-p.y0)*t0;
+  const fade=p.t>1?Math.max(0,1-(p.t-1)*4):1;const gr=g.createLinearGradient(xa,ya,x,y);
+  if(p.type===1){gr.addColorStop(0,'rgba(223,230,255,0)');gr.addColorStop(1,`rgba(255,255,255,${0.9*fade})`);g.strokeStyle=gr;g.lineWidth=1.6;g.beginPath();g.moveTo(xa,ya);g.lineTo(x,y);g.stroke();if(p.t>=1&&!p.hit){p.hit=1;dets[p.di]&&(dets[p.di].flash=1);}}
+  else{gr.addColorStop(0,'rgba(240,149,74,0)');gr.addColorStop(1,`rgba(255,200,150,${0.7*fade})`);g.strokeStyle=gr;g.lineWidth=1.2;g.beginPath();g.moveTo(xa,ya);g.lineTo(x,y);g.stroke();
+   if(p.t>=1){g.fillStyle=`rgba(255,190,130,${fade})`;g.beginPath();g.arc(p.x1,p.y1,2.2*(1+(p.t-1)*6),0,7);g.fill();}}}
+ // placement map + ghost
+ let best=null;if(show.plan&&cand.length){let mx=0;cand.forEach(c=>{mx=Math.max(mx,c.z1);});cand.forEach(c=>{if(!best||c.z1>best.z1)best=c;const [x,y]=toScr(c.x,c.z);const v=mx?c.z1/mx:0;g.fillStyle=`rgba(${Math.round(138+117*v)},${Math.round(124-40*v)},${Math.round(240-100*v)},${0.25+0.7*v})`;const hgt=3+18*v;g.fillRect(x-1.5,y-hgt,3,hgt);});
+  if(best&&best.z1>0){const [x,y]=toScr(best.x,best.z);const p=0.5+0.5*Math.sin(now/300);g.strokeStyle=`rgba(255,201,218,${0.5+0.4*p})`;g.setLineDash([3,3]);g.lineWidth=1.5;g.beginPath();g.arc(x,y-26,11+2*p,0,7);g.stroke();g.setLineDash([]);g.fillStyle='#ffc9da';g.font='600 15px Inter,sans-serif';g.textAlign='center';g.fillText('+',x,y-21);}}
+ ghost=best;
+ // detectors
+ g.font='600 11px Inter,sans-serif';g.textAlign='center';
+ dets.forEach((d,i)=>{const [x,y]=toScr(d.x,d.z);d.flash*=0.9;const r=10+d.flash*10;const gl=g.createRadialGradient(x,y,0,x,y,r*2.2);gl.addColorStop(0,`rgba(255,217,168,${0.55+0.4*d.flash})`);gl.addColorStop(1,'rgba(255,217,168,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,r*2.2,0,7);g.fill();
+  g.fillStyle=i===drag?'#fff':'#ffd9a8';roundRect(x-11,y-4,22,8,4);g.fill();g.strokeStyle='#0b1f4b';g.lineWidth=1;g.stroke();
+  g.fillStyle='#fff';g.fillText(LET[i],x,y+19);});
+}
+let tmpC=null;function getTmp(){const w=S.nx*RS,h=S.nz*RS;if(!tmpC||tmpC.width!==w||tmpC.height!==h){tmpC=document.createElement('canvas');tmpC.width=w;tmpC.height=h;}return tmpC;}
+function roundRect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+let ghost=null;
+
+// gauges
+function gauge(el,z,col){const v=Math.max(0,Math.min(1,z/5)),R=36,C=2*Math.PI*R;el.innerHTML=`<circle cx="46" cy="46" r="${R}" fill="none" stroke="#ffffff1f" stroke-width="7"/><circle cx="46" cy="46" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="${z>=100?16:19}" font-weight="300">${z>=100?'>99':z.toFixed(1)}σ</text>`;}
+
+// ---------- live numbers ----------
+const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' bn':n>=1e6?(n/1e6).toFixed(1)+' M':n>=1e4?Math.round(n/1e3)+' k':String(Math.round(n));
+const dfmt=d=>!isFinite(d)?'never':d<1?(d*24).toFixed(1)+' h':d<100?d.toFixed(1)+' days':Math.round(d)+' days';
+let lastLive=0;
+function updateLive(){const now=performance.now();if(now-lastLive<100)return;lastLive=now;const z=stats();
+ $('hDay').textContent=tDays.toFixed(tDays<10?1:0);$('hMu').textContent=fmt(z.mu);
+ gauge($('gK'),Math.max(0,z.k),'#8a7cf0');gauge($('gB'),Math.max(0,z.b),'#f0954a');
+ const zf=v=>v>=100?Math.round(v)+'σ':Math.max(0,v).toFixed(1)+'σ';$('sK').textContent=zf(z.k);$('sB').textContent=zf(z.b);
+ drawZ();if(now-(drawAngular.t||0)>400){drawAngular.t=now;drawAngular();}}
+function updateStatic(){const k5=z1c>0?25/(z1c*z1c):Infinity,b5=z1c>0?5*Math.sqrt(2*nRock)/(z1c*z1c):Infinity;
+ $('sK2').textContent='5σ expected after '+dfmt(k5);$('sB2').textContent='5σ expected after '+dfmt(b5);$('sN').textContent=nRock;
+ let mx=0;model.forEach(M=>M.X.forEach(x=>{mx=Math.max(mx,x);}));$('sX').textContent=(mx/2.65/100).toFixed(0)+' m';$('sX2').textContent='rock equivalent · muon needs ≥ '+MU.Emin(mx).toFixed(0)+' GeV';
+ // advice
+ let best=null;cand.forEach(c=>{if(!best||c.z1>best.z1)best=c;});
+ if(z1c===0&&(!best||best.z1===0)){$('aBig').textContent='—';$('aTxt').innerHTML='Nothing differs from the reference model yet. Choose <b>Carve void</b> or <b>Pack dense rock</b> and paint inside the mountain.';$('vDec').textContent='—';$('tDec').textContent='Paint a hidden structure to get an exposure plan.';return;}
+ const gain=best?(Math.sqrt(z1c*z1c+best.z1*best.z1)/Math.max(z1c,1e-9)-1)*100:0;const xs=best?(best.x/1000).toFixed(2)+' km':'';
+ $('aBig').textContent=z1c>0?'+'+Math.round(gain)+'%':'∞';
+ $('aTxt').innerHTML=`A new detector at <b>x = ${best.x>=1000?xs:Math.round(best.x)+' m'}</b> (the <b>+</b> ghost) would raise significance per √day by <b>${z1c>0?Math.round(gain)+'%':'from zero'}</b>. Doubling the exposure gives +41%. Placing it there cuts days to 5σ from <b>${dfmt(k5)}</b> to <b>${dfmt(25/(z1c*z1c+best.z1*best.z1))}</b>.`;
+ $('vDec').textContent=dfmt(b5);
+ $('tDec').innerHTML=`Counting time to claim a blind discovery with ${dets.length} detector${dets.length>1?'s':''} of ${area<1?area.toFixed(2):area.toFixed(1)} m². If you already know the shape you are testing, ${dfmt(k5)} is enough. Searching blind across ${nRock} directions costs more, because random fluctuations in so many lines must be beaten first.`;
+ $('tView').textContent=`Doubling the counting time raises significance by 41%. In the current scene, adding one detector at the best spot raises it by ${z1c>0?Math.round(gain)+'%':'—'}. A new viewpoint removes an ambiguity that time alone cannot.`;}
+
+// ---------- charts ----------
+function svgIn(id){const el=$(id);const W=el.clientWidth,H=el.clientHeight;return {el,W,H};}
+function drawZ(){const {el,W,H}=svgIn('fZ');if(!W)return;const P={l:40,r:14,t:12,b:30};
+ const b5=z1c>0?5*Math.sqrt(2*nRock)/(z1c*z1c):10;const tmax=Math.max(1,tDays*1.15,Math.min(b5*1.3,tDays*4+2));let ymax=7;hist.forEach(h=>{ymax=Math.max(ymax,h[1]*1.1,h[2]*1.1);});ymax=Math.max(ymax,z1c*Math.sqrt(tmax)*1.08);ymax=Math.min(ymax,60);
+ const X=t=>P.l+t/tmax*(W-P.l-P.r),Y=z=>H-P.b-Math.max(-1,Math.min(ymax,z))/ymax*(H-P.t-P.b);let s='';
+ for(let k=0;k<=ymax;k+=ymax>14?5:1){if(k%(ymax>14?5:1))continue;s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="#0b1f4b" stroke-opacity="${k===5||k===3?0:0.06}"/>`;if(k%(ymax>14?5:2)===0)s+=`<text x="${P.l-8}" y="${Y(k)+4}" text-anchor="end" font-size="12" fill="#42537e">${k}σ</text>`;}
+ [3,5].forEach(k=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="#e0527e" stroke-dasharray="5 5" stroke-opacity="${k===5?0.9:0.45}"/><text x="${W-P.r}" y="${Y(k)-6}" text-anchor="end" font-size="12" fill="#e0527e" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${k===5?'5σ discovery':'3σ evidence'}</text>`;});
+ const nt=W<480?3:5;for(let i=1;i<=nt;i++){const t=tmax*i/nt;s+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="#42537e">${t<10?t.toFixed(1):Math.round(t)}${i===nt?' d':''}</text>`;}
+ let pk='',pb='';for(let i=0;i<=80;i++){const t=tmax*i/80;pk+=(i?'L':'M')+X(t)+' '+Y(z1c*Math.sqrt(t));pb+=(i?'L':'M')+X(t)+' '+Y(t*z1c*z1c/Math.sqrt(2*Math.max(1,nRock)));}
+ s+=`<path d="${pk}" fill="none" stroke="#5b5bd6" stroke-width="1.5" stroke-dasharray="4 4"/><path d="${pb}" fill="none" stroke="#f0954a" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ if(hist.length>1){let a='',b='';hist.forEach((h,i)=>{a+=(i?'L':'M')+X(h[0]).toFixed(1)+' '+Y(h[1]).toFixed(1);b+=(i?'L':'M')+X(h[0]).toFixed(1)+' '+Y(h[2]).toFixed(1);});s+=`<path d="${a}" fill="none" stroke="#5b5bd6" stroke-width="2.4"/><path d="${b}" fill="none" stroke="#f0954a" stroke-width="2.4"/>`;
+  const L=hist[hist.length-1];s+=`<circle cx="${X(L[0])}" cy="${Y(L[1])}" r="4" fill="#5b5bd6"/><circle cx="${X(L[0])}" cy="${Y(L[2])}" r="4" fill="#f0954a"/>`;}
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+function drawAngular(){if(!model)return;const pd=$('pDet');const want=dets.map((_,i)=>LET[i]).join('');if(pd.dataset.k!==want){pd.dataset.k=want;pd.innerHTML=dets.map((_,i)=>`<button class="pill${i===selDet?' on':''}" data-d="${i}">Detector ${LET[i]}</button>`).join('');pd.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{selDet=+b.dataset.d;pd.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b));drawAngular();});}
+ if(selDet>=dets.length)selDet=0;const M=model[selDet],N=counts[selDet];const {el,W,H}=svgIn('fA');if(!W||!M)return;const P={l:44,r:10,t:10,b:28};
+ let lo=1,hi=1;const pts=[];for(let k=0;k<NB;k++){if(M.X[k]<=0)continue;const e=M.rr[k]*tDays,tr=M.rv[k]/M.rr[k];lo=Math.min(lo,tr);hi=Math.max(hi,tr);let r=null,er=null;if(e>0&&N){r=N[k]/e;er=Math.sqrt(Math.max(N[k],1))/e;}pts.push({a:M.ang[k]*180/Math.PI,tr,r,er});}
+ const pad=Math.max(0.02,(hi-lo)*0.6);lo-=pad;hi+=pad;const X=a=>P.l+(a-4)/172*(W-P.l-P.r),Y=v=>H-P.b-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(H-P.t-P.b);let s='';
+ [lo,1,hi].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0b1f4b" stroke-opacity="${v===1?0.25:0.06}"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#42537e">${v.toFixed(2)}</text>`;});
+ [[10,'looking right'],[90,'up'],[170,'looking left']].forEach(([a,t])=>{s+=`<text x="${X(a)}" y="${H-8}" text-anchor="${a<50?'start':a>130?'end':'middle'}" font-size="12" fill="#42537e">${t}</text>`;});
+ if(pts.length){pts.forEach(p=>{if(p.r===null)return;const x=X(p.a);s+=`<line x1="${x}" x2="${x}" y1="${Y(p.r-p.er)}" y2="${Y(p.r+p.er)}" stroke="#e0527e" stroke-opacity=".45"/><circle cx="${x}" cy="${Y(p.r)}" r="2.6" fill="#e0527e"/>`;});
+  let d='';let prev=-9;pts.forEach(p=>{const x=X(p.a);d+=(p.a-prev>4?'M':'L')+x+' '+Y(p.tr);prev=p.a;});s+=`<path d="${d}" fill="none" stroke="#0b1f4b" stroke-width="1.6" stroke-dasharray="4 3"/>`;}
+ else s+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="#42537e">This detector sees no rock. Drag it under or beside the mountain.</text>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+function drawPhysics(){{const {el,W,H}=svgIn('fE');const P={l:52,r:12,t:10,b:30};const X=m=>P.l+m/1500*(W-P.l-P.r),Y=E=>H-P.b-(Math.log10(E)+1)/4.3*(H-P.t-P.b);let s='',d='';
+  [0.1,1,10,100,1000].forEach(E=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(E)}" y2="${Y(E)}" stroke="#0b1f4b" stroke-opacity=".07"/><text x="${P.l-6}" y="${Y(E)+4}" text-anchor="end" font-size="12" fill="#42537e">${E>=1?E:E} GeV</text>`;});
+  [0,500,1000,1500].forEach(m=>{s+=`<text x="${X(m)}" y="${H-8}" text-anchor="middle" font-size="12" fill="#42537e">${m} m</text>`;});
+  for(let i=0;i<=120;i++){const m=1500*i/120;d+=(i?'L':'M')+X(m)+' '+Y(MU.Emin(m*265));}s+=`<path d="${d}" fill="none" stroke="#e0527e" stroke-width="2.6"/>`;
+  const e100=MU.Emin(26500);s+=`<circle cx="${X(100)}" cy="${Y(e100)}" r="4" fill="#5b5bd6"/><text x="${X(100)+8}" y="${Y(e100)+16}" font-size="12" fill="#0b1f4b" style="paint-order:stroke;stroke:#fff;stroke-width:4px">100 m → ${e100.toFixed(0)} GeV</text>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+ {const {el,W,H}=svgIn('fF');const P={l:52,r:70,t:10,b:30};const X=t=>P.l+t/90*(W-P.l-P.r);const Y=v=>H-P.b-(Math.log10(v)+1)/6.5*(H-P.t-P.b);let s='';
+  [1e-1,1e1,1e3,1e5].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0b1f4b" stroke-opacity=".07"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#42537e">${v>=1?v.toLocaleString('en'):v}</text>`;});
+  [0,30,60,90].forEach(t=>{s+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle" font-size="12" fill="#42537e">${t}°</text>`;});
+  let lys=[];[[0,'#5b5bd6','open sky'],[100,'#8a7cf0','100 m rock'],[500,'#e0527e','500 m rock']].forEach(([m,c,l])=>{let d='',ly=0;for(let i=0;i<=90;i++){const v=MU.intFlux(MU.Emin(m*265),Math.cos(Math.min(89.5,i)*Math.PI/180))*1e4*86400;d+=(i?'L':'M')+X(i)+' '+Y(Math.max(0.11,v));ly=Y(Math.max(0.11,v));}lys.forEach(q=>{if(Math.abs(ly-q)<15)ly=q+15;});lys.push(ly);s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4"/><text x="${W-P.r+6}" y="${ly+4}" font-size="12" fill="${c}">${l}</text>`;});
+  s+=`<text x="${P.l+4}" y="${P.t+12}" font-size="12" fill="#42537e">per m² · day · sr</text>`;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}}
+
+// ---------- interaction ----------
+let drag=-1,painting=false,lastPaint=0;
+function ptr(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener('pointerdown',e=>{const [x,y]=ptr(e);cv.setPointerCapture(e.pointerId);
+ if(ghost&&show.plan){const [gx,gy]=toScr(ghost.x,ghost.z);if(Math.hypot(x-gx,y-gy+26)<18&&dets.length<8){dets.push({x:ghost.x,z:ghost.z,flash:1});requestModel();return;}}
+ if(mode==='move'){let bi=-1,bd=26;dets.forEach((d,i)=>{const [dx,dy]=toScr(d.x,d.z);const q=Math.hypot(x-dx,y-dy);if(q<bd){bd=q;bi=i;}});drag=bi;}
+ else{painting=true;paint(x,y);}});
+cv.addEventListener('pointermove',e=>{const [x,y]=ptr(e);if(drag>=0){const [wx,wz]=toWorld(x,y);dets[drag].x=Math.max(0,Math.min(S.nx*S.cell-1,wx));dets[drag].z=Math.max(1,Math.min(S.nz*S.cell-1,wz));if(performance.now()-lastPaint>90){lastPaint=performance.now();requestModel();}}
+ else if(painting)paint(x,y);});
+const up=()=>{if(drag>=0){drag=-1;requestModel();}if(painting){painting=false;buildTruth();requestModel();}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function paint(px,py){const [wx,wz]=toWorld(px,py);const cj=wx/S.cell,ci=wz/S.cell;for(let i=Math.floor(ci-brush);i<=ci+brush;i++)for(let j=Math.floor(cj-brush);j<=cj+brush;j++){if(i<0||j<0||i>=S.nz||j>=S.nx)continue;if((i-ci)**2+(j-cj)**2>brush*brush)continue;const c=i*S.nx+j;if(!S.body[c])continue;
+  S.rhoTrue[c]=mode==='carve'?0:mode==='dense'?Math.max(S.rhoRef[c],3.9):S.rhoRef[c];}
+ if(performance.now()-lastPaint>140){lastPaint=performance.now();buildTruth();requestModel();}}
+function pills(id,attr,fn){$(id).querySelectorAll(`[${attr}]`).forEach(b=>b.addEventListener('click',()=>{$(id).querySelectorAll(`[${attr}]`).forEach(x=>x.classList.toggle('on',x===b));fn(b.getAttribute(attr));}));}
+pills('pScene','data-s',k=>{loadScene(k);$('pTool').querySelector('[data-t]').click();if(k==='sketch')$('pTool').querySelector('[data-t="carve"]').click();});
+pills('pTool','data-t',t=>{mode=t;cv.style.cursor=t==='move'?'grab':'crosshair';});
+pills('pSpeed','data-v',v=>{speed=+v;playing=true;$('bPlay').textContent='Pause';});
+$('bPlay').onclick=()=>{playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';};
+$('bReset').onclick=()=>resetClock();
+$('rBrush').oninput=()=>{brush=+$('rBrush').value;$('vBrush').textContent=brush+' cells ≈ '+Math.round(brush*S.cell)+' m';};
+$('rArea').oninput=()=>{area=Math.pow(10,+$('rArea').value);$('vArea').textContent=(area<1?area.toFixed(2):area.toFixed(1))+' m²';clearTimeout(window._ar);window._ar=setTimeout(requestModel,120);};
+$('bAdd').onclick=()=>{if(ghost&&dets.length<8){dets.push({x:ghost.x,z:ghost.z,flash:1});requestModel();}};
+$('bRem').onclick=()=>{if(dets.length>1){dets.pop();requestModel();}};
+[['tTruth','truth'],['tFan','fan'],['tRec','rec'],['tPlan','plan']].forEach(([id,k])=>$(id).onclick=()=>{show[k]=!show[k];$(id).classList.toggle('on',show[k]);});
+$('bCopy').onclick=async()=>{const z=stats();const txt=`Cosmic Eye run · ${S.name} (${S.span||''}) · ${dets.length} detectors, ${area.toFixed(2)} m² each\nDays counted: ${tDays.toFixed(1)} · muons recorded: ${Math.round(z.mu)}\nKnown-shape Z = ${z.k.toFixed(2)}σ (expected ${(z1c*Math.sqrt(tDays)).toFixed(2)}σ) · blind Z = ${z.b.toFixed(2)}σ\nDays to 5σ: known shape ${dfmt(25/(z1c*z1c))}, blind ${dfmt(5*Math.sqrt(2*nRock)/(z1c*z1c))}\nModel: Guan 2015 flux, PDG standard-rock energy loss, 2D synthetic scene.`;
+ try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='Copied';}catch(e){$('bCopy').textContent='Copy blocked';}setTimeout(()=>$('bCopy').textContent='Copy run summary',1800);};
+window.addEventListener('resize',()=>{drawPhysics();drawZ();drawAngular();});
+
+// ---------- static content ----------
+const VER=["<b>Muon range in standard rock vs PDG table</b>: 0.046 / 0.406 / 2.46 / 6.92 km w.e. at 10 / 100 / 1000 / 10 000 GeV, against PDG 0.05 / 0.41 / 2.45 / 6.09. Within 1% at 100–1000 GeV, the range that matters here. At 10 TeV the continuous-loss model overshoots by 14%, because PDG mean ranges include stochastic losses.","<b>Surface flux</b>: vertical intensity above 1 GeV = 60.5 m⁻² s⁻¹ sr⁻¹. PDG quotes ≈ 70 and notes that recent data are 10–15% lower. A flat detector sees 0.78 cm⁻² min⁻¹ (PDG: ≈ 1). I(60°)/I(0°) = 0.28 (cos²θ law: 0.25).","<b>Energy to cross 100 m of standard rock</b>: 62.5 GeV (MUYSC with the Lesparre loss fit: ≈ 69 GeV; ionisation-only estimate: 61 GeV).","<b>Exposure scale</b>: 1.3 km of rock at 84° zenith with 6 cm²·sr acceptance needs ≈ 370 days for 10 muons. MUYSC reports about 1000 days for ≈ 1 km thicknesses at Cerro Machín, so the order of magnitude agrees.","<b>Ray tracer</b>: opacity along a chord through a uniform disc agrees with the analytic chord length to within 0.41%.","<b>Flux lookup table</b> vs direct integration at 300 random points: max error 0.49%. Counts → opacity inversion round trip: exact (0.000%).","<b>Known-shape statistic</b>: predicted Z = 5.41 after 20 days; Monte Carlo mean of 3000 Poisson experiments = 5.42 (sd 1.03, theory 1).","<b>Blind χ² statistic</b>: predicted Z = 4.78 after 30 days; Monte Carlo mean = 4.81.","<b>Reconstruction</b>: SART with two detectors under a synthetic hill puts a 25 m-radius void 14 m from its true centre (5 m grid, noise-free)."];
+$('verList').innerHTML=VER.map(v=>`<li><span class="ok">✓</span> ${v}</li>`).join('');
+const MIL=[['1955','E. P. George measures rock overburden above the Guthega–Munyang tunnel (Australia) with a Geiger counter: the first use of cosmic-ray muons to weigh rock.','Wikipedia, "Muography" (history)'],
+['1970','L. W. Alvarez et al. place spark chambers in the Belzoni Chamber of Khafre\'s pyramid and find no hidden chamber in the volume they could see.','Alvarez et al., Science 167 (1970) 832'],
+['2007','Tanaka and co-workers image the magma pathway below the crater floor of Asama volcano with nuclear emulsion films.','Tanaka et al., Earth Planet. Sci. Lett. 263 (2007)'],
+['2015','Muon imaging of Fukushima Daiichi reactors helps confirm near-complete melting of Reactor 2\'s core.','Wikipedia, "Muography" (Fukushima, citing WSJ 2015)'],
+['2017','ScanPyramids reports the "Big Void" above the Grand Gallery of Khufu\'s pyramid, at least 30 m long, seen by three independent muon technologies.','Morishima et al., Nature 552 (2017) 386; arXiv:1711.01576'],
+['2015','A muon-flux parametrisation valid at all zenith angles and low energies: the flux model used here.','Guan et al., arXiv:1509.06176'],
+['2022–23','Open research simulators SMAUG and MUYSC model muography of volcanoes end to end (desktop and Python, not interactive web).','Geosci. Model Dev. 15 (2022) 2441; arXiv:2303.02627']];
+$('tbl').innerHTML=MIL.map(r=>`<tr><td class="y">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+loadScene('volcano');fit();drawPhysics();$('rBrush').oninput();
+if(!W){$('aTxt').textContent='This browser blocked the background worker, so the live model cannot run here.';}
+requestAnimationFrame(tick);
+}
+</script>
+
+</body></html>

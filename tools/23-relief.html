@@ -1,0 +1,672 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--good:#2f8f63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15.5px;line-height:1.62;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.b1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.b3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+header{padding:44px 0 22px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:14px}}
+.eyebrow{font-size:.8rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.6rem,7vw,5.4rem);line-height:.98;margin:.16em 0 .18em;font-weight:200;letter-spacing:-.045em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:690px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem;max-width:450px;justify-self:end}
+.quote b{display:block;font-size:1.12rem;font-weight:300;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+@media(max-width:860px){.quote{justify-self:start}}
+@media(max-width:600px){.quote{display:none}.promise{font-size:1rem}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:#0b1f4b;box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+.scene{position:relative;background:#081738;display:flex;align-items:center}
+.mapbox{position:relative;width:100%;aspect-ratio:3/2}
+.mapbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.side{border-left:1px solid #ffffff14;background:linear-gradient(180deg,#0e2558,#0b1f4b);padding:16px 18px;display:flex;flex-direction:column;gap:10px;color:#fff}
+@media(max-width:960px){.stage{grid-template-columns:1fr;border-radius:24px}.side{border-left:0;border-top:1px solid #ffffff14}}
+.hud{position:absolute;left:18px;top:14px;color:#fff;pointer-events:none;display:flex;gap:24px;flex-wrap:wrap;text-shadow:0 1px 12px #0b1f4b}
+.hud div{line-height:1.05}
+.hud small{display:block;color:#dfe6ff;font-size:.74rem;margin-bottom:3px}
+.hud strong{font-size:2rem;font-weight:200;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hud .big strong{color:#ffc9da}
+.key{position:absolute;left:18px;bottom:12px;pointer-events:none;color:#dfe6ff;font-size:.74rem;display:flex;gap:14px;flex-wrap:wrap;text-shadow:0 1px 8px #0b1f4b}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:3px;margin-right:5px}
+.key i.dot{width:9px;height:9px;border-radius:50%;vertical-align:0}
+.tip{position:absolute;right:14px;top:14px;font-size:.76rem;color:#dfe6ff;background:#0b1f4b99;border:1px solid #ffffff22;border-radius:99px;padding:5px 14px;pointer-events:none;transition:opacity .6s}
+@media(max-width:600px){.hud{left:12px;top:10px;gap:14px}.hud strong{font-size:1.35rem}.hud small{font-size:.66rem}.tip{display:none}.key{display:none}}
+.dh{font-size:.78rem;color:#c9d3f5;line-height:1.4}.dh b{display:block;color:#fff;font-size:.95rem;font-weight:600}
+.zoom{position:relative;width:100%;height:196px;border-radius:18px;overflow:hidden;background:#081738}
+.zoom canvas,.strip canvas{position:absolute;inset:0;width:100%;height:100%}
+.strip{position:relative;width:100%;height:100px;border-radius:16px;overflow:hidden;background:#081738}
+@media(max-width:960px){.sidegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.zoom{height:240px}}
+@media(max-width:600px){.sidegrid{grid-template-columns:1fr}.zoom{height:220px}}
+.verdict{border-radius:20px;padding:12px 16px;background:linear-gradient(120deg,#e0527e44,#8a7cf022);border:1px solid #ffc9da66}
+.verdict small{font-size:.74rem;color:#ffc9da}
+.verdict strong{display:block;font-size:1.2rem;font-weight:500;line-height:1.25;margin:2px 0 4px}
+.verdict p{margin:0;font-size:.82rem;color:#c9d3f5;line-height:1.45}
+
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px}
+.controls{margin-top:14px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 30px}
+@media(max-width:900px){.controls{grid-template-columns:1fr}}
+.lbl{font-size:.78rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.lbl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:.82rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;min-height:36px}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.accent{background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-color:transparent}
+.pill[disabled]{opacity:.55;cursor:wait}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:12px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+.hint{font-size:.78rem;color:var(--soft);margin-top:6px}
+.sl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;margin-top:10px}
+@media(max-width:600px){.sl3{grid-template-columns:1fr}}
+
+section{padding:58px 0 0}
+h2{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.g4{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.95rem}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend i.dot{width:10px;height:10px;border-radius:50%;vertical-align:-1px}
+.idea-pic{display:block;width:100%;height:auto;margin-bottom:10px}
+.tag{display:inline-block;font-size:.74rem;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px;font-weight:500}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.card.spot p{color:#dfe6ffcc}
+.spot .v{font-size:2.2rem;font-weight:200;letter-spacing:-.04em;line-height:1.1;color:#fff}
+.spot small{color:#ffc9da;font-size:.8rem}
+.brow{display:grid;grid-template-columns:7.6em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:.82rem;color:#dfe6ff;margin-top:9px;font-variant-numeric:tabular-nums}
+.brow div{height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}.brow i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e0527e,#8a7cf0);transition:width .8s cubic-bezier(.2,.8,.2,1)}.brow i.alt{background:#ffffff77}.brow b{text-align:right;font-weight:600;color:#fff;white-space:nowrap}
+.about li{color:var(--soft);font-size:.93rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.ok{color:var(--good);font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:.8rem}
+td.y{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+td a{color:var(--indigo)}
+.status{font-size:.78rem;color:var(--soft);margin-left:6px;align-self:center}
+footer{text-align:center;color:var(--soft);font-size:.8rem;padding:56px 0 40px}
+svg text{font-family:Inter,Arial,sans-serif}
+@media(max-width:600px){table{font-size:.8rem}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">AI developed tools · Aviation and navigation</div>
+  <h1>Re<b>lief</b></h1>
+  <p class="promise">Satellite navigation jammed? An aircraft can still find itself by feeling the shape of the ground beneath it, but only where the ground has something to say. Watch the cloud of doubt shrink over hills, linger over flat land and split over repeating ridges. Then draw a better route.</p>
+ </div>
+ <div class="quote"><b>Information lives in the slopes, not in the heights.</b>Flat ground gives no information about position. Repeating ridges give an answer that can be confidently wrong.</div>
+</header>
+
+<div class="stage">
+ <div class="scene"><div class="mapbox"><canvas id="map" aria-label="Shaded relief map with an aircraft, its true track, the navigator's estimate and a glowing cloud of possible positions"></canvas></div>
+  <div class="hud"><div class="big"><small>Position error</small><strong id="hE">—</strong></div><div><small>95% doubt radius</small><strong id="hR">—</strong></div><div><small>Candidate fixes</small><strong id="hM">—</strong></div></div>
+  <div class="key"><span><i style="background:#fff"></i>true track</span><span><i style="background:#ffb27a"></i>where the instruments think</span><span><i style="background:#ff7aa2"></i>terrain fix</span><span><i class="dot" style="background:#ffe1c7"></i>possible positions</span></div>
+  <div class="tip" id="tip">Drag on the map to draw your own route</div>
+ </div>
+ <div class="side">
+  <div class="sidegrid">
+   <div><div class="dh"><b>Your doubt, zoomed in</b>The navigator's belief about its own error; the view zooms as doubt shrinks. Ring: the best any method could do on this route (95%). Cross: the truth.</div>
+    <div class="zoom" style="margin-top:8px"><canvas id="zm" aria-label="Posterior probability of the navigation error with the Cramér–Rao ellipse"></canvas></div></div>
+   <div><div class="dh"><b>What the radar altimeter feels</b>Ground height under the aircraft, last 8 km. White: measured. Rose: the map under the best fix. Peach: the map under the drifting instruments.</div>
+    <div class="strip" style="margin-top:8px"><canvas id="st" aria-label="Measured terrain profile against map profiles"></canvas></div>
+    <div class="verdict" style="margin-top:10px"><small>Navigator's verdict</small><strong id="vV">—</strong><p id="vT"></p></div></div>
+  </div>
+ </div>
+</div>
+
+<div class="card controls">
+ <div>
+  <div class="lbl">Landscape (synthetic, 48 × 32 km)</div>
+  <div class="pills" id="pTer"><button class="pill on" data-t="coast">Lowland meets hills</button><button class="pill" data-t="hills">Rolling hills</button><button class="pill" data-t="polder">Polder</button><button class="pill" data-t="ridges">Washboard ridges</button><button class="pill" data-t="peak">Lone peak</button></div>
+  <div class="hint" id="terNote"></div>
+  <div class="lbl" style="margin-top:12px">Your finger on the map</div>
+  <div class="pills" id="pMode"><button class="pill on" data-m="route">Draws a route</button><button class="pill" data-m="raise">Raises hills</button><button class="pill" data-m="dig">Flattens ground</button></div>
+  <div class="pills"><button class="pill accent" id="bPlan">Plan the most informative route</button><button class="pill" id="bAgain">Fly again</button><button class="pill" id="bPause">Pause</button><button class="pill" id="bInfo">Show where the ground speaks</button></div>
+  <div class="hint" id="planNote">The planner keeps your start and end points and may fly up to 50% further.</div>
+ </div>
+ <div>
+  <div class="lbl">Route</div>
+  <div class="pills" id="pRoute"><button class="pill on" data-r="demo">Demo route</button><button class="pill" data-r="straight">Straight line</button><button class="pill" data-r="along">Along the ridges</button><button class="pill" data-r="across">Across the ridges</button></div>
+  <div class="sl3">
+   <div><div class="lbl">Altimeter noise <b id="vSig">6 m</b></div><input type="range" id="rSig" min="1" max="40" step="1" value="6" aria-label="Altimeter noise in metres"></div>
+   <div><div class="lbl">Inertial drift <b id="vDr">20 m/km</b></div><input type="range" id="rDr" min="0" max="80" step="5" value="20" aria-label="Inertial drift in metres per kilometre"></div>
+   <div><div class="lbl">Error at GPS loss <b id="vS0">1.2 km</b></div><input type="range" id="rS0" min="300" max="1800" step="100" value="1200" aria-label="Starting position error"></div>
+  </div>
+  <div class="pills"><button class="pill" id="bCopy">Copy summary</button><span class="status" id="copyOut"></span></div>
+ </div>
+</div>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <p class="sub">A map of heights is also a lock, and a strip of measured heights is a key. Navigation becomes a search for where the key fits, and the shape of the land decides whether it fits in one place, in many, or nowhere in particular.</p>
+ <div class="g3">
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" rx="18" fill="#dfe6ff"/><path d="M20 92 C60 90 70 50 100 56 C130 62 140 30 170 34 C200 38 210 80 240 72 C260 66 270 60 282 62" fill="none" stroke="#0b1f4b" stroke-width="2"/><g fill="#e0527e"><circle cx="100" cy="56" r="3.5"/><circle cx="130" cy="57" r="3.5"/><circle cx="170" cy="34" r="3.5"/><circle cx="200" cy="44" r="3.5"/></g><path d="M100 20 L100 50 M130 20 L130 51 M170 12 L170 28 M200 18 L200 38" stroke="#8a7cf0" stroke-dasharray="3 3"/><text x="20" y="22" font-size="11" fill="#42537e">radar altimeter samples</text></svg>
+   <span class="tag">Map matching</span><h3>The ground is a fingerprint</h3><p>Barometric height minus radar height gives the ground's elevation under the aircraft. A few kilometres of those samples form a profile that fits the stored map in only a few places.</p></div>
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" rx="18" fill="#ffe9d9"/><path d="M20 80 L120 80" stroke="#0b1f4b" stroke-width="2"/><path d="M150 96 L280 30" stroke="#0b1f4b" stroke-width="2"/><ellipse cx="70" cy="80" rx="46" ry="10" fill="#e0527e" opacity=".35"/><ellipse cx="215" cy="63" rx="7" ry="7" fill="#e0527e" opacity=".8"/><text x="36" y="104" font-size="11" fill="#42537e">flat: anywhere fits</text><text x="160" y="110" font-size="11" fill="#42537e">slope: one place fits</text></svg>
+   <span class="tag">Fisher information</span><h3>Slopes carry the information</h3><p>Each sample adds information equal to the squared slope divided by the noise variance. A sensor reading of 3 m means nothing on a polder and pins you down on a 10% hillside.</p></div>
+  <div class="card"><svg class="idea-pic" viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" rx="18" fill="#ffd9e4"/><path d="M20 70 C35 40 50 40 65 70 C80 100 95 100 110 70 C125 40 140 40 155 70 C170 100 185 100 200 70 C215 40 230 40 245 70 C260 100 275 100 285 80" fill="none" stroke="#0b1f4b" stroke-width="2"/><g fill="#e0527e"><circle cx="43" cy="48" r="5" opacity=".6"/><circle cx="133" cy="48" r="5" opacity=".9"/><circle cx="223" cy="48" r="5" opacity=".6"/></g><text x="22" y="22" font-size="11" fill="#42537e">same profile, three places</text></svg>
+   <span class="tag">Aliasing</span><h3>Repetition breeds false confidence</h3><p>Over repeating ridges the key fits every wavelength. The navigator may settle on the wrong copy and report a tight, wrong answer. A turn, or a different landscape, breaks the tie.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>What you just <b>saw</b></h2>
+ <p class="sub" id="sawTxt"></p>
+ <div class="g21">
+  <div class="card"><h3>How fast the doubt collapses</h3><p>95% doubt radius against distance flown. Rose: the live filter. Navy dashes: the theoretical best for your route (posterior Cramér–Rao bound). Indigo: the best for the planned route, once you ask for it.</p>
+   <div class="fig"><svg id="ch" aria-label="Doubt radius versus distance flown"></svg></div>
+   <div class="legend"><span><i style="background:#e0527e"></i>live filter, route being flown</span><span><i style="background:#0b1f4b"></i>best possible, your route</span><span><i style="background:#5b5bd6"></i>best possible, planned route</span></div></div>
+  <div class="card spot"><small>The decision this informs</small><div class="v" id="vDec">—</div><p id="tDec" style="margin-top:12px"></p>
+   <div class="lbl" style="color:#ffc9da;margin-top:14px">95% doubt radius at the end of the route</div><div id="bars"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Deeper: <b>when confidence lies</b></h2>
+ <p class="sub">The bound says how good a fix could be. It cannot say whether the fix is real. Run many flights over this landscape and the two failure modes appear side by side: honest doubt over flat ground, and false certainty over repeating ground.</p>
+ <div class="g2">
+  <div class="card"><h3>Eighty flights, one landscape</h3><p>Each dot is a 15 km flight in a random direction, starting with a random error. Across: the reported 95% doubt radius. Up: the real error. Below the line the navigator was honest; rose dots above it were confidently wrong.</p>
+   <div class="fig"><svg id="mc" aria-label="Real error against reported doubt for many simulated flights"></svg></div>
+   <div class="legend"><span><i class="dot" style="background:#8a7cf0"></i>honest fix</span><span><i class="dot" style="background:#e0527e"></i>false fix (error over 3× the reported σ)</span></div>
+   <div class="hint" id="mcNote">Computing in the background…</div></div>
+  <div class="card"><h3>The information compass</h3><p>Average information per sample for a small shift in each direction, over the whole map. A round shape means every direction is learnable. A narrow figure eight means the landscape only tells you where you are across its grain.</p>
+   <div class="fig" style="height:280px"><svg id="cp" aria-label="Directional information of the landscape"></svg></div>
+   <div class="hint" id="cpNote"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>Thinking you can <b>take elsewhere</b></h2>
+ <p class="sub">Matching a short noisy profile against a stored map is a general act: localisation, identification and dating all work this way. The habit worth keeping is to ask, before measuring, where the reference has gradient, and where it repeats.</p>
+ <div class="g4">
+  <div class="card"><span class="tag">Spaceflight</span><h3>Landing on Mars</h3><p>Perseverance matched descent-camera images to an orbital map to land in Jezero Crater on 18 February 2021, a site once considered too risky to target.</p></div>
+  <div class="card"><span class="tag">Aviation</span><h3>Life without GPS</h3><p>EASA reports rising GNSS jamming and spoofing since February 2022, around the Baltic, Black Sea and Middle East. Map-based fixes are one way to cross-check a position that may be false.</p></div>
+  <div class="card"><span class="tag">Geophysics</span><h3>Magnetic maps</h3><p>The same mathematics navigates by the Earth's magnetic anomalies. A 2026 paper derives how far you must fly for a given accuracy from the map's gradient and its turning.</p></div>
+  <div class="card"><span class="tag">Any library search</span><h3>Identification by matching</h3><p>Matching a measured pattern against a reference library has the same three regimes: featureless patterns give no answer, distinct ones give one, and repeating ones give several. Choose the next measurement to break the tie.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model and methods</h3>
+   <ul>
+    <li><b>State</b>: the unknown inertial error e = p<sub>ins</sub> − p<sub>true</sub>, a 2D random walk with variance q per km (the drift slider squared).</li>
+    <li><b>Measurement</b> every 100 m: the terrain height z = h(p<sub>ins</sub> − e) + v, with v ~ N(0, σ²) (barometric minus radar altitude).</li>
+    <li><b>Point-mass filter</b> (Bergman 1999): the posterior over e is kept on a 101 × 101 grid, ±4 km, 80 m spacing. Prediction is a Gaussian blur; the update multiplies each cell by the likelihood.<div class="eq">p(e | z₁..ₖ) ∝ exp(−(zₖ − h(p_ins,k − e))² / 2σ²) · ∫ N(e; e′, qΔ) p(e′ | z₁..ₖ₋₁) de′</div></li>
+    <li><b>Candidate fixes</b>: connected regions above 2% of the peak that hold at least 3% of the probability.</li>
+    <li><b>Posterior Cramér–Rao bound</b> (Tichavský et al. 1998), with the map gradient g along the route:<div class="eq">J₀ = I/σ₀²,&nbsp; Jₖ = (Jₖ₋₁⁻¹ + qΔ·I)⁻¹ + gₖgₖᵀ/σ²</div>The 95% radius is √(5.991 λ<sub>max</sub>(J⁻¹)).</li>
+    <li><b>Route planner</b>: three Catmull–Rom control points between your start and end, optimised by Nelder–Mead from 10 random starts in a Web Worker, minimising the final bound radius with length at most 1.5 × the straight distance.</li>
+    <li><b>Information compass</b>: I(ψ) = mean of (∇h · u<sub>ψ</sub>)² over the map, for heading u<sub>ψ</sub>.</li>
+    <li><b>Landscapes</b> are synthetic (fractal value noise, a sinusoidal washboard, a Gaussian peak), 200 m grid, bilinear interpolation.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Verification (run in node before publishing)</h3>
+   <ul>
+    <li><span class="ok">Pass</span> Map gradient against an analytic Gaussian hill: max error 1.3 × 10⁻⁵ for slopes up to 0.10.</li>
+    <li><span class="ok">Pass</span> Uniform 5% ramp, σ = 10 m, 141 samples: filter posterior sd across the slope 16.738 m; exact Kalman result 16.738 m; bound 16.738 m.</li>
+    <li><span class="ok">Pass</span> Same ramp, along the contours: sd 145 m against a 150 m prior, so no information is created where the slope is zero (the gap is grid truncation at ±2.7σ).</li>
+    <li><span class="ok">Pass</span> Rolling hills, 60 Monte Carlo flights: RMS error 54.6 m against a bound of 52.9 m, no false fixes.</li>
+    <li><span class="ok">Pass</span> Polder, 34 km flown: 95% radius 2,945 m against the prior's 2,937 m; nothing learned.</li>
+    <li><span class="ok">Pass</span> Washboard, 18 km legs, 30 runs each: confident false fixes 8 along the ridges, 0 across them.</li>
+    <li><span class="ok">Pass</span> Washboard compass: peak at 20°, the ridge normal (20.05°), with a 172 : 1 information ratio.</li>
+    <li><span class="ok">Pass</span> Planner on the lowland-to-hills map: final bound 392 m straight, 118 m planned, in 0.27 s.</li>
+    <li><span class="ok">Pass</span> Posterior normalisation after update and blur: 1.000000000000.</li>
+   </ul>
+   <h3 style="margin-top:12px">Limits</h3>
+   <ul><li>Landscapes, flights and noise are simulated. The map is assumed perfect, the altitude known, the noise Gaussian and independent; real systems also deal with map errors, trees and buildings, and speed errors. The grid limits resolution to about 25 m. The bound is local: it is reached only once a single fix remains, which is why the false-fix plot exists. This is a teaching model, not a navigation aid.</li></ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Where the idea comes from</h3>
+  <div class="scroll"><table><thead><tr><th>Year</th><th>Contribution</th><th>Reference</th></tr></thead><tbody>
+   <tr><td class="y">1950s</td><td>ATRAN, the first terrain-matching guidance, built by Goodyear Aircraft; later known as TERCOM.</td><td><a href="https://en.wikipedia.org/wiki/TERCOM">TERCOM, Wikipedia</a></td></tr>
+   <tr><td class="y">1998</td><td>Posterior Cramér–Rao bounds for nonlinear filtering, the recursion used for the dashed line.</td><td>Tichavský, Muravchik and Nehorai, IEEE Trans. Signal Process. 46(5), 1386–1396</td></tr>
+   <tr><td class="y">1999</td><td>Point-mass filter for terrain navigation; the bound depends on the terrain gradient along the path.</td><td><a href="https://rt.isy.liu.se/research/reports/Ph.D.Thesis/PhD579.pdf">Bergman, PhD thesis 579, Linköping University</a></td></tr>
+   <tr><td class="y">1999</td><td>Terrain navigation using Bayesian statistics.</td><td>Bergman, Ljung and Gustafsson, IEEE Control Systems 19(3), 33–40</td></tr>
+   <tr><td class="y">2021</td><td>Terrain-relative navigation lands Perseverance in Jezero Crater (18 Feb), within 5 m of its target.</td><td><a href="https://robotics.jpl.nasa.gov/what-we-do/flight-projects/mars-2020-rover/terrain-relative-navigation">NASA JPL Robotics</a></td></tr>
+   <tr><td class="y">2026</td><td>EASA Safety Information Bulletin 2022-02R4 on GNSS jamming and spoofing (3 Jul).</td><td><a href="https://www.easa.europa.eu/en/domains/air-operations/global-navigation-satellite-system-outages-and-alterations">EASA</a></td></tr>
+   <tr><td class="y">2026</td><td>A cubic path-length law for scalar-map localisation.</td><td><a href="https://arxiv.org/pdf/2611.36872">O'Leary et al., arXiv:2611.36872</a></td></tr>
+  </tbody></table></div></div>
+</section>
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script type="text/plain" id="coreSrc">// Relief numerical core: terrain-referenced navigation by a point-mass filter (Bergman, Ljung & Gustafsson 1999).
+// Units: metres. Terrain z(x, y) on a regular grid; the aircraft measures z under it (baro minus radar altitude).
+// Unknown: the 2D inertial (INS) error e, with p_ins = p_true + e. The filter keeps a posterior over e on a grid.
+var RF = (function () {
+  function rng(seed) { var s = (seed >>> 0) % 2147483647; if (s <= 0) s += 2147483646;
+    return function () { s = s * 16807 % 2147483647; return (s - 0.5) / 2147483646; }; }
+  function gauss(R) { var u = R(), v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // ---------- terrain ----------
+  function lattice(R, n) { var a = new Float64Array(n * n); for (var i = 0; i < a.length; i++) a[i] = R() * 2 - 1; return a; }
+  function vnoise(L, n, x, y) { // smooth value noise on an n x n periodic lattice
+    var xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    var sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    var x0 = ((xi % n) + n) % n, y0 = ((yi % n) + n) % n, x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
+    var a = L[y0 * n + x0], b = L[y0 * n + x1], c = L[y1 * n + x0], d = L[y1 * n + x1];
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }
+  function fbm(Ls, n, x, y, oct, gain) { var s = 0, amp = 1, f = 1, norm = 0;
+    for (var o = 0; o < oct; o++) { s += amp * vnoise(Ls[o], n, x * f + o * 7.31, y * f - o * 3.17); norm += amp; amp *= gain; f *= 2; }
+    return s / norm; }
+  // presets: 'polder' | 'hills' | 'ridges' | 'peak' | 'coast'
+  function makeTerrain(kind, W, H, cell, seed) {
+    var R = rng(seed || 7), Ls = []; for (var o = 0; o < 6; o++) Ls.push(lattice(R, 64));
+    var z = new Float32Array(W * H), Lx = W * cell, Ly = H * cell;
+    for (var j = 0; j < H; j++) for (var i = 0; i < W; i++) {
+      var x = i * cell, y = j * cell, u = x / 6000, v = y / 6000, h = 0;
+      if (kind === 'polder') h = 1.2 + 0.8 * fbm(Ls, 64, u * 3, v * 3, 3, 0.5);
+      else if (kind === 'hills') h = 220 + 190 * fbm(Ls, 64, u, v, 6, 0.52);
+      else if (kind === 'ridges') { var ang = 0.35, xr = x * Math.cos(ang) + y * Math.sin(ang);
+        var yr = -x * Math.sin(ang) + y * Math.cos(ang);
+        h = 180 + 70 * (1 + 0.45 * Math.sin(2 * Math.PI * yr / 11000)) * Math.sin(2 * Math.PI * xr / 2600) + 12 * fbm(Ls, 64, u * 2, v * 2, 4, 0.5); }
+      else if (kind === 'peak') { var dx = x - Lx * 0.56, dy = y - Ly * 0.48;
+        h = 40 + 900 * Math.exp(-(dx * dx + dy * dy) / (2 * 3200 * 3200)) + 4 * fbm(Ls, 64, u * 2, v * 2, 3, 0.5); }
+      else { // coast: flat lowland in the west, rising hills in the east
+        var t = Math.min(1, Math.max(0, (x / Lx - 0.38) / 0.3)); t = t * t * (3 - 2 * t);
+        h = 2 + t * (260 + 230 * fbm(Ls, 64, u, v, 6, 0.55)) + (1 - t) * 1.5 * fbm(Ls, 64, u * 3, v * 3, 3, 0.5); }
+      z[j * W + i] = h; }
+    return { W: W, H: H, cell: cell, z: z, kind: kind };
+  }
+  function addBump(T, x, y, amp, rad) { var c = T.cell, r = Math.ceil(3 * rad / c), i0 = Math.round(x / c), j0 = Math.round(y / c);
+    for (var j = Math.max(0, j0 - r); j <= Math.min(T.H - 1, j0 + r); j++) for (var i = Math.max(0, i0 - r); i <= Math.min(T.W - 1, i0 + r); i++) {
+      var dx = i * c - x, dy = j * c - y; T.z[j * T.W + i] += amp * Math.exp(-(dx * dx + dy * dy) / (2 * rad * rad)); } }
+  // bilinear sample, clamped at the edges
+  function sample(T, x, y) { var fx = x / T.cell, fy = y / T.cell, W = T.W, H = T.H;
+    if (fx < 0) fx = 0; if (fy < 0) fy = 0; if (fx > W - 1.000001) fx = W - 1.000001; if (fy > H - 1.000001) fy = H - 1.000001;
+    var i = fx | 0, j = fy | 0, a = fx - i, b = fy - j, z = T.z, k = j * W + i;
+    return z[k] * (1 - a) * (1 - b) + z[k + 1] * a * (1 - b) + z[k + W] * (1 - a) * b + z[k + W + 1] * a * b; }
+  function grad(T, x, y) { var h = T.cell * 0.5;
+    return [(sample(T, x + h, y) - sample(T, x - h, y)) / (2 * h), (sample(T, x, y + h) - sample(T, x, y - h)) / (2 * h)]; }
+
+  // ---------- routes ----------
+  function pathLength(P) { var L = 0; for (var i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; }
+  function resample(P, ds) { var out = [P[0].slice()], acc = 0, k = 1, prev = P[0].slice();
+    while (k < P.length) { var seg = Math.hypot(P[k][0] - prev[0], P[k][1] - prev[1]);
+      if (acc + seg >= ds) { var t = (ds - acc) / seg, q = [prev[0] + (P[k][0] - prev[0]) * t, prev[1] + (P[k][1] - prev[1]) * t]; out.push(q); prev = q; acc = 0; }
+      else { acc += seg; prev = P[k].slice(); k++; } }
+    return out; }
+  function catmull(C, n) { var out = [], m = C.length;
+    for (var s = 0; s < m - 1; s++) { var p0 = C[Math.max(0, s - 1)], p1 = C[s], p2 = C[s + 1], p3 = C[Math.min(m - 1, s + 2)];
+      for (var k = 0; k < n; k++) { var t = k / n, t2 = t * t, t3 = t2 * t;
+        out.push([0, 1].map(function (d) { return 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3); })); } }
+    out.push(C[m - 1].slice()); return out; }
+
+  // ---------- Fisher information and the posterior Cramer-Rao bound ----------
+  // State: INS error e (random walk, variance q per metre flown). Measurement z = h(p_ins - e) + v, v ~ N(0, s^2).
+  // Recursion (Tichavsky et al. 1998, linear dynamics F = I): J+ = (J^-1 + Q)^-1 + g g^T / s^2.
+  function inv2(A) { var d = A[0] * A[3] - A[1] * A[2]; return [A[3] / d, -A[1] / d, -A[2] / d, A[0] / d]; }
+  function eig2(A) { var a = A[0], b = A[1], d = A[3], tr = a + d, df = Math.sqrt(Math.max(0, (a - d) * (a - d) / 4 + b * b));
+    var l1 = tr / 2 + df, l2 = tr / 2 - df, ang = 0.5 * Math.atan2(2 * b, a - d); return { l1: l1, l2: l2, ang: ang }; }
+  function pcrb(T, pts, sig, sig0, drift, ds) { // returns per-step 95% radius sqrt(5.991 * lambda_max(J^-1)) and final J
+    var J = [1 / (sig0 * sig0), 0, 0, 1 / (sig0 * sig0)], q = drift * drift * ds / 1000, out = [];
+    for (var k = 0; k < pts.length; k++) {
+      if (k > 0) { var C = inv2(J); C[0] += q; C[3] += q; J = inv2(C); }
+      var g = grad(T, pts[k][0], pts[k][1]); J[0] += g[0] * g[0] / (sig * sig); J[1] += g[0] * g[1] / (sig * sig); J[2] = J[1]; J[3] += g[1] * g[1] / (sig * sig);
+      var e = eig2(inv2(J)); out.push(Math.sqrt(5.991 * Math.max(e.l1, 0))); }
+    return { r95: out, J: J }; }
+
+  // ---------- point-mass filter ----------
+  function PMF(N, span, sig0) { this.N = N; this.span = span; this.d = 2 * span / (N - 1); this.p = new Float64Array(N * N); this.tmp = new Float64Array(N * N); this.acc = 0;
+    var s = 0; for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) { var ex = -span + i * this.d, ey = -span + j * this.d, w = Math.exp(-(ex * ex + ey * ey) / (2 * sig0 * sig0)); this.p[j * N + i] = w; s += w; }
+    for (var k = 0; k < N * N; k++) this.p[k] /= s; }
+  PMF.prototype.diffuse = function (varAdd) { // random-walk prediction: Gaussian blur, applied once enough variance has built up
+    this.acc += varAdd; var sc = Math.sqrt(this.acc) / this.d; if (sc < 0.5) return; this.acc = 0;
+    var r = Math.ceil(3 * sc), K = [], s = 0, N = this.N, p = this.p, t = this.tmp;
+    for (var k = -r; k <= r; k++) { var w = Math.exp(-k * k / (2 * sc * sc)); K.push(w); s += w; } for (k = 0; k < K.length; k++) K[k] /= s;
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) { var v = 0, ws = 0; for (k = -r; k <= r; k++) { var ii = i + k; if (ii < 0 || ii >= N) continue; v += K[k + r] * p[j * N + ii]; ws += K[k + r]; } t[j * N + i] = v / ws; }
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) { v = 0; ws = 0; for (k = -r; k <= r; k++) { var jj = j + k; if (jj < 0 || jj >= N) continue; v += K[k + r] * t[jj * N + i]; ws += K[k + r]; } p[j * N + i] = v / ws; }
+    this.norm(); };
+  PMF.prototype.norm = function () { var s = 0, p = this.p; for (var k = 0; k < p.length; k++) s += p[k]; if (!(s > 0)) { var u = 1 / p.length; for (k = 0; k < p.length; k++) p[k] = u; return; } for (k = 0; k < p.length; k++) p[k] /= s; };
+  PMF.prototype.update = function (T, pIns, zMeas, sig) { // Bayes: multiply by the measurement likelihood
+    var N = this.N, d = this.d, sp = this.span, p = this.p, L = this.tmp, mx = -Infinity, i2s = 1 / (2 * sig * sig);
+    for (var j = 0; j < N; j++) { var ey = -sp + j * d; for (var i = 0; i < N; i++) { var k = j * N + i; if (p[k] < 1e-300) { L[k] = -Infinity; continue; }
+      var ex = -sp + i * d, r = zMeas - sample(T, pIns[0] - ex, pIns[1] - ey), l = Math.log(p[k]) - r * r * i2s; L[k] = l; if (l > mx) mx = l; } }
+    for (k = 0; k < N * N; k++) p[k] = L[k] === -Infinity ? 0 : Math.exp(L[k] - mx);
+    this.norm(); };
+  PMF.prototype.moments = function () { var N = this.N, d = this.d, sp = this.span, p = this.p, m = [0, 0], C = [0, 0, 0, 0];
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) { var w = p[j * N + i]; if (!w) continue; m[0] += w * (-sp + i * d); m[1] += w * (-sp + j * d); }
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) { w = p[j * N + i]; if (!w) continue; var a = -sp + i * d - m[0], b = -sp + j * d - m[1]; C[0] += w * a * a; C[1] += w * a * b; C[3] += w * b * b; }
+    C[2] = C[1]; var e = eig2(C); return { mean: m, C: C, r95: Math.sqrt(5.991 * Math.max(e.l1, 0)), eig: e }; };
+  // candidate fixes: connected regions above 2% of the peak holding at least 3% of the probability
+  PMF.prototype.modes = function () { var N = this.N, p = this.p, mx = 0, k; for (k = 0; k < p.length; k++) if (p[k] > mx) mx = p[k];
+    var th = mx * 0.02, lab = new Int32Array(N * N), out = [], st = [];
+    for (k = 0; k < N * N; k++) { if (lab[k] || p[k] < th) continue; var id = out.length + 1, mass = 0, sx = 0, sy = 0; st.length = 0; st.push(k); lab[k] = id;
+      while (st.length) { var c = st.pop(), ci = c % N, cj = (c / N) | 0; mass += p[c]; sx += p[c] * ci; sy += p[c] * cj;
+        var nb = [ci > 0 ? c - 1 : -1, ci < N - 1 ? c + 1 : -1, cj > 0 ? c - N : -1, cj < N - 1 ? c + N : -1];
+        for (var q = 0; q < 4; q++) { var n = nb[q]; if (n >= 0 && !lab[n] && p[n] >= th) { lab[n] = id; st.push(n); } } }
+      out.push({ mass: mass, i: sx / mass, j: sy / mass }); }
+    return out.filter(function (m) { return m.mass >= 0.03; }).sort(function (a, b) { return b.mass - a.mass; }); };
+
+  // ---------- one complete flight (used for Monte Carlo and node checks) ----------
+  function fly(T, route, o) { // o: {sig, sig0, drift, ds, N, span, seed}
+    var R = rng(o.seed || 1), pts = resample(route, o.ds), f = new PMF(o.N, o.span, o.sig0), e = [o.sig0 * gauss(R), o.sig0 * gauss(R)];
+    e[0] = Math.max(-o.span * 0.8, Math.min(o.span * 0.8, e[0])); e[1] = Math.max(-o.span * 0.8, Math.min(o.span * 0.8, e[1]));
+    var q = o.drift * o.drift * o.ds / 1000, hist = [];
+    for (var k = 0; k < pts.length; k++) {
+      if (k > 0) { e[0] += Math.sqrt(q) * gauss(R); e[1] += Math.sqrt(q) * gauss(R); f.diffuse(q); }
+      var pt = pts[k], pIns = [pt[0] + e[0], pt[1] + e[1]], z = sample(T, pt[0], pt[1]) + o.sig * gauss(R);
+      f.update(T, pIns, z, o.sig);
+      if (o.hist) { var m = f.moments(); hist.push({ err: Math.hypot(m.mean[0] - e[0], m.mean[1] - e[1]), r95: m.r95 }); } }
+    var M = f.moments(); return { err: Math.hypot(M.mean[0] - e[0], M.mean[1] - e[1]), est: M.mean, e: e, r95: M.r95, modes: f.modes().length, pts: pts, hist: hist, f: f }; }
+
+  // ---------- information-aware route planning ----------
+  // Minimise the final 95% bound radius over smooth routes from A to B with length <= budget x straight distance.
+  function nm(fn, x0, step, iters) { var d = x0.length, S = [x0.slice()]; for (var i = 0; i < d; i++) { var x = x0.slice(); x[i] += step; S.push(x); }
+    var F = S.map(fn);
+    for (var it = 0; it < iters; it++) { var o = F.map(function (_, i) { return i; }).sort(function (a, b) { return F[a] - F[b]; }); S = o.map(function (i) { return S[i]; }); F = o.map(function (i) { return F[i]; });
+      var c = new Array(d).fill(0); for (i = 0; i < d; i++) for (var j = 0; j < d; j++) c[j] += S[i][j] / d;
+      var xr = c.map(function (v, j) { return v + (v - S[d][j]); }), fr = fn(xr);
+      if (fr < F[0]) { var xe = c.map(function (v, j) { return v + 2 * (v - S[d][j]); }), fe = fn(xe); if (fe < fr) { S[d] = xe; F[d] = fe; } else { S[d] = xr; F[d] = fr; } }
+      else if (fr < F[d - 1]) { S[d] = xr; F[d] = fr; }
+      else { var xc = c.map(function (v, j) { return v + 0.5 * (S[d][j] - v); }), fc = fn(xc); if (fc < F[d]) { S[d] = xc; F[d] = fc; } else for (i = 1; i <= d; i++) { S[i] = S[i].map(function (v, j) { return S[0][j] + 0.5 * (v - S[0][j]); }); F[i] = fn(S[i]); } } }
+    return { x: S[0], f: F[0] }; }
+  function routeFrom(A, B, x) { // x: 3 control points as offsets (along, across) in units of |AB|
+    var dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, C = [A];
+    for (var k = 0; k < 3; k++) { var a = (k + 1) / 4 + 0.25 * Math.tanh(x[2 * k]), b = 0.6 * Math.tanh(x[2 * k + 1]); C.push([A[0] + ux * a * L - uy * b * L, A[1] + uy * a * L + ux * b * L]); }
+    C.push(B); return catmull(C, 16); }
+  function plan(T, A, B, o) { // o: {sig, sig0, drift, ds, budget, seed}
+    var Lx = T.W * T.cell, Ly = T.H * T.cell, L0 = Math.hypot(B[0] - A[0], B[1] - A[1]), R = rng(o.seed || 3);
+    function cost(x) { var P = routeFrom(A, B, x), pen = 0; for (var i = 0; i < P.length; i++) { var p = P[i], m = 800;
+        if (p[0] < m) pen += (m - p[0]); if (p[1] < m) pen += (m - p[1]); if (p[0] > Lx - m) pen += (p[0] - Lx + m); if (p[1] > Ly - m) pen += (p[1] - Ly + m); }
+      var len = pathLength(P); if (len > o.budget * L0) pen += (len - o.budget * L0) * 2;
+      var r = pcrb(T, resample(P, o.ds), o.sig, o.sig0, o.drift, o.ds).r95; return Math.log(r[r.length - 1]) + pen / 1000; }
+    var best = { x: [0, 0, 0, 0, 0, 0], f: cost([0, 0, 0, 0, 0, 0]) }, straight = best.f;
+    for (var s = 0; s < (o.starts || 10); s++) { var x0 = []; for (var i = 0; i < 6; i++) x0.push((R() * 2 - 1) * 1.5);
+      var r = nm(cost, x0, 0.5, 220); if (r.f < best.f) best = r; }
+    best = nm(cost, best.x, 0.15, 260);
+    var P = routeFrom(A, B, best.x); return { route: P, len: pathLength(P), r95: Math.exp(best.f), straight: Math.exp(straight) }; }
+
+  // directional information: mean (grad h . u)^2 over the map, as a function of heading
+  function compass(T, nAng) { var S = [0, 0, 0], n = 0;
+    for (var j = 2; j < T.H - 2; j += 2) for (var i = 2; i < T.W - 2; i += 2) { var g = grad(T, i * T.cell, j * T.cell); S[0] += g[0] * g[0]; S[1] += g[0] * g[1]; S[2] += g[1] * g[1]; n++; }
+    S = S.map(function (v) { return v / n; }); var out = [];
+    for (var a = 0; a < nAng; a++) { var t = Math.PI * 2 * a / nAng, c = Math.cos(t), s = Math.sin(t); out.push(S[0] * c * c + 2 * S[1] * c * s + S[2] * s * s); }
+    return { G: S, val: out }; }
+
+  return { rng: rng, gauss: gauss, makeTerrain: makeTerrain, addBump: addBump, sample: sample, grad: grad, pathLength: pathLength, resample: resample, catmull: catmull,
+    inv2: inv2, eig2: eig2, pcrb: pcrb, PMF: PMF, fly: fly, plan: plan, routeFrom: routeFrom, compass: compass, nm: nm };
+})();
+if (typeof module !== 'undefined') module.exports = RF;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SRC=$('coreSrc').textContent;(0,eval)(SRC);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const fm=v=>v>=10000?(v/1000).toFixed(0)+' km':v>=1000?(v/1000).toFixed(1)+' km':Math.round(v)+' m';
+const W=240,H=160,CELL=200,LX=W*CELL,LY=H*CELL,DS=100,PN=101,PSPAN=4000;
+
+// ---------- worker ----------
+let WK=null;const pend={};let wq=0;
+try{WK=new Worker(URL.createObjectURL(new Blob([SRC+`
+onmessage=function(e){var m=e.data,T={W:m.W,H:m.H,cell:m.cell,z:new Float32Array(m.z)},r={id:m.id};
+ if(m.job==='plan')r.res=RF.plan(T,m.A,m.B,m.o);
+ if(m.job==='mc'){var R=RF.rng(m.seed),out=[];for(var k=0;k<m.K;k++){var ang=R()*Math.PI*2,L=15000,cx=6000+R()*(T.W*T.cell-12000),cy=6000+R()*(T.H*T.cell-12000);
+   var a=[cx-Math.cos(ang)*L/2,cy-Math.sin(ang)*L/2],b=[cx+Math.cos(ang)*L/2,cy+Math.sin(ang)*L/2];a=[Math.max(400,Math.min(T.W*T.cell-400,a[0])),Math.max(400,Math.min(T.H*T.cell-400,a[1]))];b=[Math.max(400,Math.min(T.W*T.cell-400,b[0])),Math.max(400,Math.min(T.H*T.cell-400,b[1]))];
+   var f=RF.fly(T,[a,b],{sig:m.o.sig,sig0:m.o.sig0,drift:m.o.drift,ds:150,N:61,span:4000,seed:m.seed*1000+k});out.push({err:f.err,r95:f.r95,modes:f.modes});}r.res=out;}
+ postMessage(r);};`],{type:'text/javascript'})));WK.onmessage=e=>{const cb=pend[e.data.id];delete pend[e.data.id];cb&&cb(e.data.res);};}catch(err){WK=null;}
+function job(msg,cb){msg.id=++wq;msg.W=W;msg.H=H;msg.cell=CELL;msg.z=Array.from(T.z);if(WK){pend[msg.id]=cb;WK.postMessage(msg);return;}
+ setTimeout(()=>{cb(msg.job==='plan'?RF.plan(T,msg.A,msg.B,msg.o):[]);},0);}
+
+// ---------- state ----------
+const TER={
+ coast:{seed:7,note:'Flat lowland in the west, hills in the east. The demo route starts over the flats, where nothing is learned, then turns into the hills.',demo:[[3000,9000],[11000,12000],[18000,17000],[25000,19500],[31000,16000],[36000,21000],[42000,25000]]},
+ hills:{seed:11,note:'Fractal hills, 30 to 410 m. Almost any route fixes quickly here; the doubt falls close to the theoretical best.',demo:[[4000,6000],[14000,12000],[20000,22000],[30000,20000],[38000,12000],[44000,20000]]},
+ polder:{seed:3,note:'Land flat to within a metre or two. The altimeter reads the same everywhere, so the doubt only grows with drift.',demo:[[4000,6000],[14000,12000],[20000,22000],[30000,20000],[38000,12000],[44000,20000]]},
+ ridges:{seed:5,note:'Parallel ridges every 2.6 km, at 20°. Flying along them leaves several copies of the answer; flying across pins one direction only.',demo:[[6000,4000],[16000,12000],[22000,24000],[30000,26000],[40000,16000]]},
+ peak:{seed:2,note:'One 900 m mountain on a plain. Information arrives only while you are on its flanks, and each flank only tells you about one direction.',demo:[[4000,22000],[14000,20000],[22000,10000],[32000,12000],[42000,6000]]}};
+const S={ter:'coast',sig:6,drift:20,sig0:1200,mode:'route',routeKey:'demo',info:false};
+let T=null,route=null,pts=[],bound=[],planned=null,plannedBound=null,flight=null,paused=false,hold=0,seedN=1,last={};
+const ang=0.35,ca=Math.cos(ang),sa=Math.sin(ang);
+function routeFor(k){const c=[LX/2,LY/2];
+ if(k==='demo')return RF.catmull(TER[S.ter].demo,12);
+ if(k==='straight')return [[3000,LY*0.3],[LX-3000,LY*0.7]];
+ if(k==='along')return [[c[0]+15000*sa,c[1]-15000*ca],[c[0]-15000*sa,c[1]+15000*ca]];
+ if(k==='across')return [[c[0]-20000*ca,c[1]-20000*sa],[c[0]+20000*ca,c[1]+20000*sa]];}
+function setRoute(R,keepPlan){route=R;pts=RF.resample(R,DS);bound=RF.pcrb(T,pts,S.sig,S.sig0,S.drift,DS).r95;if(!keepPlan){planned=null;plannedBound=null;S.mine=null;$('planNote').textContent='The planner keeps your start and end points and may fly up to 50% further.';}newFlight();}
+function newFlight(){const Rr=RF.rng(20261210+(seedN++)*7919);const e=[S.sig0*RF.gauss(Rr),S.sig0*RF.gauss(Rr)].map(v=>clamp(v,-PSPAN*.8,PSPAN*.8));
+ if(typeof ZV!=='undefined'){ZV.z=PSPAN;ZV.c=[0,0];}flight={k:0,e,R:Rr,f:new RF.PMF(PN,PSPAN,S.sig0),hist:[],meas:[],trueTr:[],insTr:[],estTr:[],mom:null,modes:[],done:false};hold=0;}
+function stepFlight(){const F=flight;if(F.k>=pts.length){F.done=true;return;}
+ const q=S.drift*S.drift*DS/1000;if(F.k>0){F.e[0]+=Math.sqrt(q)*RF.gauss(F.R);F.e[1]+=Math.sqrt(q)*RF.gauss(F.R);F.f.diffuse(q);}
+ const p=pts[F.k],pi=[p[0]+F.e[0],p[1]+F.e[1]],z=RF.sample(T,p[0],p[1])+S.sig*RF.gauss(F.R);F.f.update(T,pi,z,S.sig);
+ const m=F.f.moments();F.mom=m;const est=[pi[0]-m.mean[0],pi[1]-m.mean[1]];
+ F.trueTr.push(p);F.insTr.push(pi);F.estTr.push(est);F.meas.push({z,d:F.k*DS,pi,est});
+ F.hist.push({d:F.k*DS/1000,r95:m.r95,err:Math.hypot(m.mean[0]-F.e[0],m.mean[1]-F.e[1])});
+ if(F.k%3===0||F.k===pts.length-1)F.modes=F.f.modes();F.k++;}
+
+// ---------- terrain rendering ----------
+const TW=720,TH=480,tc=document.createElement('canvas');tc.width=TW;tc.height=TH;const tg=tc.getContext('2d');
+const ic=document.createElement('canvas');ic.width=TW/2;ic.height=TH/2;const ig=ic.getContext('2d');
+const RAMP=[[10,28,72],[34,52,130],[74,76,178],[138,124,240],[224,82,126],[255,190,206],[255,236,242]];
+function ramp(t){const x=clamp(t,0,1)*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(x)),f=x-i,a=RAMP[i],b=RAMP[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];}
+function renderTerrain(){let mn=1e9,mx=-1e9;for(const v of T.z){if(v<mn)mn=v;if(v>mx)mx=v;}const span=Math.max(mx-mn,260);
+ const raw=mx-mn,step=raw<6?1e9:[5,10,20,25,50,100].find(s=>raw/s<=16)||100;
+ const img=tg.createImageData(TW,TH),D=img.data,px=LX/TW,L=[-.55,-.62,.56],ln=Math.hypot(...L);
+ for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){const x=(i+.5)*px,y=(j+.5)*px,h=RF.sample(T,x,y),g=RF.grad(T,x,y);
+  const nx=-g[0]*4,ny=-g[1]*4,nn=Math.hypot(nx,ny,1),sh=.62+.55*((nx*L[0]+ny*L[1]+L[2])/(nn*ln)-.62)*1.6;
+  let c=ramp((h-mn)/span);const k=(j*TW+i)*4;let r=c[0]*sh,gg=c[1]*sh,b=c[2]*sh;
+  if(step<1e9){const gm=Math.hypot(g[0],g[1])*px+1e-9,fr=Math.abs(((h/step)%1+1)%1-.5)*step,dd=Math.abs(fr-.5*step)/gm;if(dd<.7){const a=.28*(1-dd/.7);r+=(255-r)*a;gg+=(255-gg)*a;b+=(255-b)*a;}}
+  D[k]=clamp(r,0,255);D[k+1]=clamp(gg,0,255);D[k+2]=clamp(b,0,255);D[k+3]=255;}
+ tg.putImageData(img,0,0);
+ // information layer: squared slope, log-scaled
+ const im2=ig.createImageData(TW/2,TH/2),E=im2.data;for(let j=0;j<TH/2;j++)for(let i=0;i<TW/2;i++){const g=RF.grad(T,(i+.5)*px*2,(j+.5)*px*2),v=clamp(Math.log10(1+(g[0]*g[0]+g[1]*g[1])/(S.sig*S.sig)*1e4)/2.2,0,1),k=(j*TW/2+i)*4;
+  E[k]=255;E[k+1]=200+55*(1-v);E[k+2]=120+80*(1-v);E[k+3]=Math.round(220*Math.pow(v,1.4));}ig.putImageData(im2,0,0);}
+
+// ---------- map drawing ----------
+const mc=$('map'),mg=mc.getContext('2d');let MW=0,MH=0,DPR=1;
+function size(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [r.width,r.height,d];}
+const pc=document.createElement('canvas');pc.width=PN;pc.height=PN;const pg=pc.getContext('2d'),pimg=pg.createImageData(PN,PN);
+function postImage(F){const p=F.f.p;let mx=0;for(const v of p)if(v>mx)mx=v;const D=pimg.data;
+ for(let j=0;j<PN;j++)for(let i=0;i<PN;i++){const v=Math.pow(p[j*PN+i]/mx,.62),k=((PN-1-j)*PN+(PN-1-i))*4,eg=Math.min(i,j,PN-1-i,PN-1-j)/(PN*.16),tp=eg>=1?1:eg*eg*(3-2*eg);D[k]=255;D[k+1]=170+85*v;D[k+2]=120+135*v;D[k+3]=Math.round(255*tp*Math.min(1,Math.pow(v,.8)*1.3));}
+ pg.putImageData(pimg,0,0);}
+function line(P,col,w,dash){if(!P||P.length<2)return;const s=MW/LX;mg.strokeStyle=col;mg.lineWidth=w;mg.setLineDash(dash||[]);mg.beginPath();P.forEach((p,i)=>i?mg.lineTo(p[0]*s,p[1]*s):mg.moveTo(p[0]*s,p[1]*s));mg.stroke();mg.setLineDash([]);}
+let drawPts=null,pulse=[];
+function drawMap(now){[MW,MH,DPR]=size(mc);const s=MW/LX;mg.setTransform(DPR,0,0,DPR,0,0);mg.imageSmoothingEnabled=true;mg.drawImage(tc,0,0,MW,MH);
+ if(S.info){mg.globalAlpha=.85;mg.drawImage(ic,0,0,MW,MH);mg.globalAlpha=1;}
+ const vg=mg.createRadialGradient(MW/2,MH/2,MH*.35,MW/2,MH/2,MW*.75);vg.addColorStop(0,'#0b1f4b00');vg.addColorStop(1,'#0b1f4b88');mg.fillStyle=vg;mg.fillRect(0,0,MW,MH);
+ // routes
+ if(S.mine)line(S.mine.route,'#ffffff66',1.8,[6,7]);
+ if(planned){mg.shadowColor='#8a7cf0';mg.shadowBlur=12;line(planned,'#b9b0ff',2.4,[2,6]);mg.shadowBlur=0;}
+ line(route,'#ffffff55',1.6,[6,7]);
+ const F=flight;
+ if(F&&F.k>0){const pi=F.insTr[F.insTr.length-1];
+  // posterior cloud
+  postImage(F);mg.save();mg.globalCompositeOperation='screen';mg.filter='blur('+Math.max(1,MW/LX*80*.6).toFixed(1)+'px)';
+  mg.drawImage(pc,(pi[0]-PSPAN)*s,(pi[1]-PSPAN)*s,2*PSPAN*s,2*PSPAN*s);mg.filter='none';mg.drawImage(pc,(pi[0]-PSPAN)*s,(pi[1]-PSPAN)*s,2*PSPAN*s,2*PSPAN*s);mg.restore();
+  // search window
+  line(F.insTr,'#ffb27a',2,[4,4]);line(F.trueTr,'#ffffff',2.4);mg.shadowColor='#ff7aa2';mg.shadowBlur=10;line(F.estTr,'#ff7aa2',2.2);mg.shadowBlur=0;
+  // candidate fixes
+  mg.font='600 11px Inter,Arial,sans-serif';
+  F.modes.slice(0,5).forEach((m,ix)=>{const ex=-PSPAN+m.i*F.f.d,ey=-PSPAN+m.j*F.f.d,x=(pi[0]-ex)*s,y=(pi[1]-ey)*s;mg.strokeStyle=ix?'#ffe1c7':'#ff7aa2';mg.lineWidth=1.6;mg.beginPath();mg.arc(x,y,9,0,7);mg.stroke();
+   if(F.modes.length>1){mg.fillStyle='#fff';mg.fillText(Math.round(m.mass*100)+'%',x+12,y+4);}});
+  // instrument position
+  const ix=pi[0]*s,iy=pi[1]*s;mg.strokeStyle='#ffb27a';mg.lineWidth=2;mg.beginPath();mg.arc(ix,iy,6,0,7);mg.stroke();
+  // aircraft
+  const p=F.trueTr[F.trueTr.length-1],q=F.trueTr[Math.max(0,F.trueTr.length-3)],hd=Math.atan2(p[1]-q[1],p[0]-q[0]),ax=p[0]*s,ay=p[1]*s;
+  pulse=pulse.filter(u=>now-u.t<900);pulse.forEach(u=>{const a=(now-u.t)/900;mg.strokeStyle=`rgba(255,255,255,${.5*(1-a)})`;mg.lineWidth=1.4;mg.beginPath();mg.arc(u.x*s,u.y*s,4+a*22,0,7);mg.stroke();});
+  mg.save();mg.translate(ax,ay);mg.rotate(hd);mg.shadowColor='#0b1f4b';mg.shadowBlur=8;mg.fillStyle='#fff';mg.beginPath();mg.moveTo(11,0);mg.lineTo(-7,-7);mg.lineTo(-3,0);mg.lineTo(-7,7);mg.closePath();mg.fill();mg.restore();}
+ // start and end
+ if(route){[[route[0],'start'],[route[route.length-1],'end']].forEach(([p,l])=>{mg.fillStyle='#fff';mg.beginPath();mg.arc(p[0]*s,p[1]*s,4,0,7);mg.fill();mg.fillStyle='#dfe6ff';mg.font='11px Inter,Arial,sans-serif';mg.fillText(l,p[0]*s+7,p[1]*s-7);});}
+ if(drawPts)line(drawPts,'#fff',2.6);
+ // scale bar
+ const sb=10000*s;mg.fillStyle='#ffffffcc';mg.fillRect(MW-sb-16,MH-18,sb,3);mg.font='11px Inter,Arial,sans-serif';mg.fillText('10 km',MW-sb-16,MH-24);}
+
+// ---------- side panels ----------
+const zc=$('zm'),zg=zc.getContext('2d'),sc=$('st'),sg=sc.getContext('2d');
+function drawZoom(){const [w0,h0,d]=size(zc);zg.setTransform(d,0,0,d,0,0);zg.fillStyle='#081738';zg.fillRect(0,0,w0,h0);const F=flight;if(!F||!F.k)return;
+ const m0=F.mom,tZ=clamp(3*m0.r95,450,PSPAN),tc0=tZ>=PSPAN?[0,0]:m0.mean;
+ ZV.z+=(tZ-ZV.z)*(reduce?1:.08);ZV.c[0]+=(tc0[0]-ZV.c[0])*(reduce?1:.08);ZV.c[1]+=(tc0[1]-ZV.c[1])*(reduce?1:.08);const Z=ZV.z;
+ const w=Math.min(w0,h0),ox=(w0-w)/2,oy=(h0-w)/2,s=w/(2*Z),X=e=>ox+(e-ZV.c[0]+Z)*s,Y=e=>oy+(e-ZV.c[1]+Z)*s,h=w;
+ zg.save();zg.beginPath();zg.rect(ox,oy,w,h);zg.clip();
+ const gs=[100,200,500,1000].find(g=>Z/g<=5)||1000;zg.strokeStyle='#ffffff10';zg.lineWidth=1;
+ for(let v=Math.ceil((ZV.c[0]-Z)/gs)*gs;v<=ZV.c[0]+Z;v+=gs){zg.beginPath();zg.moveTo(X(v),oy);zg.lineTo(X(v),oy+h);zg.stroke();}
+ for(let v=Math.ceil((ZV.c[1]-Z)/gs)*gs;v<=ZV.c[1]+Z;v+=gs){zg.beginPath();zg.moveTo(ox,Y(v));zg.lineTo(ox+w,Y(v));zg.stroke();}
+ zg.save();zg.translate(X(PSPAN),Y(PSPAN));zg.scale(-1,-1);zg.imageSmoothingEnabled=true;zg.globalCompositeOperation='screen';zg.drawImage(pc,0,0,2*PSPAN*s,2*PSPAN*s);zg.drawImage(pc,0,0,2*PSPAN*s,2*PSPAN*s);zg.restore();
+ // bound ellipse at current step, centred on the truth
+ const k=F.k-1,J=pcrbState(k);if(J){const C=RF.inv2(J),e=RF.eig2(C),a=Math.sqrt(5.991*Math.max(e.l1,0))*s,b=Math.sqrt(5.991*Math.max(e.l2,0))*s;
+  zg.strokeStyle='#8a7cf0';zg.lineWidth=1.8;zg.beginPath();zg.ellipse(X(F.e[0]),Y(F.e[1]),Math.max(a,1.5),Math.max(b,1.5),e.ang,0,7);zg.stroke();}
+ zg.strokeStyle='#fff';zg.lineWidth=1.6;const tx=X(F.e[0]),ty=Y(F.e[1]);zg.beginPath();zg.moveTo(tx-7,ty);zg.lineTo(tx+7,ty);zg.moveTo(tx,ty-7);zg.lineTo(tx,ty+7);zg.stroke();
+ const m=F.mom;zg.fillStyle='#ff7aa2';zg.beginPath();zg.arc(X(m.mean[0]),Y(m.mean[1]),3.5,0,7);zg.fill();
+ zg.restore();zg.strokeStyle='#ffffff26';zg.strokeRect(ox+.5,oy+.5,w-1,h-1);
+ zg.fillStyle='#c9d3f5';zg.font='10.5px Inter,Arial,sans-serif';zg.fillText('±'+fm(Z)+(Z<PSPAN*.98?' · zoomed':''),ox+6,oy+h-7);}
+const ZV={z:PSPAN,c:[0,0]};
+let jCache=[];function pcrbState(k){if(jCache.length!==pts.length){jCache=[];let J=[1/S.sig0**2,0,0,1/S.sig0**2];const q=S.drift**2*DS/1000;
+  for(let i=0;i<pts.length;i++){if(i){const C=RF.inv2(J);C[0]+=q;C[3]+=q;J=RF.inv2(C);}const g=RF.grad(T,pts[i][0],pts[i][1]);J=[J[0]+g[0]*g[0]/S.sig**2,J[1]+g[0]*g[1]/S.sig**2,J[2]+g[0]*g[1]/S.sig**2,J[3]+g[1]*g[1]/S.sig**2];jCache.push(J);}}
+ return jCache[Math.max(0,Math.min(k,jCache.length-1))];}
+function drawStrip(){const [w,h,d]=size(sc);sg.setTransform(d,0,0,d,0,0);sg.fillStyle='#081738';sg.fillRect(0,0,w,h);const F=flight;if(!F||F.meas.length<2)return;
+ const M=F.meas.slice(-80);let lo=1e9,hi=-1e9;const rows=M.map(m=>{const a=RF.sample(T,m.est[0],m.est[1]),b=RF.sample(T,m.pi[0],m.pi[1]);lo=Math.min(lo,m.z,a,b);hi=Math.max(hi,m.z,a,b);return [m.z,a,b];});
+ const pad=Math.max(8,(hi-lo)*.12);lo-=pad;hi+=pad;if(hi-lo<30){const c=(hi+lo)/2;lo=c-15;hi=c+15;}
+ const X=i=>8+(w-16)*(i/(79)),Y=v=>h-10-(h-24)*(v-lo)/(hi-lo);
+ sg.strokeStyle='#ffb27a';sg.lineWidth=1.6;sg.setLineDash([4,4]);sg.beginPath();rows.forEach((r,i)=>i?sg.lineTo(X(i),Y(r[2])):sg.moveTo(X(i),Y(r[2])));sg.stroke();sg.setLineDash([]);
+ sg.strokeStyle='#ff7aa2';sg.lineWidth=2.2;sg.beginPath();rows.forEach((r,i)=>i?sg.lineTo(X(i),Y(r[1])):sg.moveTo(X(i),Y(r[1])));sg.stroke();
+ sg.fillStyle='#fff';rows.forEach((r,i)=>{sg.beginPath();sg.arc(X(i),Y(r[0]),1.7,0,7);sg.fill();});
+ sg.fillStyle='#c9d3f5';sg.font='10.5px Inter,Arial,sans-serif';sg.fillText(Math.round(hi)+' m',6,12);sg.fillText(Math.round(lo)+' m',6,h-2);}
+
+// ---------- verdict & HUD ----------
+const disp={e:0,r:0};
+function verdict(){const F=flight;if(!F||!F.mom)return;const m=F.mom,err=F.hist[F.hist.length-1].err,nm=F.modes.length,r=m.r95,prior=S.sig0*Math.sqrt(5.991);let v,t;
+ if(nm>1){v=nm+' places fit the profile';t='The measured heights match the map in several spots. The navigator should not trust any single one yet; a turn across the terrain grain would break the tie.';}
+ else if(r>prior*.7&&Math.sqrt(m.eig.l1/Math.max(m.eig.l2,1))<=4){v='Lost, honestly';t='The ground under the route is too flat to say anything. The doubt can only grow with the inertial drift.';}
+ else if(err>3*r/2.45&&err>250){v='Confident, and wrong';t='One fix remains, but it is a copy of the right answer one ridge away. The doubt radius looks small; the error is not.';}
+ else if(Math.sqrt(m.eig.l1/Math.max(m.eig.l2,1))>4&&r>200){v='Pinned in one direction only';t='The slopes so far all face the same way, so the fix is sharp across them and loose along them. A slope facing another way will close the long axis.';}
+ else if(r<200){v='Locked within '+fm(r);t='One fix remains and it sits on the true track. From here the terrain keeps correcting the drift.';}
+ else {v='Narrowing: '+fm(r);t='One region remains. Each new slope under the aircraft tightens it.';}
+ $('vV').textContent=v;$('vT').textContent=t;}
+function hud(){const F=flight;if(!F||!F.hist.length)return;const h=F.hist[F.hist.length-1];const a=reduce?1:.15;disp.e+=(h.err-disp.e)*a;disp.r+=(h.r95-disp.r)*a;
+ $('hE').textContent=fm(disp.e);$('hR').textContent=fm(disp.r);$('hM').textContent=F.modes.length||1;}
+
+// ---------- charts ----------
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function drawChart(){const sv=$('ch'),r=sv.getBoundingClientRect(),w=r.width,h=r.height;if(!w)return;sv.innerHTML='';const L=46,R=12,Tt=10,B=30;
+ const maxD=Math.max(pts.length*DS/1000,S.mine?S.mine.bound.length*DS/1000:0,(planned?RF.resample(planned,DS).length*DS/1000:0)),lo=Math.log10(15),hi=Math.log10(Math.max(4000,S.sig0*3.5));
+ const X=d=>L+(w-L-R)*d/maxD,Y=v=>Tt+(h-Tt-B)*(1-(Math.log10(clamp(v,15,1e9))-lo)/(hi-lo));
+ [20,50,100,200,500,1000,2000,5000].forEach(v=>{if(Math.log10(v)>hi)return;el('line',{x1:L,x2:w-R,y1:Y(v),y2:Y(v),stroke:'#0b1f4b14'},sv);const t=el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#42537e'},sv);t.textContent=v>=1000?v/1000+' km':v+' m';});
+ for(let d=0;d<=maxD;d+=maxD>40?10:5){const t=el('text',{x:X(d),y:h-10,'text-anchor':'middle','font-size':11,fill:'#42537e'},sv);t.textContent=d+' km';}
+ const pl=(arr,dx,col,wd,dash)=>{if(!arr||arr.length<2)return;let s='';arr.forEach((v,i)=>{s+=(i?'L':'M')+X(i*dx).toFixed(1)+' '+Y(v).toFixed(1);});el('path',{d:s,fill:'none',stroke:col,'stroke-width':wd,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv);};
+ if(plannedBound)pl(plannedBound,DS/1000,'#5b5bd6',2.4);
+ pl(S.mine?S.mine.bound:bound,DS/1000,'#0b1f4b',2,'6 5');
+ const src=last.hist&&(!flight||flight.hist.length<last.hist.length*.98)?last.hist:flight&&flight.hist;
+ if(src&&src.length>1)pl(src.map(h=>h.r95),DS/1000,'#e0527e',2.6);
+ const target=150;el('line',{x1:L,x2:w-R,y1:Y(target),y2:Y(target),stroke:'#e0527e','stroke-dasharray':'2 4','stroke-opacity':.6},sv);const tt=el('text',{x:w-R,y:Y(target)-5,'text-anchor':'end','font-size':11,fill:'#e0527e'},sv);tt.textContent='150 m fix';}
+function firstBelow(arr,dx,v){for(let i=0;i<arr.length;i++)if(arr[i]<=v)return i*dx;return null;}
+function decision(){const mb=S.mine?S.mine.bound:bound,a=firstBelow(mb,DS/1000,150),bEnd=mb[mb.length-1];let v,t;
+ if(plannedBound){const b=firstBelow(plannedBound,DS/1000,150),pEnd=plannedBound[plannedBound.length-1];
+  v=b!==null?(a!==null?(a>b?'Fix '+(a-b).toFixed(1)+' km sooner':'Your route is already good'):'Fix after '+b.toFixed(1)+' km'):'No 150 m fix on either route';
+  t='Planned route: best possible 95% radius at the end '+fm(pEnd)+', against '+fm(bEnd)+' on yours, for '+(RF.pathLength(planned)/1000).toFixed(1)+' km of flying instead of '+(RF.pathLength(S.mine?S.mine.route:route)/1000).toFixed(1)+' km.';}
+ else{v=a!==null?'150 m fix after '+a.toFixed(1)+' km':'No 150 m fix on this route';t='The best any navigator could do on this route ends at '+fm(bEnd)+'. Press “Plan the most informative route” to let the optimiser bend it through more informative ground.';}
+ $('vDec').textContent=v;$('tDec').textContent=t;
+ const rows=[['your route',bEnd,'']];if(plannedBound)rows.push(['planned route',plannedBound[plannedBound.length-1],'']);rows.push(['no terrain',Math.sqrt(5.991*(S.sig0**2+S.drift**2*pts.length*DS/1000/1000*1000/1)),'alt']);
+ const mx=Math.max(...rows.map(r=>r[1]));$('bars').innerHTML=rows.map(r=>`<div class="brow"><span>${r[0]}</span><div><i class="${r[2]}" style="width:${(Math.log10(r[1]/10)/Math.log10(mx/10)*100).toFixed(1)}%"></i></div><b>${fm(r[1])}</b></div>`).join('');}
+function sawText(){const F=last.hist||[];const t={coast:'Over the lowland the cloud stayed wide, because a flat profile fits everywhere. The moment the route met slopes, it collapsed to a point, as fast as theory allows.',hills:'On rolling hills the cloud collapses within a few kilometres and the live filter tracks the theoretical best closely.',polder:'Over the polder the cloud never shrinks. The altimeter works perfectly; there is simply nothing to measure.',ridges:'Over the ridges the cloud breaks into stripes one wavelength apart. Along the ridges they can survive the whole flight; across them, one stripe wins but it stays long along the grain.',peak:'Near the mountain the cloud shrinks only in the direction of the slope under the aircraft; it needs to cross two flanks to close in both directions.'}[S.ter];$('sawTxt').textContent=t;}
+
+// ---------- Monte Carlo & compass ----------
+let mcTok=0;
+function runMC(){const tok=++mcTok;$('mcNote').textContent='Computing in the background…';$('mc').innerHTML='';
+ job({job:'mc',K:80,seed:7+seedN,o:{sig:S.sig,sig0:S.sig0,drift:S.drift}},res=>{if(tok!==mcTok)return;drawMC(res);});}
+function drawMC(res){const sv=$('mc'),r=sv.getBoundingClientRect(),w=r.width,h=r.height;sv.innerHTML='';if(!res.length)return;const L=46,R=10,Tt=10,B=30,lo=1,hi=4;
+ const X=v=>L+(w-L-R)*(Math.log10(clamp(v,10,1e4))-lo)/(hi-lo),Y=v=>Tt+(h-Tt-B)*(1-(Math.log10(clamp(v,10,1e4))-lo)/(hi-lo));
+ [10,100,1000,10000].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:Tt,y2:h-B,stroke:'#0b1f4b12'},sv);el('line',{x1:L,x2:w-R,y1:Y(v),y2:Y(v),stroke:'#0b1f4b12'},sv);
+  const a=el('text',{x:X(v),y:h-12,'text-anchor':'middle','font-size':11,fill:'#42537e'},sv);a.textContent=fm(v);const b=el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#42537e'},sv);b.textContent=fm(v);});
+ el('line',{x1:X(10),y1:Y(10/2.45*3),x2:X(1e4),y2:Y(1e4/2.45*3),stroke:'#e0527e','stroke-dasharray':'5 5','stroke-opacity':.7},sv);
+ el('line',{x1:X(10),y1:Y(10),x2:X(1e4),y2:Y(1e4),stroke:'#0b1f4b33'},sv);
+ let bad=0,lost=0;res.forEach((p,i)=>{const f=p.err>3*p.r95/2.45&&p.err>250;if(f)bad++;if(p.r95>S.sig0*Math.sqrt(5.991)*.7)lost++;
+  const c=el('circle',{cx:X(p.r95),cy:Y(p.err),r:0,fill:f?'#e0527e':'#8a7cf0','fill-opacity':.8,stroke:'#fff','stroke-width':1},sv);setTimeout(()=>{c.setAttribute('r',f?5.5:4);},reduce?0:i*12);});
+ const t=el('text',{x:w-R,y:Tt+12,'text-anchor':'end','font-size':11,fill:'#42537e'},sv);t.textContent='3× reported σ';
+ $('mcNote').textContent=`${bad} of ${res.length} flights ended confidently wrong; ${lost} ended with almost no information. Reported doubt across, real error up.`;}
+function drawCompass(){const sv=$('cp'),r=sv.getBoundingClientRect(),w=r.width,h=r.height;sv.innerHTML='';if(!w)return;const C=RF.compass(T,90),mx=Math.max(...C.val),cx=w/2,cy=h/2,R=Math.min(w,h)/2-28;
+ [.25,.5,.75,1].forEach(f=>el('circle',{cx,cy,r:R*f,fill:'none',stroke:'#0b1f4b14'},sv));
+ for(let a=0;a<360;a+=45){const t=a*Math.PI/180;el('line',{x1:cx,y1:cy,x2:cx+R*Math.cos(t),y2:cy+R*Math.sin(t),stroke:'#0b1f4b10'},sv);}
+ const defs=el('defs',{},sv),gr=el('radialGradient',{id:'cpg'},defs);el('stop',{offset:'0%','stop-color':'#e0527e','stop-opacity':.7},gr);el('stop',{offset:'100%','stop-color':'#8a7cf0','stop-opacity':.35},gr);
+ let d='';C.val.forEach((v,i)=>{const t=i/C.val.length*Math.PI*2,rr=R*Math.sqrt(v/mx);d+=(i?'L':'M')+(cx+rr*Math.cos(t)).toFixed(1)+' '+(cy+rr*Math.sin(t)).toFixed(1);});
+ const p=el('path',{d:d+'Z',fill:'url(#cpg)',stroke:'#e0527e','stroke-width':2},sv);
+ if(!reduce){p.style.transformOrigin=cx+'px '+cy+'px';p.style.transform='scale(.2)';p.style.transition='transform .9s cubic-bezier(.2,.8,.2,1)';requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.transform='scale(1)'));}
+ ['E','S','W','N'].forEach((l,i)=>{const t=i*Math.PI/2,x=cx+(R+14)*Math.cos(t),y=cy+(R+14)*Math.sin(t)+4;const tx=el('text',{x,y,'text-anchor':'middle','font-size':11,fill:'#42537e'},sv);tx.textContent=l;});
+ const ratio=Math.max(...C.val)/Math.max(1e-12,Math.min(...C.val));const im=C.val.indexOf(Math.max(...C.val));
+ $('cpNote').textContent=ratio>8?`Strongly one-sided: ${ratio.toFixed(0)} times more information for a shift at ${Math.round(im*4)%180}° than across it. Routes must still cross the grain.`:`Fairly round (max/min ${ratio.toFixed(1)}): this landscape can fix both directions, wherever it has slope.`;}
+
+// ---------- interaction ----------
+function toMap(ev){const r=mc.getBoundingClientRect();return [(ev.clientX-r.left)/r.width*LX,(ev.clientY-r.top)/r.height*LY];}
+let lastBump=0,dirty=false;
+mc.addEventListener('pointerdown',ev=>{mc.setPointerCapture(ev.pointerId);$('tip').style.opacity=0;const p=toMap(ev);if(S.mode==='route'){drawPts=[p];}else{bump(p);}});
+mc.addEventListener('pointermove',ev=>{if(!mc.hasPointerCapture(ev.pointerId))return;const p=toMap(ev);
+ if(S.mode==='route'&&drawPts){const q=drawPts[drawPts.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>400)drawPts.push([clamp(p[0],300,LX-300),clamp(p[1],300,LY-300)]);}
+ else if(S.mode!=='route'&&performance.now()-lastBump>60)bump(p);});
+mc.addEventListener('pointerup',ev=>{if(S.mode==='route'&&drawPts){if(RF.pathLength(drawPts)>4000){selPill('pRoute',null);S.routeKey='custom';setRoute(RF.catmull(drawPts.filter((_,i)=>i%2===0||i===drawPts.length-1),6));afterRoute();}drawPts=null;}
+ else if(dirty){dirty=false;setRoute(route);afterRoute();runMC();drawCompass();}});
+function bump(p){lastBump=performance.now();if(S.mode==='raise')RF.addBump(T,p[0],p[1],22,1300);else{const c=T.cell,r=Math.ceil(2600/c),i0=Math.round(p[0]/c),j0=Math.round(p[1]/c);
+  let s=0,n=0;for(let j=Math.max(0,j0-r);j<=Math.min(H-1,j0+r);j++)for(let i=Math.max(0,i0-r);i<=Math.min(W-1,i0+r);i++){s+=T.z[j*W+i];n++;}const mean=s/n;
+  for(let j=Math.max(0,j0-r);j<=Math.min(H-1,j0+r);j++)for(let i=Math.max(0,i0-r);i<=Math.min(W-1,i0+r);i++){const d=Math.hypot(i*c-p[0],j*c-p[1]),w=.35*Math.exp(-d*d/(2*1100*1100));T.z[j*W+i]+=(mean-T.z[j*W+i])*w;}}
+ renderTerrain();dirty=true;}
+function selPill(id,v,attr){document.querySelectorAll('#'+id+' .pill').forEach(b=>b.classList.toggle('on',v!==null&&b.dataset[attr]===v));}
+function afterRoute(){jCache=[];drawChart();decision();}
+function loadTerrain(k){S.ter=k;T=RF.makeTerrain(k,W,H,CELL,TER[k].seed);renderTerrain();$('terNote').textContent=TER[k].note;
+ S.routeKey=k==='ridges'?'along':'demo';selPill('pRoute',S.routeKey,'r');setRoute(routeFor(S.routeKey));afterRoute();sawText();runMC();drawCompass();last={};}
+$('pTer').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;selPill('pTer',b.dataset.t,'t');loadTerrain(b.dataset.t);};
+$('pRoute').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;S.routeKey=b.dataset.r;selPill('pRoute',S.routeKey,'r');setRoute(routeFor(S.routeKey));afterRoute();};
+$('pMode').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;S.mode=b.dataset.m;selPill('pMode',S.mode,'m');$('tip').textContent=S.mode==='route'?'Drag on the map to draw your own route':S.mode==='raise'?'Drag to raise hills, then watch the fix':'Drag to flatten the ground';$('tip').style.opacity=1;};
+$('bAgain').onclick=()=>{newFlight();};
+$('bPause').onclick=()=>{paused=!paused;$('bPause').textContent=paused?'Resume':'Pause';$('bPause').classList.toggle('on',paused);};
+$('bInfo').onclick=()=>{S.info=!S.info;$('bInfo').classList.toggle('on',S.info);};
+$('bPlan').onclick=()=>{const b=$('bPlan');b.disabled=true;b.textContent='Planning…';const A=route[0],Bp=route[route.length-1];
+ job({job:'plan',A,B:Bp,o:{sig:S.sig,sig0:S.sig0,drift:S.drift,ds:200,budget:1.5,seed:seedN}},res=>{b.disabled=false;b.textContent='Plan the most informative route';
+  planned=res.route;plannedBound=RF.pcrb(T,RF.resample(planned,DS),S.sig,S.sig0,S.drift,DS).r95;
+  $('planNote').textContent=`Planned: best possible end radius ${fm(plannedBound[plannedBound.length-1])} (your route ${fm(bound[bound.length-1])}). Now flying the planned route; your route stays dashed.`;
+  S.mine=S.mine||{route,bound};const keep=planned;S.routeKey='planned';selPill('pRoute',null);setRoute(keep,true);afterRoute();});};
+function sl(id,key,f,lab){$(id).oninput=e=>{S[key]=+e.target.value;$(lab).textContent=f(S[key]);};$(id).onchange=()=>{if(key==='sig')renderTerrain();const keep=planned;setRoute(route,true);if(keep)plannedBound=RF.pcrb(T,RF.resample(keep,DS),S.sig,S.sig0,S.drift,DS).r95;if(S.mine)S.mine.bound=RF.pcrb(T,RF.resample(S.mine.route,DS),S.sig,S.sig0,S.drift,DS).r95;afterRoute();runMC();};}
+sl('rSig','sig',v=>v+' m','vSig');sl('rDr','drift',v=>v+' m/km','vDr');sl('rS0','sig0',v=>(v/1000).toFixed(1)+' km','vS0');
+$('bCopy').onclick=()=>{const F=last.hist||flight.hist,h=F[F.length-1];const txt=`Relief — terrain-referenced navigation (synthetic)\nLandscape: ${S.ter}; route ${(RF.pathLength(route)/1000).toFixed(1)} km; altimeter σ ${S.sig} m; drift ${S.drift} m/km; start error σ ${S.sig0} m\nFinal error ${fm(h.err)}; 95% doubt radius ${fm(h.r95)}; best possible ${fm(bound[bound.length-1])}`+(plannedBound?`\nPlanned route best possible ${fm(plannedBound[plannedBound.length-1])}`:'');
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>$('copyOut').textContent='Copied').catch(()=>$('copyOut').textContent='Copy not available here');setTimeout(()=>$('copyOut').textContent='',2200);};
+
+// ---------- loop ----------
+let lastT=0,chartT=0;
+function frame(now){if(!paused&&flight){if(!flight.done){const n=pts.length>500?2:1;for(let i=0;i<n;i++){stepFlight();}if(flight.k%2===0&&flight.trueTr.length)pulse.push({t:now,x:flight.trueTr[flight.trueTr.length-1][0],y:flight.trueTr[flight.trueTr.length-1][1]});if(flight.k>=pts.length){flight.done=true;last={hist:flight.hist.slice()};}}
+  else{hold+=now-lastT;if(hold>3200)newFlight();}}
+ lastT=now;drawMap(now);drawZoom();drawStrip();hud();if(now-chartT>250){chartT=now;drawChart();verdict();}requestAnimationFrame(frame);}
+loadTerrain('coast');
+addEventListener('resize',()=>{drawChart();drawCompass();});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
+
+</body></html>

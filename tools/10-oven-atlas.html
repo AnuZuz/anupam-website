@@ -1,0 +1,701 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Oven Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: navy stage = glowing coiled column above a shared time axis (chromatogram + draggable oven program), live stats at right; frosted cards for the story; a second navy panel holds the program atlas. Single light look from the author's website. */
+:root{--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--chip:#0b1f4b0d;
+--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--navy:#0b1f4b;--ok:#2f8f63;--pink:#ffc9da;--mist:#c9d3f5;--warn:#b8463a;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.bl1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.bl2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.bl3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+header{padding-block:46px 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:end}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:34px;gap:18px}}
+.eyebrow{font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:clamp(2.9rem,8.5vw,6.2rem);line-height:.95;margin:.18em 0 .16em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.12rem;margin:0;max-width:650px}
+.quote{border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.95rem;max-width:470px;justify-self:end}
+.quote b{display:block;font-size:1.15rem;font-weight:300;color:var(--ink);margin-bottom:4px}
+@media(max-width:860px){.quote{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+@media(max-width:960px){.stage{grid-template-columns:1fr;border-radius:24px}}
+.scene{position:relative;min-width:0;aspect-ratio:16/11;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media(max-width:960px){.scene{aspect-ratio:4/3.4}}
+@media(max-width:600px){.scene{aspect-ratio:1/1.32}}
+#cS{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.hud span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);white-space:nowrap}
+.hud em{font-style:normal;font-size:.74rem;color:var(--mist);text-align:right;white-space:nowrap}
+@media(max-width:600px){.hud em{display:none}}
+.toast{position:absolute;left:50%;top:44px;transform:translate(-50%,-14px);background:linear-gradient(120deg,#ffe2b8,#ffc9da);color:#3a1530;border-radius:99px;padding:8px 18px;font-size:.84rem;font-weight:600;opacity:0;transition:all .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100% - 24px);text-align:center;box-shadow:0 10px 30px -8px #e0527e88}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.tip{position:absolute;pointer-events:none;background:#0b1f4be6;border:1px solid #ffc9da66;color:#fff;border-radius:14px;padding:7px 11px;font-size:.76rem;line-height:1.4;transform:translate(-50%,calc(-100% - 12px));width:max-content;max-width:230px;opacity:0;transition:opacity .15s}
+.tip.show{opacity:1}.tip b{color:var(--pink);font-weight:600}
+.panel{padding:18px 18px 16px;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(max-width:960px){.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:1fr 1fr}.panel .full{grid-column:1/-1}}
+.plbl{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pink)}
+.stat{background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:9px 13px;min-width:0}
+.stat strong{display:block;font-size:1.6rem;font-weight:200;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--mist);font-size:.72rem;line-height:1.3;display:block}
+.stat.hi{background:linear-gradient(120deg,#e0527e33,#5b5bd633);border-color:#ffc9da55}
+.stat .pair{font-size:.74rem;color:#fff;display:block;line-height:1.3;margin-top:2px}
+.legend2{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.72rem;color:var(--mist)}
+.legend2 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+
+.controls{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:16px}
+@media(max-width:1000px){.controls{grid-template-columns:1fr 1fr}.controls .wide{grid-column:1/-1}}
+@media(max-width:560px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px;min-width:0}
+.lbl{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lbl b{white-space:nowrap;font-size:1.08rem;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:300;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:14px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+.hint{font-size:.74rem;color:var(--soft);margin-top:6px;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.8rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.go{background:linear-gradient(100deg,var(--rose),var(--lav));color:#fff;border-color:transparent}
+.pill[disabled]{opacity:.55;cursor:progress}
+
+section{padding-top:60px}
+h2{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 18px;text-wrap:balance}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:780px;margin:-6px 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.94rem}
+.tag{display:inline-block;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-bottom:10px}
+.spot{background:var(--ink);color:#fff;border-color:transparent}
+.spot p{color:#dfe6ffcc}
+.spot .v{font-size:2.9rem;font-weight:200;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.spot small{color:var(--pink);letter-spacing:.18em;text-transform:uppercase;font-size:.64rem}
+.story{font-size:1.05rem;color:var(--ink);line-height:1.7;margin:0}
+.story b{font-weight:600}
+.eqbig{font-size:1.08rem;font-weight:300;line-height:1.55;margin:10px 0 6px;color:#fff}
+.chart{width:100%;height:360px;display:block}
+@media(max-width:560px){.chart{height:280px}}
+@media(max-width:600px){#cAtlas{aspect-ratio:1/1}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend .dot{width:9px;height:9px;border-radius:50%;vertical-align:0}
+.xlist{font-size:.84rem;color:var(--soft);margin-top:10px;line-height:1.6}
+.xlist b{color:var(--ink);font-weight:600}
+.navy{background:radial-gradient(120% 140% at 10% 0%,#1a3576 0%,#0b1f4b 50%,#071433 100%);color:#fff;border-radius:28px;padding:16px;min-width:0}
+#cAtlas{display:block;width:100%;aspect-ratio:16/11;border-radius:20px;background:#050d24;cursor:crosshair;touch-action:manipulation}
+.navy .lbl{color:var(--mist)}.navy .lbl b{color:#fff}.navy .hint{color:var(--mist)}
+.navy .pill{background:#ffffff12;color:#fff;border-color:#ffffff2a}.navy .pill.on{background:#fff;color:var(--ink)}
+.navy .pill.go{background:linear-gradient(100deg,var(--rose),var(--lav));border-color:transparent}
+.akey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.72rem;color:var(--mist);margin-top:8px}
+.ramp{display:inline-block;width:110px;height:8px;border-radius:5px;background:linear-gradient(90deg,#142463,#3a3fae,#8a7cf0,#e0527e,#f0954a,#fff1df);vertical-align:-1px;margin:0 6px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kp div{border:1px solid #ffffff22;border-radius:16px;padding:10px 12px;min-width:0}
+.kp strong{display:block;font-size:1.3rem;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp span{font-size:.72rem;color:var(--mist);line-height:1.3;display:block}
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:.8rem}
+.bar .tr{height:12px;border-radius:7px;background:#ffffff14;overflow:hidden}
+.bar .tr div{height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,var(--lav),var(--rose));transition:width .9s cubic-bezier(.3,.7,.2,1)}
+.bar b{font-weight:400;font-variant-numeric:tabular-nums;text-align:right}
+.prog{height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-top:10px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--lav));transition:width .3s}
+.about li{color:var(--soft);font-size:.92rem;margin:6px 0}.about b{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;background:#ffffffb0;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.okc{color:var(--ok);font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:620px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);font-weight:500}
+td:first-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+td.num{font-variant-numeric:tabular-nums}
+a{color:var(--indigo)}
+footer{text-align:center;color:var(--soft);font-size:.78rem;padding-block:56px 40px}
+</style>
+
+<style>
+/* match the other tools: 1080px column, solid ink title, sliding waves */
+.wrap{max-width:1080px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+@media(max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+h1{font-size:clamp(3rem,9vw,6rem);letter-spacing:-.045em}
+h1 b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink)}
+.wave{position:absolute;left:0;width:200%;height:220px;opacity:.07;color:var(--ink)}
+.w1{bottom:6vh;animation:wslide 38s linear infinite}.w2{bottom:-2vh;opacity:.05;animation:wslide 60s linear infinite reverse}
+@keyframes wslide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.wave{animation:none}}
+</style>
+<div class="bg" aria-hidden="true"><div class="blob bl1"></div><div class="blob bl2"></div><div class="blob bl3"></div><svg class="wave w1" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="currentColor" d="M0 100 C100 40 200 40 300 100 S500 160 600 100 S800 40 900 100 S1100 160 1200 100 V200 H0Z"/></svg><svg class="wave w2" viewBox="0 0 1200 200" preserveAspectRatio="none"><path fill="currentColor" d="M0 120 C150 60 250 60 400 120 S650 180 800 120 S1050 60 1200 120 V200 H0Z"/></svg></div>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">Gas chromatography · Oven program design</div>
+  <h1>Oven <b>Atlas</b></h1>
+  <p class="promise">Every oven program is a point on a map, and the map has cliffs. Seventeen flavour volatiles race through a 30 m column, predicted from published thermodynamics. Drag the oven program under the chromatogram, watch peaks trade places, then let a solver find the program you would not have guessed.</p>
+ </div>
+ <div class="quote"><b>Slower is not always better.</b>When two compounds' retention curves cross, slowing the ramp can push them toward their crossing temperature and merge them.</div>
+</header>
+
+<div class="stage">
+ <div class="scene" id="scene">
+  <canvas id="cS" aria-label="Coiled GC column with migrating bands, and below it the chromatogram with a draggable oven program on the same time axis"></canvas>
+  <div class="hud"><span id="hudT">Wax column · 40 °C</span><em>drag the dashed program · tap a peak</em></div>
+  <div class="toast" id="toast"></div>
+  <div class="tip" id="tip"></div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="plbl full">This run · predicted</div>
+  <div class="stat hi full"><small>Worst-separated neighbours (resolution R<sub>s</sub>)</small><strong id="sRs">—</strong><span class="pair" id="sPair"></span></div>
+  <div class="stat"><small>Pairs at baseline (R<sub>s</sub> ≥ 1.5)</small><strong id="sOk">—</strong></div>
+  <div class="stat"><small>Last peak</small><strong id="sEnd">—</strong></div>
+  <div class="stat"><small>Order changes vs 10 °C/min</small><strong id="sFlip">0</strong></div>
+  <div class="stat"><small>Oven now</small><strong id="sT">—</strong></div>
+  <div class="legend2 full"><span><i style="background:#c9d3f5"></i>alkanes (RI ladder)</span><span><i style="background:#ff8fb6"></i>alcohols</span><span><i style="background:#ffb072"></i>ketones</span></div>
+ </div>
+</div>
+
+<div class="controls">
+ <div class="card"><div class="lbl">Column</div>
+  <div class="pills" id="phase"><button class="pill" data-p="SLB5ms">5 % phenyl</button><button class="pill" data-p="SPB50">50 % phenyl</button><button class="pill on" data-p="Wax">PEG wax</button></div>
+  <div class="hint" id="phHint">30 m × 0.25 mm × 0.25 µm, helium at constant pressure. Upper limit 250 °C.</div></div>
+ <div class="card wide"><div class="lbl">Oven program</div><div id="vProg" style="font-size:.95rem;font-weight:400;margin-top:4px;font-variant-numeric:tabular-nums"></div>
+  <div class="pills" id="presets"><button class="pill on" data-k="text">Textbook 40 °C → 10 °C/min</button><button class="pill" data-k="slow">Patient 2 °C/min</button><button class="pill" data-k="hot">Hot start 100 °C</button><button class="pill go" id="bSolve">Ask the solver</button></div>
+  <div class="hint">Drag the three dots on the dashed line: start temperature and hold, the break point, the end of the second ramp. The chromatogram and the coil update as you drag.</div></div>
+ <div class="card"><div class="lbl">Run-time budget <b id="vBud">20 min</b></div><input type="range" id="rBud" min="6" max="45" value="20" aria-label="Run-time budget for the solver"><div class="hint">The solver maximises the worst resolution, with a penalty for every minute past the budget.</div></div>
+</div>
+
+<section>
+ <h2>What you <b>just saw</b></h2>
+ <div class="g21">
+  <div class="card"><p class="story" id="story">The run is playing.</p></div>
+  <div class="card spot"><small>Three numbers per compound, from the literature</small><div class="eqbig">ln k = (C + T<sub>char</sub>/θ<sub>char</sub>)(T<sub>char</sub>/T − 1) + C ln(T/T<sub>char</sub>)</div><p>T<sub>char</sub> is the temperature where the compound's retention factor equals 1, θ<sub>char</sub> how steeply retention falls with heat, C = ΔC<sub>p</sub>/R the curvature. Blumberg's model; the values here were fitted to measured retention and are published with the open GC simulator of Leppert. Everything on this page follows from them.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>The idea <b>behind it</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">Order is not fixed</span><h3>Retention curves cross</h3><p>Each compound's retention falls with temperature at its own rate. Where two curves cross, the pair has the same retention factor and cannot be separated by that column at that temperature. Below the crossing one elutes first, above it the other. A program decides which side of the crossing each pair elutes on.</p></div>
+  <div class="card"><span class="tag">Think in temperature</span><h3>Each peak has an elution temperature</h3><p>In a programmed run a compound sits almost still until the oven nears its own characteristic temperature, then sprints out. Changing the ramp mostly moves the temperature at which each pair is forced to separate. That is why the same column gives different selectivity at 2 and at 20 °C/min.</p></div>
+  <div class="card"><span class="tag">Search the map</span><h3>Ask for the result, not the knob</h3><p>Instead of nudging one setting at a time, state the goal (best worst-case resolution within a run-time budget) and let a solver walk the five-dimensional space of programs. The atlas below shows one slice of that space: islands, ridges and the border lines where elution order flips.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>Where the curves <b>cross</b></h2>
+ <p class="sub">Retention factor against temperature for every compound on the selected column. Rings mark crossings between 30 °C and the column limit. Dots show where each compound actually leaves the column in the current program: its elution temperature and its retention factor at that moment.</p>
+ <div class="g21">
+  <div class="card"><canvas class="chart" id="cK" aria-label="ln k versus temperature curves with crossings and elution points"></canvas>
+   <div class="legend"><span><i class="dot" style="background:#5b5bd6"></i>alkanes</span><span><i class="dot" style="background:#e0527e"></i>alcohols</span><span><i class="dot" style="background:#f0954a"></i>ketones</span><span><i style="background:#0b1f4b"></i>worst pair in this run</span></div></div>
+  <div class="card"><h3>Crossings on this column</h3><p>The temperature at which each pair swaps order. A program that elutes a pair near its crossing cannot separate it, however slow it runs.</p><div class="xlist" id="xlist"></div></div>
+ </div>
+</section>
+
+<section>
+ <h2>The <b>atlas</b></h2>
+ <p class="sub">Every pixel is a full simulated run: start temperature on the vertical axis, a single ramp on the horizontal axis (1 min hold, then straight to the column limit). Colour is the worst resolution among all neighbouring peaks. White lines are borders where the elution order changes. Tap the map to load that program into the stage above.</p>
+ <div class="g21">
+  <div class="navy"><canvas id="cAtlas" aria-label="Map of worst resolution over start temperature and ramp rate"></canvas>
+   <div class="akey"><span>worst R<sub>s</sub> 0<span class="ramp"></span>≥ 2</span><span>— order-change border</span><span>- - R<sub>s</sub> 1.5</span><span>··· run time 10 / 20 / 40 min</span><span>◆ your program</span><span>· solver's trial points</span></div>
+   <div class="prog"><div id="pAtlas"></div></div>
+  </div>
+  <div>
+   <div class="card spot"><small>Solver result for this column</small><div class="v" id="solV">—</div><p style="margin-top:10px" id="solTxt">Press "Ask the solver". Nelder–Mead searches start temperature, hold, first ramp, break temperature and second ramp from six random starting programs.</p>
+    <div class="kp"><div><strong id="solA" style="font-size:1rem;white-space:normal;line-height:1.35">—</strong><span>best single-ramp program on this map within budget</span></div><div><strong id="solB">—</strong><span>runs the solver simulated</span></div></div></div>
+   <div class="card spot" style="margin-top:16px"><small>Which column for this mix?</small><p style="margin-top:6px">Solver's best worst-case resolution on each column within your budget. When no program reaches 1.5, change the column, not the oven.</p>
+    <div class="bars" id="bars"></div><div class="prog"><div id="pCmp"></div></div></div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <h2>Where this thinking <b>lives</b></h2>
+ <div class="g3">
+  <div class="card"><span class="tag">Flavour and aroma</span><h3>Retention indices are programs too</h3><p>Libraries quote one retention index per compound and phase, yet the index of a ketone between two alkanes drifts with the ramp because their curves have different slopes. When an identification hangs on a few index units, the program behind the library value matters.</p></div>
+  <div class="card"><span class="tag">Method development</span><h3>Fewer trial injections</h3><p>Two or three scouting runs are enough to estimate T<sub>char</sub>, θ<sub>char</sub> and ΔC<sub>p</sub> for the critical compounds. After that the search over programs happens in software, and the column only confirms the winner.</p></div>
+  <div class="card"><span class="tag">GC×GC and transfer</span><h3>Plan the first dimension</h3><p>In comprehensive GC the first-dimension program sets the elution temperature that the second column sees. Moving a method to a faster oven, a shorter column or hydrogen keeps the order only if elution temperatures are kept; the same model tells you how.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>How it <b>works</b></h2>
+ <div class="g2 about">
+  <div class="card">
+   <h3>Model</h3>
+   <ul>
+    <li><b>Retention</b> (Blumberg 2017), T in kelvin, φ = d<sub>f</sub>/d and φ₀ = 0.001: <div class="eq">k = (φ/φ₀) · exp[(C + T<sub>char</sub>/θ<sub>char</sub>)(T<sub>char</sub>/T − 1) + C ln(T/T<sub>char</sub>)]</div></li>
+    <li><b>Hold-up time</b>, helium, constant inlet pressure 221.3 kPa, outlet 101.3 kPa: <div class="eq">t<sub>M</sub> = 128/3 · L²/d² · η(T) · (p<sub>i</sub>³ − p<sub>o</sub>³)/(p<sub>i</sub>² − p<sub>o</sub>²)²</div> with Blumberg's helium viscosity η = 18.63 µPa s · (T/273.15)<sup>0.6958 − 0.0071 (T − 273.15)/273.15</sup>. t<sub>M</sub> = 1.37 min at 40 °C.</li>
+    <li><b>Elution</b>: with the whole column at the oven temperature, a compound leaves when <div class="eq">∫₀^tR dt / [t<sub>M</sub>(T(t)) · (1 + k(T(t)))] = 1</div> integrated with a 0.005 min step (0.002 min in the checks).</li>
+    <li><b>Peak width</b>: band variance in column-length units grows by the Golay minimum plate height per length travelled, <div class="eq">H<sub>min</sub> = d · √[(1 + 6k + 11k²) / (3(1 + k)²)]</div> and is converted to time at the outlet: σ<sub>t</sub> = σ<sub>z</sub> · t<sub>M</sub>(1 + k)/L.</li>
+    <li><b>Resolution</b> R<sub>s</sub> = Δt<sub>R</sub> / (2(σ₁ + σ₂)); baseline at 1.5. <b>Retention index</b> by van den Dool and Kratz.</li>
+    <li><b>Solver</b>: five program parameters scaled to [0, 1]; objective = min(worst R<sub>s</sub>, 2.5) − 0.6 × minutes past the budget; Nelder–Mead from six random starts, 60 iterations each, in a Web Worker. The atlas is a 48 × 36 grid of complete runs.</li>
+   </ul>
+   <h3 style="margin-top:12px">Limits</h3>
+   <ul><li>Thermodynamic values are for SLB-5ms, SPB-50 and Supelcowax-type phases as published; your column's batch, film and age shift them. Plate height assumes the optimum carrier velocity and no extra-column broadening, so real peaks are somewhat wider (the pressure gradient alone adds about 3 %). Equal amounts are assumed for every compound, and peak tailing, overload and detector response are not modelled. Treat the result as a short list for confirmation runs, not as a validated method.</li></ul>
+  </div>
+  <div class="card">
+   <h3>Verification (node, same code as the page)</h3>
+   <ul>
+    <li><span class="okc">✓</span> <b>Isothermal limit.</b> At 60, 100 and 150 °C the integrator reproduces t<sub>R</sub> = t<sub>M</sub>(1 + k) to 6 × 10⁻¹² relative, and σ = t<sub>R</sub>/√N to 4 × 10⁻¹².</li>
+    <li><span class="okc">✓</span> <b>Independent brute force.</b> A space-domain RK4 integration (20,000 steps) with the full pressure profile along the column, 40 °C for 1 min then 10 °C/min: largest retention-time difference 3.5 × 10⁻⁸ relative (decane 7.418 vs 7.418 min). Widths match a uniform-velocity brute force to 0.01 %; including the pressure gradient widens peaks by up to 3.1 %.</li>
+    <li><span class="okc">✓</span> <b>Golay limits.</b> H<sub>min</sub>/d = 0.5774 at k = 0 (1/√3) and 1.9149 at large k (√(11/3)).</li>
+    <li><span class="okc">✓</span> <b>Retention indices vs NIST</b> (5 % phenyl, 40 °C then 5 °C/min; NIST median of DB-5/HP-5/SE-54 entries): 2-octanone 992 vs 992.5, 1-octanol 1072 vs 1072, 2-nonanol 1102 vs 1099, 2-decanone 1191 vs 1192, 1-nonanol 1172 vs 1172. On wax at 4 °C/min: 2-decanone 1496 vs 1495.5, 2-octanone 1288 vs 1297.</li>
+    <li><span class="okc">✓</span> <b>Crossings.</b> Bisection gives 167.8 °C for 2-octanone/decane on 5 % phenyl, 101.7 °C for tridecane/2-octanone on wax and 69.9 °C for 5-nonanol/1-octanol on 50 % phenyl; isothermal runs 5 °C either side elute the pair in opposite orders in all three cases.</li>
+    <li><span class="okc">✓</span> <b>Solver vs brute force.</b> Same objective, 20 min budget, 5 % phenyl: Nelder–Mead 0.739 after 774 runs; an exhaustive 6⁵ grid (7,776 runs) 0.738.</li>
+    <li><span class="okc">✓</span> <b>Decision.</b> Best worst-case resolution within 20 min: 0.74 on 5 % phenyl (undecane/2-nonanol, index difference 2), 0.56 on 50 % phenyl, 1.58–1.77 on wax across eight solver runs with different random starts (5 % phenyl: 0.737–0.738). The wax landscape is rugged, so pressing the solver again can find a better program.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h3>Key references</h3>
+  <div class="tbl"><table>
+   <thead><tr><th>Date</th><th>Reference</th><th>Used for</th></tr></thead>
+   <tbody>
+    <tr><td>1958</td><td>M. J. E. Golay, theory of open-tubular columns, <i>Gas Chromatography 1958</i>, Butterworths</td><td>plate height</td></tr>
+    <tr><td>1963</td><td>H. van den Dool, P. D. Kratz, <i>J. Chromatogr.</i> 11, 463–471</td><td>linear retention index</td></tr>
+    <tr><td>1965</td><td>J. A. Nelder, R. Mead, <i>Comput. J.</i> 7, 308–313</td><td>simplex optimiser</td></tr>
+    <tr><td>2017</td><td>L. M. Blumberg, distribution-centric 3-parameter thermodynamic models of partition gas chromatography, <i>J. Chromatogr. A</i></td><td>retention model and parameters</td></tr>
+    <tr><td>17 Aug 2022</td><td>J. Leppert, GasChromatographySimulator.jl, <i>J. Open Source Softw.</i>, <a href="https://joss.theoj.org/papers/10.21105/joss.04565">doi:10.21105/joss.04565</a>; parameter file Database_test.csv and Model.jl (retention factor, hold-up time, helium viscosity)</td><td>parameter values, equations</td></tr>
+    <tr><td>2023</td><td>Estimation of retention parameters from temperature programmed gas chromatography, <a href="https://pubmed.ncbi.nlm.nih.gov/37104945/">PubMed 37104945</a></td><td>scouting runs give the parameters</td></tr>
+    <tr><td>accessed 18 Nov 2026</td><td>NIST Chemistry WebBook, gas chromatographic retention data for 2-octanone, 1-octanol, 2-nonanol, 2-decanone, 1-nonanol</td><td>index check</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+<footer>Anupam Giri, PhD · Chromatograms on this page are model predictions, not measured data</footer>
+</div>
+
+<script id="coreSrc">
+/* Inverse Oven – numerical core.
+   Temperature-programmed GC with the K-centric (Blumberg 2017) retention model,
+   Golay minimum plate height, linear retention indices, and an inverse optimiser
+   that searches oven programs for the best worst-case resolution.
+   Works in browser, worker and node. */
+var IO = (function () {
+  var Tst = 273.15, R = 8.31446261815324;
+  // Blumberg 2017 parameters as tabulated in GasChromatographySimulator.jl (Database_test.csv), phi0 = 0.001
+  // [name, Tchar °C, thetachar °C, DeltaCp J/mol/K, class]
+  var DB = {
+    SLB5ms: [["Heptane",44.738,25.519,60.91,"alkane"],["Octane",67.346,26.779,66.363,"alkane"],["Nonane",87.42,27.699,71.797,"alkane"],["2-Octanone",105.29,28.876,81.294,"ketone"],["Decane",106.44,28.588,76.602,"alkane"],["2-Octanol",107.03,28.644,88.469,"alcohol"],["1-Octanol",119.5,29.317,92.778,"alcohol"],["5-Nonanol",122.92,29.571,90.768,"alcohol"],["Undecane",124.75,29.628,83.819,"alkane"],["2-Nonanol",124.84,29.561,93.722,"alcohol"],["1-Nonanol",136.59,30.235,99.004,"alcohol"],["5-Decanol",139.54,30.354,96.469,"alcohol"],["2-Decanone",140.21,30.591,91.994,"ketone"],["Dodecane",141.26,30.301,92.491,"alkane"],["Tridecane",156.66,30.962,98.511,"alkane"],["Tetradecane",171.12,31.564,103.96,"alkane"],["Pentadecane",184.75,32.117,109.4,"alkane"]],
+    SPB50: [["Heptane",28.239,24.906,50.692,"alkane"],["Octane",51.055,26.156,58.211,"alkane"],["Nonane",71.914,27.275,62.689,"alkane"],["Decane",91.129,28.227,66.861,"alkane"],["2-Octanol",107.12,29.065,78.13,"alcohol"],["Undecane",108.95,29.003,74.488,"alkane"],["2-Octanone",110.7,29.424,76.479,"ketone"],["5-Nonanol",121.57,29.894,81.309,"alcohol"],["1-Octanol",122.0,30.178,80.169,"alcohol"],["2-Nonanol",124.18,29.919,81.323,"alcohol"],["Dodecane",125.52,29.71,80.744,"alkane"],["5-Decanol",137.36,30.558,84.657,"alcohol"],["1-Nonanol",138.27,30.925,85.39,"alcohol"],["Tridecane",140.99,30.37,85.071,"alkane"],["2-Decanone",143.14,30.959,85.186,"ketone"],["Tetradecane",155.51,30.95,89.343,"alkane"],["Pentadecane",169.19,31.461,93.281,"alkane"]],
+    Wax: [["Heptane",0.932,23.664,50.469,"alkane"],["Octane",24.632,25.016,61.678,"alkane"],["Nonane",46.169,26.346,67.749,"alkane"],["Decane",66.044,27.526,74.429,"alkane"],["Undecane",84.475,28.633,76.138,"alkane"],["Dodecane",101.7,29.608,81.796,"alkane"],["Tridecane",117.85,30.51,87.457,"alkane"],["2-Octanone",118.77,32.266,70.902,"ketone"],["Tetradecane",133.08,31.34,92.855,"alkane"],["2-Octanol",135.17,30.775,95.604,"alcohol"],["5-Nonanol",143.66,31.212,100.05,"alcohol"],["Pentadecane",147.47,32.122,98.572,"alkane"],["2-Nonanol",149.46,31.6,102.93,"alcohol"],["2-Decanone",150.11,33.907,78.098,"ketone"],["1-Octanol",155.4,32.317,97.29,"alcohol"],["5-Decanol",157.26,31.981,107.11,"alcohol"],["1-Nonanol",169.04,33.106,102.05,"alcohol"]]
+  };
+  var CARBON = { Heptane: 7, Octane: 8, Nonane: 9, Decane: 10, Undecane: 11, Dodecane: 12, Tridecane: 13, Tetradecane: 14, Pentadecane: 15 };
+  var PHASE_MAX = { SLB5ms: 320, SPB50: 310, Wax: 250 };
+  function comps(phase) { return DB[phase].map(function (r) { return { name: r[0], Tchar: r[1] + Tst, theta: r[2], C: r[3] / R, cls: r[4], cn: CARBON[r[0]] || 0 }; }); }
+
+  // column (30 m x 0.25 mm x 0.25 µm, He, constant inlet pressure, FID outlet at 1 atm)
+  var COL = { L: 30, d: 0.25e-3, df: 0.25e-6, pout: 101300, pin: 101300 + 120000 };
+  function phiRatio() { return (COL.df / COL.d) / 0.001; }
+  // ln k (Blumberg 2017; GasChromatographySimulator.jl retention_factor), T in K
+  function lnk(c, T) { return (c.C + c.Tchar / c.theta) * (c.Tchar / T - 1) + c.C * Math.log(T / c.Tchar) + Math.log(phiRatio()); }
+  // helium viscosity (Blumberg), Pa s
+  function eta(T) { return 18.63e-6 * Math.pow(T / Tst, 0.6958 - 0.0071 * (T - Tst) / Tst); }
+  // hold-up time (s), gradient-free, pressure-controlled
+  function tMsec(T) { var p = COL.pin, q = COL.pout; return 128 / 3 * COL.L * COL.L / (COL.d * COL.d) * eta(T) * (p * p * p - q * q * q) / Math.pow(p * p - q * q, 2); }
+  function tM(T) { return tMsec(T) / 60; } // min
+  // Golay minimum plate height (thin film), m
+  function Hmin(k) { return COL.d * Math.sqrt((1 + 6 * k + 11 * k * k) / (3 * (1 + k) * (1 + k))); }
+
+  // oven program: {T0 °C, h0 min, r1 °C/min, T1 °C, r2 °C/min, T2 °C, h2 min}
+  function Tof(p, t) {
+    if (t <= p.h0) return p.T0;
+    t -= p.h0; var d1 = p.r1 > 0 ? (p.T1 - p.T0) / p.r1 : 0;
+    if (t <= d1) return p.T0 + p.r1 * t;
+    t -= d1; var d2 = p.r2 > 0 ? Math.max(0, p.T2 - p.T1) / p.r2 : 0;
+    if (t <= d2) return p.T1 + p.r2 * t;
+    return Math.max(p.T1, p.T2);
+  }
+  function progEnd(p) { return p.h0 + (p.r1 > 0 ? (p.T1 - p.T0) / p.r1 : 0) + (p.r2 > 0 ? Math.max(0, p.T2 - p.T1) / p.r2 : 0) + p.h2; }
+
+  // simulate: elution of each compound under the program.
+  // Uniform column temperature: elution when ∫ dt / (tM(T)(1+k(T))) = 1 (exact for the gradient-free model).
+  // Band variance in column-fraction units grows by H/L per unit fraction travelled; σ_t = σ_ξ · tM_e (1 + k_e).
+  function simulate(cs, p, o) {
+    o = o || {}; var dt = o.dt || 0.002, tmax = o.tmax || 200, track = o.track || 0;
+    var n = cs.length, xi = new Float64Array(n), s2 = new Float64Array(n), out = new Array(n), left = n, t = 0, paths = track ? cs.map(function () { return []; }) : null;
+    var L = COL.L;
+    while (left > 0 && t < tmax) {
+      var Tm = Tof(p, t + dt / 2) + Tst, tm = tM(Tm);
+      for (var i = 0; i < n; i++) {
+        if (out[i]) continue;
+        var k = Math.exp(lnk(cs[i], Tm)), v = 1 / (tm * (1 + k)), dx = v * dt;
+        if (xi[i] + dx >= 1) {
+          var f = (1 - xi[i]) / dx, te = t + f * dt; s2[i] += Hmin(k) / L * (1 - xi[i]);
+          out[i] = { tR: te, sigma: Math.sqrt(s2[i]) * tm * (1 + k), Te: Tm - Tst, ke: k, name: cs[i].name, idx: i };
+          xi[i] = 1; left--;
+        } else { xi[i] += dx; s2[i] += Hmin(k) / L * dx; }
+        if (track && paths[i].length < 20000 && ((t / dt) | 0) % track === 0) paths[i].push([t, xi[i], Math.sqrt(s2[i])]);
+      }
+      t += dt;
+    }
+    for (i = 0; i < n; i++) if (!out[i]) out[i] = { tR: Infinity, sigma: 0, Te: NaN, ke: NaN, name: cs[i].name, idx: i };
+    if (track) out.paths = paths;
+    return out;
+  }
+  // resolution between adjacent peaks (sorted by tR)
+  function resolutions(res) {
+    var s = res.filter(function (r) { return isFinite(r.tR); }).slice().sort(function (a, b) { return a.tR - b.tR; }), rs = [];
+    for (var i = 1; i < s.length; i++) rs.push({ a: s[i - 1], b: s[i], Rs: (s[i].tR - s[i - 1].tR) / (2 * (s[i].sigma + s[i - 1].sigma)) });
+    return rs;
+  }
+  // van den Dool–Kratz linear retention index
+  function lri(res, cs) {
+    var alk = res.filter(function (r) { return cs[r.idx].cn && isFinite(r.tR); }).sort(function (a, b) { return a.tR - b.tR; });
+    return res.map(function (r) {
+      if (!isFinite(r.tR)) return NaN; if (cs[r.idx].cn) return 100 * cs[r.idx].cn;
+      for (var j = 1; j < alk.length; j++) if (alk[j].tR >= r.tR && alk[j - 1].tR <= r.tR) {
+        var n0 = cs[alk[j - 1].idx].cn; return 100 * (n0 + (r.tR - alk[j - 1].tR) / (alk[j].tR - alk[j - 1].tR));
+      }
+      return NaN;
+    });
+  }
+  // temperature where two compounds have equal k (elution-order crossover); bisection on [lo, hi] °C
+  function crossT(a, b, lo, hi) {
+    lo = lo == null ? 0 : lo; hi = hi == null ? 350 : hi;
+    var f = function (T) { return lnk(a, T + Tst) - lnk(b, T + Tst); }, fa = f(lo), fb = f(hi);
+    if (fa * fb > 0) return NaN;
+    for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2, fm = f(m); if (fa * fm <= 0) { hi = m; fb = fm; } else { lo = m; fa = fm; } }
+    return (lo + hi) / 2;
+  }
+  // isothermal closed form
+  function isoTR(c, T) { var TK = T + Tst; return tM(TK) * (1 + Math.exp(lnk(c, TK))); }
+
+  // ---------- inverse: search programs for the best worst-case resolution ----------
+  // u in [0,1]^5 -> program
+  function decode(u, phase) {
+    var Tmax = PHASE_MAX[phase || 'SLB5ms'];
+    var T0 = 30 + 90 * u[0], h0 = 4 * u[1], r1 = 1 + 29 * u[2] * u[2], T1 = T0 + (Tmax - T0) * u[3], r2 = 2 + 38 * u[4];
+    return { T0: T0, h0: h0, r1: r1, T1: Math.max(T0 + 1, T1), r2: r2, T2: Tmax, h2: 0 };
+  }
+  function score(cs, p, budget, cap) {
+    var res = simulate(cs, p, { dt: 0.01, tmax: budget * 2.5 + 10 }), rs = resolutions(res), m = Infinity, last = 0;
+    for (var i = 0; i < res.length; i++) { if (!isFinite(res[i].tR)) return { f: -10, minRs: 0, last: Infinity }; if (res[i].tR > last) last = res[i].tR; }
+    for (i = 0; i < rs.length; i++) if (rs[i].Rs < m) m = rs[i].Rs;
+    var f = Math.min(m, cap || 2.5) - 0.6 * Math.max(0, last - budget);
+    return { f: f, minRs: m, last: last };
+  }
+  function nelderMead(fn, x0, step, iters) {
+    var n = x0.length, P = [x0.slice()], F = [];
+    for (var i = 0; i < n; i++) { var x = x0.slice(); x[i] = clamp01(x[i] + (x[i] > .5 ? -step : step)); P.push(x); }
+    F = P.map(fn); var hist = [];
+    for (var it = 0; it < iters; it++) {
+      var ord = P.map(function (_, i) { return i; }).sort(function (a, b) { return F[b] - F[a]; }); // maximise
+      P = ord.map(function (i) { return P[i]; }); F = ord.map(function (i) { return F[i]; });
+      hist.push({ x: P[0].slice(), f: F[0] });
+      var c = new Array(n).fill(0); for (i = 0; i < n; i++) for (var j = 0; j < n; j++) c[j] += P[i][j] / n;
+      var w = P[n], xr = c.map(function (v, j) { return clamp01(v + (v - w[j])); }), fr = fn(xr);
+      if (fr > F[0]) { var xe = c.map(function (v, j) { return clamp01(v + 2 * (v - w[j])); }), fe = fn(xe); if (fe > fr) { P[n] = xe; F[n] = fe; } else { P[n] = xr; F[n] = fr; } }
+      else if (fr > F[n - 1]) { P[n] = xr; F[n] = fr; }
+      else { var xc = c.map(function (v, j) { return v + 0.5 * (w[j] - v); }), fc = fn(xc);
+        if (fc > F[n]) { P[n] = xc; F[n] = fc; } else { for (i = 1; i <= n; i++) { P[i] = P[i].map(function (v, j) { return P[0][j] + 0.5 * (v - P[0][j]); }); F[i] = fn(P[i]); } } }
+    }
+    var b = 0; for (i = 1; i <= n; i++) if (F[i] > F[b]) b = i;
+    return { x: P[b], f: F[b], hist: hist };
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function rng(seed) { var a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function optimise(cs, phase, budget, o) {
+    o = o || {}; var r = rng(o.seed || 7), starts = o.starts || 6, iters = o.iters || 60, best = null, evals = 0, trail = [];
+    var fn = function (u) { evals++; var s = score(cs, decode(u, phase), budget); trail.push([u[2], u[0], s.f]); return s.f; };
+    for (var s = 0; s < starts; s++) {
+      var x0 = [r(), r(), r(), r(), r()]; var R1 = nelderMead(fn, x0, 0.25, iters);
+      if (!best || R1.f > best.f) best = R1;
+      if (o.onStart) o.onStart(s, best);
+    }
+    var p = decode(best.x, phase), sc = score(cs, p, budget);
+    return { u: best.x, prog: p, f: best.f, minRs: sc.minRs, last: sc.last, evals: evals, trail: trail };
+  }
+
+  return { Tst: Tst, R: R, DB: DB, PHASE_MAX: PHASE_MAX, COL: COL, comps: comps, lnk: lnk, eta: eta, tM: tM, Hmin: Hmin, Tof: Tof, progEnd: progEnd,
+    simulate: simulate, resolutions: resolutions, lri: lri, crossT: crossT, isoTR: isoTR, decode: decode, score: score, nelderMead: nelderMead, optimise: optimise, rng: rng };
+})();
+if (typeof module !== 'undefined') module.exports = IO;
+
+</script>
+<script id="wsrc" type="text/plain">
+self.onmessage=function(e){var d=e.data,cs=d.phase?IO.comps(d.phase):null;
+ if(d.cmd==='atlas'){var NX=d.NX,NY=d.NY,Tmax=IO.PHASE_MAX[d.phase],rs=new Float32Array(NX*NY),tt=new Float32Array(NX*NY),sig=new Array(NX*NY);
+  for(var j=0;j<NY;j++){for(var i=0;i<NX;i++){var r=Math.exp(Math.log(1)+(Math.log(40)-Math.log(1))*(i+.5)/NX),T0=150-120*(j+.5)/NY;
+    var p={T0:T0,h0:1,r1:r,T1:Tmax,r2:10,T2:Tmax,h2:0},res=IO.simulate(cs,p,{dt:0.01,tmax:400}),R=IO.resolutions(res),m=9;
+    for(var q=0;q<R.length;q++)if(R[q].Rs<m)m=R[q].Rs;rs[j*NX+i]=m;tt[j*NX+i]=Math.max.apply(null,res.map(function(x){return x.tR}));
+    sig[j*NX+i]=res.slice().sort(function(a,b){return a.tR-b.tR}).map(function(x){return x.idx}).join(',');}
+   postMessage({type:'aprog',phase:d.phase,f:(j+1)/NY});}
+  postMessage({type:'atlas',phase:d.phase,NX:NX,NY:NY,rs:rs,tt:tt,sig:sig});}
+ else if(d.cmd==='solve'){var o=IO.optimise(cs,d.phase,d.budget,{seed:d.seed,starts:6,iters:60,onStart:function(s,b){postMessage({type:'sprog',f:(s+1)/6})}});
+  postMessage({type:'solve',phase:d.phase,o:o});}
+ else if(d.cmd==='compare'){var out={};['SLB5ms','SPB50','Wax'].forEach(function(ph,n){var c=IO.comps(ph),o=IO.optimise(c,ph,d.budget,{seed:11,starts:5,iters:50});out[ph]={minRs:o.minRs,last:o.last,prog:o.prog};postMessage({type:'cprog',f:(n+1)/3});});
+  postMessage({type:'compare',out:out,budget:d.budget});}
+};
+</script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,d)=>v.toLocaleString('en-GB',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PHN={SLB5ms:'5 % phenyl',SPB50:'50 % phenyl',Wax:'PEG wax'};
+const CLS={alkane:'#c9d3f5',alcohol:'#ff8fb6',ketone:'#ffb072'};
+const CLSL={alkane:'#5b5bd6',alcohol:'#e0527e',ketone:'#f0954a'};
+const worker=new Worker(URL.createObjectURL(new Blob([$('coreSrc').textContent,'\n',$('wsrc').textContent],{type:'text/javascript'})));
+
+// ---------- state ----------
+const S={phase:'Wax',cs:IO.comps('Wax'),prog:null,res:null,rs:null,worst:null,ref:null,budget:20,play:0,dur:9,paused:false,hold:0,drag:-1,trail:null,solved:null,atlas:null,cmp:null,sel:-1,flash:{},tween:null};
+function textbook(ph){const T=IO.PHASE_MAX[ph];return{T0:40,h0:1,r1:10,T1:T,r2:10,T2:T,h2:0};}
+const PRE={text:ph=>textbook(ph),slow:ph=>{const T=IO.PHASE_MAX[ph];return{T0:40,h0:1,r1:2,T1:T,r2:10,T2:T,h2:0}},hot:ph=>{const T=IO.PHASE_MAX[ph];return{T0:100,h0:1,r1:10,T1:T,r2:10,T2:T,h2:0}}};
+function order(res){return res.slice().filter(r=>isFinite(r.tR)).sort((a,b)=>a.tR-b.tR).map(r=>r.idx);}
+function inv(ord){const p=[];ord.forEach((v,i)=>p[v]=i);return p;}
+function flipsVs(refOrd,ord){const a=inv(refOrd),b=inv(ord);let n=0,ex=null;const N=a.length;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if((a[i]-a[j])*(b[i]-b[j])<0){n++;if(!ex)ex=[i,j];}return{n,ex};}
+
+function compute(p,quiet){
+ S.prog=p;const res=IO.simulate(S.cs,p,{dt:0.005,tmax:300,track:2});S.res=res;S.paths=res.paths;
+ S.rs=IO.resolutions(res);S.worst=S.rs.reduce((a,b)=>a.Rs<b.Rs?a:b,S.rs[0]);
+ S.end=Math.max(...res.map(r=>r.tR));S.ord=order(res);
+ const f=flipsVs(S.refOrd,S.ord);S.flips=f.n;
+ if(!quiet&&S.prevOrd){const g=flipsVs(S.prevOrd,S.ord);if(g.n&&g.ex){const[a,b]=g.ex,A=S.cs[a].name,B=S.cs[b].name,first=inv(S.ord)[a]<inv(S.ord)[b]?A:B,second=first===A?B:A;toast(`Order flip: ${first} now elutes before ${second}`);S.flash[a]=S.flash[b]=1;}}
+ S.prevOrd=S.ord;
+ updStats();
+}
+function setPhase(ph){S.phase=ph;S.cs=IO.comps(ph);S.refOrd=order(IO.simulate(S.cs,textbook(ph),{dt:0.005}));S.prevOrd=null;S.solved=null;S.trail=null;
+ document.querySelectorAll('#phase .pill').forEach(b=>b.classList.toggle('on',b.dataset.p===ph));
+ $('phHint').textContent=`30 m × 0.25 mm × 0.25 µm, helium at constant pressure. Upper limit ${IO.PHASE_MAX[ph]} °C.`;
+ compute(textbook(ph),true);setPre('text');S.play=0;requestAtlas();drawK();xlist();
+ $('solV').textContent='—';$('solTxt').textContent='Press "Ask the solver". Nelder–Mead searches start temperature, hold, first ramp, break temperature and second ramp from six random starting programs.';$('solB').textContent='—';
+}
+function setPre(k){document.querySelectorAll('#presets .pill[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+
+// ---------- stats ----------
+const shown={};
+function tween(id,val,f){const e=$(id);const from=shown[id]==null?val:shown[id];shown[id]=val;const st=performance.now();
+ if(REDUCED||!isFinite(from)||!isFinite(val)){e.textContent=f(val);return}
+ (function g(){const t=Math.min(1,(performance.now()-st)/500);e.textContent=f(from+(val-from)*ease(t));if(t<1)requestAnimationFrame(g)})();}
+function progTxt(p){const seg2=p.T1<p.T2-0.5?` → ${fmt(p.r2,1)} °C/min to ${fmt(p.T2)} °C`:'';return `${fmt(p.T0)} °C (${fmt(p.h0,1)} min) → ${fmt(p.r1,1)} °C/min to ${fmt(p.T1)} °C${seg2}`;}
+function updStats(){const w=S.worst;tween('sRs',w.Rs,v=>fmt(v,2));$('sPair').textContent=`${w.a.name} / ${w.b.name}`;
+ const ok=S.rs.filter(r=>r.Rs>=1.5).length;$('sOk').textContent=`${ok} of ${S.rs.length}`;tween('sEnd',S.end,v=>fmt(v,1)+' min');$('sFlip').textContent=S.flips;
+ $('vProg').textContent=progTxt(S.prog);story();drawK();}
+function story(){const w=S.worst,p=S.prog,ord=S.ord.map(i=>S.cs[i].name);
+ const ri=IO.lri(S.res,S.cs);const ia=S.cs.findIndex(c=>c.name===w.a.name),ib=S.cs.findIndex(c=>c.name===w.b.name);
+ const xT=IO.crossT(S.cs[ia],S.cs[ib],0,350);
+ let s=`On the <b>${PHN[S.phase]}</b> column, the program ${progTxt(p)} elutes all 17 compounds in <b>${fmt(S.end,1)} min</b>. The weakest link is <b>${w.a.name}</b> and <b>${w.b.name}</b> at R<sub>s</sub> ${fmt(w.Rs,2)}: they leave at ${fmt(w.a.Te,0)} and ${fmt(w.b.Te,0)} °C`;
+ s+=isNaN(xT)?`, and their curves never cross, so only more plates or another phase can pull them apart. `:`, and their retention curves cross at <b>${fmt(xT,0)} °C</b>. ${Math.abs(w.a.Te-xT)<35?'They elute close to that crossing, where the column has almost no selectivity for them. Moving their elution temperature away from it, by heating faster or slower through that range, is the lever.':'Their elution temperature is well away from the crossing; the pair is limited by plate count.'} `;
+ s+=S.flips?`Compared with the textbook 10 °C/min run, <b>${S.flips}</b> pair${S.flips>1?'s have':' has'} swapped elution order. `:'The elution order is the same as in the textbook 10 °C/min run. ';
+ s+=`${S.rs.filter(r=>r.Rs>=1.5).length} of ${S.rs.length} neighbouring pairs reach baseline resolution.`;
+ if(S.solved&&S.solved.phase===S.phase)s+=` The solver's best program for a ${S.solved.budget} min budget reaches R<sub>s</sub> ${fmt(S.solved.o.minRs,2)}.`;
+ $('story').innerHTML=s;}
+let toastT=0;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3400);}
+
+// ---------- hero canvas ----------
+const cv=$('cS'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,spiral=null;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);buildSpiral();}
+function geom(){const narrow=W<560,top=narrow?H*.47:H*.5;return{coil:{x:0,y:narrow?44:34,w:W,h:top-(narrow?44:34)},chr:{x:narrow?40:54,y:top+10,w:W-(narrow?40:54)-(narrow?40:52),h:H-top-44}};}
+function buildSpiral(){const g=geom().coil,cxp=g.x+g.w/2,cyp=g.y+g.h/2,R1=Math.min(g.w*.46,g.h*.47),R0=R1*.2,turns=5.5,N=1400,pts=[],cum=[0];
+ // elliptical squash for wide stages
+ const sx=Math.min(1.9,(g.w*.46)/R1);
+ for(let i=0;i<=N;i++){const s=i/N,r=R1-(R1-R0)*s,a=-Math.PI/2+turns*2*Math.PI*s;pts.push([cxp+r*Math.cos(a)*sx,cyp+r*Math.sin(a)]);if(i)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));}
+ const L=cum[N];spiral={pts,cum:cum.map(v=>v/L),c:[cxp,cyp],R0,R1,sx};}
+function onSpiral(xi){const c=spiral.cum;xi=clamp(xi,0,1);let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi)>>1;if(c[m]<xi)lo=m+1;else hi=m;}const i=Math.max(1,lo),f=(xi-c[i-1])/((c[i]-c[i-1])||1),a=spiral.pts[i-1],b=spiral.pts[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];}
+function tempCol(T,a){const u=clamp((T-30)/(IO.PHASE_MAX[S.phase]-30),0,1);const st=[[0,[70,80,190]],[.45,[138,124,240]],[.75,[224,82,126]],[1,[240,149,74]]];let k=0;while(k<st.length-2&&u>st[k+1][0])k++;const[t0,c0]=st[k],[t1,c1]=st[k+1],v=(u-t0)/(t1-t0);return `rgba(${c0.map((c,i)=>Math.round(c+(c1[i]-c)*v)).join(',')},${a})`;}
+// time axis of chromatogram
+function tAxis(){const p=S.prog,tb=p.h0+(p.T1-p.T0)/p.r1,te=tb+(p.T2>p.T1+.5?(p.T2-p.T1)/p.r2:0);return Math.max(S.end*1.06,Math.min(te+.3,S.end*1.8),4);}
+function handles(){const g=geom().chr,p=S.prog,ta=tAxis(),Tm=IO.PHASE_MAX[S.phase],tb=p.h0+(p.T1-p.T0)/p.r1,te=tb+(p.T2>p.T1?(p.T2-p.T1)/p.r2:0);
+ const X=t=>g.x+g.w*t/ta,Y=T=>g.y+g.h-(g.h)*(T-20)/(Tm-20);const pts=[[X(p.h0),Y(p.T0)],[X(Math.min(tb,ta)),Y(p.T1)]];if(p.T2-p.T1>0.5)pts.push([X(Math.min(te,ta)),Y(p.T2)]);return{X,Y,ta,tb,te,pts};}
+let SVIS=0;function sv(r){return Math.max(r.sigma,SVIS);}
+function signalAt(t){let s=0;for(const r of S.res){if(!isFinite(r.tR))continue;const w=sv(r),z=(t-r.tR)/w;if(z*z<30)s+=Math.exp(-.5*z*z)/w;}return s;}
+let maxSig=1;
+function draw(dt){
+ cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);if(!S.res)return;
+ const G=geom(),ta=tAxis(),t=S.play,T=IO.Tof(S.prog,t);
+ // oven glow
+ const gl=cx.createRadialGradient(spiral.c[0],spiral.c[1],0,spiral.c[0],spiral.c[1],spiral.R1*1.9);gl.addColorStop(0,tempCol(T,.33));gl.addColorStop(1,tempCol(T,0));cx.fillStyle=gl;cx.fillRect(0,0,W,H);
+ // tube
+ cx.lineCap='round';cx.lineJoin='round';const P=spiral.pts;
+ cx.strokeStyle='rgba(5,13,36,.85)';cx.lineWidth=8;cx.beginPath();P.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
+ cx.strokeStyle=tempCol(T,.55);cx.lineWidth=3.2;cx.stroke();
+ cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=1;cx.stroke();
+ // inlet + detector
+ cx.fillStyle='#ffffffcc';cx.font='10px Inter,Arial';cx.textAlign='center';
+ const pin=P[0];cx.beginPath();cx.arc(pin[0],pin[1],4,0,7);cx.fill();
+ cx.fillStyle='#c9d3f5';cx.textAlign='left';cx.fillText('injector',pin[0]+9,pin[1]+4);cx.textAlign='center';
+ const pd=P[P.length-1];let pulse=0;for(const r of S.res){const d=t-r.tR;if(d>=0&&d<.25*S.end/S.dur*1.2)pulse=Math.max(pulse,1-d/(.25*S.end/S.dur*1.2));}
+ const dg=cx.createRadialGradient(pd[0],pd[1],0,pd[0],pd[1],14+pulse*18);dg.addColorStop(0,`rgba(255,240,245,${.6+.4*pulse})`);dg.addColorStop(1,'rgba(255,201,218,0)');cx.fillStyle=dg;cx.beginPath();cx.arc(pd[0],pd[1],14+pulse*18,0,7);cx.fill();
+ cx.fillStyle='#c9d3f5';cx.fillText('detector',pd[0],pd[1]+spiral.R0*.55+10);
+ // bands
+ const si=Math.floor(t/0.01);cx.globalCompositeOperation='lighter';
+ for(let i=0;i<S.cs.length;i++){const r=S.res[i];if(t>=r.tR)continue;const path=S.paths[i];if(!path.length)continue;const k=Math.min(path.length-1,si);const xi=path[k][1],sg=path[k][2];
+  const col=CLS[S.cs[i].cls],n=9,spread=Math.max(sg*2.2,.004);
+  for(let m=-n;m<=n;m++){const u=m/n,q=onSpiral(xi+u*spread),a=Math.exp(-u*u*2.4);cx.fillStyle=col;cx.globalAlpha=.55*a;cx.beginPath();cx.arc(q[0],q[1],3.2+2*a,0,7);cx.fill();}
+  const q=onSpiral(xi);cx.globalAlpha=1;cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],1.6,0,7);cx.fill();}
+ cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+ // ---- chromatogram ----
+ const g=G.chr,X=tt=>g.x+g.w*tt/ta;
+ cx.strokeStyle='rgba(255,255,255,.08)';cx.lineWidth=1;cx.font='10px Inter,Arial';cx.fillStyle='rgba(201,211,245,.8)';cx.textAlign='center';
+ const step=ta>30?5:ta>12?2:1;for(let s=0;s<=ta;s+=step){const x=X(s);cx.beginPath();cx.moveTo(x,g.y);cx.lineTo(x,g.y+g.h);cx.stroke();cx.fillText(s+(s===0?' min':''),x,g.y+g.h+14);}
+ // signal
+ SVIS=ta/g.w*0.9;const N=Math.min(1400,Math.round(g.w*2)),vals=new Float32Array(N+1);let mx=0;for(let j=0;j<=N;j++)vals[j]=signalAt(ta*j/N);for(const r of S.res)if(isFinite(r.tR))mx=Math.max(mx,signalAt(r.tR));
+ maxSig+=(mx-maxSig)*.2;const yS=v=>g.y+g.h-g.h*.92*v/maxSig;
+ const tcut=Math.min(t,ta);
+ // ghost of full run
+ cx.beginPath();for(let j=0;j<=N;j++){const x=g.x+g.w*j/N;j?cx.lineTo(x,yS(vals[j])):cx.moveTo(x,yS(vals[j]));}cx.strokeStyle='rgba(201,211,245,.18)';cx.lineWidth=1;cx.stroke();
+ // live trace with fill
+ const jc=Math.floor(N*tcut/ta);
+ if(jc>1){const grd=cx.createLinearGradient(0,g.y,0,g.y+g.h);grd.addColorStop(0,'rgba(255,143,182,.45)');grd.addColorStop(1,'rgba(138,124,240,.02)');
+  cx.beginPath();cx.moveTo(g.x,g.y+g.h);for(let j=0;j<=jc;j++)cx.lineTo(g.x+g.w*j/N,yS(vals[j]));cx.lineTo(g.x+g.w*jc/N,g.y+g.h);cx.closePath();cx.fillStyle=grd;cx.fill();
+  cx.beginPath();for(let j=0;j<=jc;j++){const x=g.x+g.w*j/N;j?cx.lineTo(x,yS(vals[j])):cx.moveTo(x,yS(vals[j]));}cx.strokeStyle='#ffd6e3';cx.lineWidth=1.6;cx.shadowColor='#e0527e';cx.shadowBlur=8;cx.stroke();cx.shadowBlur=0;}
+ // peak caps colored by class
+ for(let i=0;i<S.res.length;i++){const r=S.res[i];if(!isFinite(r.tR)||r.tR>tcut)continue;const x=X(r.tR),y=yS(signalAt(r.tR));const fl=S.flash[i]||0;cx.fillStyle=CLS[S.cs[i].cls];cx.beginPath();cx.arc(x,y-4,2.6+fl*5,0,7);cx.fill();if(fl>0){cx.strokeStyle=`rgba(255,226,184,${fl})`;cx.lineWidth=2;cx.beginPath();cx.arc(x,y-4,8+(1-fl)*14,0,7);cx.stroke();S.flash[i]=Math.max(0,fl-dt*.5);}}
+ // worst pair bracket
+ if(S.worst&&S.worst.b.tR<=tcut){const xa=X(S.worst.a.tR),xb=X(S.worst.b.tR),ym=Math.min(yS(signalAt(S.worst.a.tR)),yS(signalAt(S.worst.b.tR)))-16;cx.strokeStyle='#ffc9da';cx.lineWidth=1.4;cx.beginPath();cx.moveTo(xa,ym+5);cx.lineTo(xa,ym);cx.lineTo(xb,ym);cx.lineTo(xb,ym+5);cx.stroke();cx.fillStyle='#ffc9da';cx.textAlign='center';cx.font='600 11px Inter,Arial';cx.fillText('Rs '+fmt(S.worst.Rs,2),(xa+xb)/2,Math.max(g.y+8,ym-5));}
+ // playhead
+ if(t<ta){const x=X(t);cx.strokeStyle='rgba(255,255,255,.35)';cx.setLineDash([2,4]);cx.beginPath();cx.moveTo(x,g.y);cx.lineTo(x,g.y+g.h);cx.stroke();cx.setLineDash([]);}
+ // oven program
+ const hd=handles(),p=S.prog;cx.strokeStyle='#f0954a';cx.lineWidth=2;cx.setLineDash([6,5]);cx.beginPath();cx.moveTo(X(0),hd.Y(p.T0));for(let s=0;s<=160;s++){const tt=ta*s/160;cx.lineTo(X(tt),hd.Y(IO.Tof(p,tt)));}cx.stroke();cx.setLineDash([]);
+ cx.fillStyle='rgba(255,176,114,.9)';cx.textAlign='right';cx.font='10px Inter,Arial';const Tm=IO.PHASE_MAX[S.phase];
+ for(const Tv of [50,100,150,200,250,300]){if(Tv>Tm)break;cx.fillText(Tv+'°',g.x+g.w+30,hd.Y(Tv)+3);}
+ hd.pts.forEach((q,i)=>{const on=S.drag===i||S.hov===i;cx.beginPath();cx.arc(q[0],q[1],on?9:7,0,7);cx.fillStyle=on?'#fff':'#0b1f4b';cx.fill();cx.lineWidth=2.5;cx.strokeStyle='#f0954a';cx.stroke();});
+ // current temperature marker
+ if(t<ta){cx.fillStyle='#ffb072';cx.beginPath();cx.arc(X(t),hd.Y(T),3.5,0,7);cx.fill();}
+ cx.fillStyle='rgba(201,211,245,.7)';cx.textAlign='left';cx.fillText('detector signal (model)',g.x,g.y-2);cx.textAlign='right';cx.fillStyle='rgba(255,176,114,.9)';cx.fillText('oven °C',g.x+g.w+30,g.y+g.h+14);
+ $('sT').textContent=fmt(T,0)+' °C';$('hudT').textContent=`${PHN[S.phase]} column · t ${fmt(Math.min(t,S.end),1)} min`;
+}
+// ---------- interaction ----------
+const scene=$('scene'),tip=$('tip');
+function pos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+function hit(x,y){const hd=handles();let b=-1,bd=22;hd.pts.forEach((q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=i;}});return b;}
+let dragStart=null;
+scene.addEventListener('pointerdown',e=>{const[x,y]=pos(e);const h=hit(x,y);if(h>=0){S.drag=h;dragStart=S.ord;scene.setPointerCapture(e.pointerId);scene.style.touchAction='none';e.preventDefault();setPre('');}else peekPeak(x,y,true);});
+let pend=null;
+scene.addEventListener('pointermove',e=>{const[x,y]=pos(e);if(S.drag<0){S.hov=hit(x,y);scene.style.cursor=S.hov>=0?'grab':'default';peekPeak(x,y,false);return;}
+ pend=[x,y];});
+function applyDrag(){if(!pend||S.drag<0)return;const[x,y]=pend;pend=null;const g=geom().chr,hd=handles(),Tm=IO.PHASE_MAX[S.phase];
+ const t=clamp((x-g.x)/g.w*hd.ta,0,hd.ta*1.5),T=clamp(20+(g.y+g.h-y)/g.h*(Tm-20),25,Tm),p=Object.assign({},S.prog);
+ if(S.drag===0){p.h0=clamp(t,0,6);p.T0=clamp(T,25,Math.min(200,p.T1-5));}
+ else if(S.drag===1){p.T1=clamp(T,p.T0+5,Tm);p.r1=clamp((p.T1-p.T0)/Math.max(.05,t-p.h0),.5,60);if(p.T2<p.T1)p.T2=p.T1;}
+ else{const tb=p.h0+(p.T1-p.T0)/p.r1;p.T2=clamp(Math.max(T,p.T1),p.T1,Tm);p.r2=p.T2>p.T1?clamp((p.T2-p.T1)/Math.max(.05,t-tb),.5,60):p.r2;}
+ compute(p);S.play=S.end;}
+function endDrag(){if(S.drag<0)return;S.drag=-1;scene.style.touchAction='pan-y';S.hold=1.2;S.play=S.end;}
+scene.addEventListener('pointerup',endDrag);scene.addEventListener('pointercancel',endDrag);
+scene.addEventListener('pointerleave',()=>{tip.classList.remove('show');S.hov=-1;});
+function peekPeak(x,y,tap){const g=geom().chr;if(y<g.y-10||y>g.y+g.h+20){tip.classList.remove('show');return;}const ta=tAxis(),tt=(x-g.x)/g.w*ta;let b=null,bd=1e9;for(const r of S.res){const d=Math.abs(r.tR-tt);if(d<bd){bd=d;b=r;}}
+ if(!b||bd>ta*.02){tip.classList.remove('show');return;}const ri=IO.lri(S.res,S.cs)[b.idx];
+ tip.innerHTML=`<b>${b.name}</b> · ${S.cs[b.idx].cls}<br>t<sub>R</sub> ${fmt(b.tR,2)} min · leaves at ${fmt(b.Te,0)} °C<br>width σ ${fmt(b.sigma*60,2)} s${isNaN(ri)?'':' · RI '+fmt(ri,0)}`;tip.style.left=clamp(x,110,W-110)+'px';tip.style.top=Math.max(80,y)+'px';tip.classList.add('show');if(tap)S.flash[b.idx]=1;}
+
+// ---------- controls ----------
+document.querySelectorAll('#phase .pill').forEach(b=>b.onclick=()=>{setPhase(b.dataset.p);requestCompare();});
+document.querySelectorAll('#presets .pill[data-k]').forEach(b=>b.onclick=()=>{setPre(b.dataset.k);animateTo(PRE[b.dataset.k](S.phase));});
+$('rBud').oninput=e=>{S.budget=+e.target.value;$('vBud').textContent=S.budget+' min';};
+$('rBud').onchange=()=>{requestCompare();bestCell();};
+$('bSolve').onclick=()=>solve();
+function animateTo(p){const from=Object.assign({},S.prog),st=performance.now(),D=REDUCED?1:900;S.tween=true;
+ (function f(){const k=Math.min(1,(performance.now()-st)/D),e=ease(k),q={};for(const key in p)q[key]=from[key]+(p[key]-from[key])*e;compute(q,k<1);S.play=S.end;if(k<1)requestAnimationFrame(f);else{S.tween=false;S.hold=.8;S.play=0;}})();}
+let solveSeed=1;
+function solve(){const b=$('bSolve');b.disabled=true;b.textContent='Solving…';$('pAtlas').style.width='0';worker.postMessage({cmd:'solve',phase:S.phase,budget:S.budget,seed:solveSeed++});}
+function requestAtlas(){S.atlas=null;drawAtlas();worker.postMessage({cmd:'atlas',phase:S.phase,NX:48,NY:36});}
+function requestCompare(){$('pCmp').style.width='0';worker.postMessage({cmd:'compare',budget:S.budget});}
+worker.onmessage=e=>{const d=e.data;
+ if(d.type==='aprog'){$('pAtlas').style.width=(d.f*100)+'%';}
+ else if(d.type==='atlas'){if(d.phase!==S.phase)return;S.atlas=d;drawAtlas();bestCell();}
+ else if(d.type==='sprog'){$('pAtlas').style.width=(d.f*100)+'%';}
+ else if(d.type==='solve'){const b=$('bSolve');b.disabled=false;b.textContent='Ask the solver';if(d.phase!==S.phase)return;S.solved={phase:d.phase,o:d.o,budget:S.budget};S.trail=d.o.trail;
+  setPre('');animateTo(d.o.prog);toast(`Solver: worst Rs ${fmt(d.o.minRs,2)} in ${fmt(d.o.last,1)} min`);
+  tween('solV',d.o.minRs,v=>'Rs '+fmt(v,2));$('solB').textContent=fmt(d.o.evals);
+  $('solTxt').innerHTML=`Best program found: ${progTxt(d.o.prog)}. Last peak at ${fmt(d.o.last,1)} min, budget ${S.budget} min. ${d.o.minRs>=1.5?'Every neighbouring pair reaches baseline.':'Even the best program leaves a pair below baseline on this column.'}`;drawAtlas();}
+ else if(d.type==='cprog'){$('pCmp').style.width=(d.f*100)+'%';}
+ else if(d.type==='compare'){S.cmp=d;drawBars();}};
+function bestCell(){const d=S.atlas;if(!d)return;let bi=-1;for(let i=0;i<d.rs.length;i++)if(d.tt[i]<=S.budget&&(bi<0||d.rs[i]>d.rs[bi]))bi=i;if(bi<0){$('solA').textContent='none within budget';return;}const c=atlasCell(bi);$('solA').textContent=`${fmt(c.T0)} °C, ${fmt(c.r,1)} °C/min · Rs ${fmt(d.rs[bi],2)}`;}
+function drawBars(){const d=S.cmp;if(!d)return;const el=$('bars');el.innerHTML=['SLB5ms','SPB50','Wax'].map(ph=>`<div class="bar"><span>${PHN[ph]}</span><div class="tr"><div data-w="${Math.min(100,d.out[ph].minRs/2.5*100)}"></div></div><b>${fmt(d.out[ph].minRs,2)}</b></div>`).join('');
+ requestAnimationFrame(()=>el.querySelectorAll('.tr div').forEach(x=>x.style.width=x.dataset.w+'%'));}
+
+// ---------- atlas ----------
+const ca=$('cAtlas');
+function atlasCell(k){const d=S.atlas;const i=k%d.NX,j=Math.floor(k/d.NX);return{r:Math.exp(Math.log(40)*(i+.5)/d.NX),T0:150-120*(j+.5)/d.NY};}
+function lutCol(v){const st=[[0,[20,36,99]],[.18,[58,63,174]],[.38,[138,124,240]],[.6,[224,82,126]],[.8,[240,149,74]],[1,[255,241,223]]];const u=clamp(v,0,1);let k=0;while(k<st.length-2&&u>st[k+1][0])k++;const[t0,c0]=st[k],[t1,c1]=st[k+1],w=(u-t0)/(t1-t0);return c0.map((c,i)=>Math.round(c+(c1[i]-c)*w));}
+function drawAtlas(){const r=ca.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);ca.width=Math.round(r.width*d);ca.height=Math.round(r.height*d);const g=ca.getContext('2d');g.setTransform(d,0,0,d,0,0);const Wd=r.width,Hd=r.height;g.clearRect(0,0,Wd,Hd);
+ const m={l:44,r:12,t:12,b:34},pw=Wd-m.l-m.r,ph=Hd-m.t-m.b;
+ if(!S.atlas){g.fillStyle='#c9d3f5';g.font='12px Inter,Arial';g.textAlign='center';g.fillText('Simulating 1,728 runs…',Wd/2,Hd/2);return;}
+ const A=S.atlas,off=document.createElement('canvas');off.width=A.NX;off.height=A.NY;const ox=off.getContext('2d'),im=ox.createImageData(A.NX,A.NY);
+ for(let k=0;k<A.rs.length;k++){const c=lutCol(A.rs[k]/2);im.data[k*4]=c[0];im.data[k*4+1]=c[1];im.data[k*4+2]=c[2];im.data[k*4+3]=255;}
+ ox.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.save();g.beginPath();g.roundRect(m.l,m.t,pw,ph,10);g.clip();g.drawImage(off,m.l,m.t,pw,ph);
+ // order-change borders
+ const cw=pw/A.NX,chh=ph/A.NY;g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.3;g.beginPath();
+ for(let j=0;j<A.NY;j++)for(let i=0;i<A.NX;i++){const k=j*A.NX+i;if(i<A.NX-1&&A.sig[k]!==A.sig[k+1]){const x=m.l+(i+1)*cw;g.moveTo(x,m.t+j*chh);g.lineTo(x,m.t+(j+1)*chh);}if(j<A.NY-1&&A.sig[k]!==A.sig[k+A.NX]){const y=m.t+(j+1)*chh;g.moveTo(m.l+i*cw,y);g.lineTo(m.l+(i+1)*cw,y);}}
+ g.stroke();
+ const Xr=rr=>m.l+pw*Math.log(rr)/Math.log(40),Yt=T=>m.t+ph*(150-T)/120;
+ // Rs = 1.5 contour and run-time contours
+ const segs=(arr,thr)=>{const out=[],at=(i,j)=>arr[j*A.NX+i];for(let j=0;j<A.NY-1;j++)for(let i=0;i<A.NX-1;i++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),e=at(i,j+1),idx=(a>=thr?8:0)|(b>=thr?4:0)|(c>=thr?2:0)|(e>=thr?1:0);if(!idx||idx===15)continue;
+  const P=(x,y)=>[m.l+(x+.5)*cw,m.t+(y+.5)*chh],top=P(i+(thr-a)/(b-a),j),rt=P(i+1,j+(thr-b)/(c-b)),bot=P(i+(thr-e)/(c-e),j+1),lf=P(i,j+(thr-a)/(e-a));
+  const L={1:[[lf,bot]],2:[[bot,rt]],3:[[lf,rt]],4:[[top,rt]],5:[[lf,top],[bot,rt]],6:[[top,bot]],7:[[lf,top]],8:[[lf,top]],9:[[top,bot]],10:[[top,rt],[lf,bot]],11:[[top,rt]],12:[[lf,rt]],13:[[bot,rt]],14:[[lf,bot]]}[idx];for(const s of L)out.push(s);}return out;};
+ const stroke=(ss)=>{g.beginPath();for(const s of ss){g.moveTo(s[0][0],s[0][1]);g.lineTo(s[1][0],s[1][1]);}g.stroke();};
+ g.strokeStyle='#fff1df';g.lineWidth=2;g.setLineDash([4,3]);stroke(segs(A.rs,1.5));g.setLineDash([]);
+ g.strokeStyle='rgba(201,211,245,.9)';g.lineWidth=1.2;g.setLineDash([1,3]);g.font='600 10px Inter,Arial';
+ for(const tm of [10,20,40]){const ss=segs(A.tt,tm);stroke(ss);if(ss.length){const s=ss.reduce((a,b)=>b[0][1]<a[0][1]?b:a);g.fillStyle='#fff';g.textAlign='left';g.fillText(tm+' min',Math.min(s[0][0]+4,m.l+pw-40),Math.max(m.t+12,s[0][1]+12));}}
+ g.setLineDash([]);
+ // solver trail
+ if(S.trail&&S.solved&&S.solved.phase===S.phase){for(const q of S.trail){const r1=1+29*q[0]*q[0],T0=30+90*q[1];if(r1<1||r1>40)continue;g.fillStyle=q[2]>1.2?'rgba(255,241,223,.85)':'rgba(255,255,255,.35)';g.beginPath();g.arc(Xr(r1),Yt(T0),1.4,0,7);g.fill();}
+  const sp=S.solved.o.prog;g.fillStyle='#ffc9da';g.strokeStyle='#0b1f4b';g.lineWidth=1.5;g.beginPath();g.arc(Xr(sp.r1),Yt(sp.T0),6,0,7);g.fill();g.stroke();}
+ g.restore();
+ // current program diamond
+ const p=S.prog;if(p.r1>=1&&p.r1<=40&&p.T0>=30&&p.T0<=150){const x=Xr(p.r1),y=Yt(p.T0);g.fillStyle='#fff';g.strokeStyle='#e0527e';g.lineWidth=2;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.fill();g.stroke();}
+ // axes
+ g.fillStyle='#c9d3f5';g.font='10.5px Inter,Arial';g.textAlign='center';for(const rr of [1,2,5,10,20,40]){g.fillText(rr,Xr(rr),m.t+ph+14);}g.fillText('ramp, °C/min (log scale)',m.l+pw/2,m.t+ph+28);
+ g.textAlign='right';for(const T of [30,60,90,120,150])g.fillText(T+'°',m.l-6,Yt(T)+3);
+ g.save();g.translate(11,m.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('start temperature',0,0);g.restore();
+ ca._m={m,pw,ph};}
+ca.addEventListener('click',e=>{if(!S.atlas||!ca._m)return;const r=ca.getBoundingClientRect(),{m,pw,ph}=ca._m,x=e.clientX-r.left-m.l,y=e.clientY-r.top-m.t;if(x<0||y<0||x>pw||y>ph)return;
+ const rr=Math.exp(Math.log(40)*x/pw),T0=150-120*y/ph,Tm=IO.PHASE_MAX[S.phase];setPre('');animateTo({T0,h0:1,r1:rr,T1:Tm,r2:10,T2:Tm,h2:0});toast(`Loaded ${fmt(T0)} °C start, ${fmt(rr,1)} °C/min`);});
+
+// ---------- ln k chart ----------
+const ck=$('cK');
+function drawK(){if(!S.res)return;const r=ck.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;ck.width=Math.round(r.width*d);ck.height=Math.round(r.height*d);const g=ck.getContext('2d');g.setTransform(d,0,0,d,0,0);const Wd=r.width,Hd=r.height;g.clearRect(0,0,Wd,Hd);
+ const m={l:40,r:14,t:12,b:32},pw=Wd-m.l-m.r,ph=Hd-m.t-m.b,Tm=IO.PHASE_MAX[S.phase],T0=30,ylo=-2.5,yhi=7;
+ const X=T=>m.l+pw*(T-T0)/(Tm-T0),Y=v=>m.t+ph*(yhi-clamp(v,ylo-1,yhi+1))/(yhi-ylo);
+ g.strokeStyle='#0b1f4b14';g.lineWidth=1;g.fillStyle='#42537e';g.font='10.5px Inter,Arial';g.textAlign='center';
+ for(let T=50;T<=Tm;T+=50){g.beginPath();g.moveTo(X(T),m.t);g.lineTo(X(T),m.t+ph);g.stroke();g.textAlign=T+40>Tm?'right':'center';g.fillText(T+' °C',T+40>Tm?X(T)+6:X(T),m.t+ph+15);}
+ g.textAlign='right';for(let v=-2;v<=7;v+=1){g.beginPath();g.moveTo(m.l,Y(v));g.lineTo(m.l+pw,Y(v));g.stroke();if(v%2===0)g.fillText(v,m.l-6,Y(v)+3);}
+ g.save();g.translate(11,m.t+ph/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('ln k',0,0);g.restore();
+ g.save();g.beginPath();g.rect(m.l,m.t,pw,ph);g.clip();
+ const wa=S.cs.findIndex(c=>c.name===S.worst.a.name),wb=S.cs.findIndex(c=>c.name===S.worst.b.name);
+ S.cs.forEach((c,i)=>{const hl=i===wa||i===wb;g.strokeStyle=hl?'#0b1f4b':CLSL[c.cls];g.globalAlpha=hl?1:.55;g.lineWidth=hl?2.4:1.3;g.beginPath();for(let s=0;s<=120;s++){const T=T0+(Tm-T0)*s/120,v=IO.lnk(c,T+273.15);s?g.lineTo(X(T),Y(v)):g.moveTo(X(T),Y(v));}g.stroke();});
+ g.globalAlpha=1;
+ // crossings
+ S.xs=[];for(let i=0;i<S.cs.length;i++)for(let j=i+1;j<S.cs.length;j++){const T=IO.crossT(S.cs[i],S.cs[j],T0,Tm);if(!isNaN(T)){const v=IO.lnk(S.cs[i],T+273.15);S.xs.push({i,j,T,v});if(v>ylo&&v<yhi){g.strokeStyle='#0b1f4b';g.lineWidth=1.5;g.fillStyle='#fff';g.beginPath();g.arc(X(T),Y(v),5,0,7);g.fill();g.stroke();}}}
+ // elution points
+ S.res.forEach(rr=>{if(!isFinite(rr.tR))return;const c=S.cs[rr.idx];g.fillStyle=CLSL[c.cls];g.beginPath();g.arc(X(rr.Te),Y(Math.log(rr.ke)),4,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();});
+ g.restore();
+ g.fillStyle='#0b1f4b';g.textAlign='left';g.font='600 11px Inter,Arial';const la=S.res[wa];g.fillText(`${S.worst.a.name} / ${S.worst.b.name}`,Math.min(X(la.Te)+8,Wd-150),Y(Math.log(la.ke))-10);
+ xlist();}
+function xlist(){if(!S.xs)return;const el=$('xlist');if(!S.xs.length){el.innerHTML='No crossings in this range.';return;}
+ el.innerHTML=S.xs.slice().sort((a,b)=>a.T-b.T).map(x=>{const A=S.cs[x.i],B=S.cs[x.j],ra=S.res[x.i],rb=S.res[x.j],near=Math.abs((ra.Te+rb.Te)/2-x.T)<25;return `<div>${near?'<b>':''}${A.name} × ${B.name}: ${fmt(x.T,0)} °C${near?'</b> · eluting near it now':''}</div>`;}).join('');}
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;applyDrag();
+ if(S.drag<0&&!S.tween&&!S.paused){if(S.hold>0){S.hold-=dt;}else{S.play+=dt*S.end/S.dur;if(S.play>S.end*1.04+.3){S.hold=1.6;S.play=S.end*1.04+.3;S._wrap=true;}}
+  if(S._wrap&&S.hold<=0){S._wrap=false;S.play=0;}}
+ draw(dt);requestAnimationFrame(frame);}
+let rT=0;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{resize();drawAtlas();drawK();},120);});
+// ---------- boot ----------
+resize();setPhase('Wax');S.play=REDUCED?S.end:S.end*.12;requestCompare();
+if(REDUCED){S.paused=false;}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

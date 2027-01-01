@@ -1,0 +1,837 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Surprise Vote</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA    a crowd can be wrong by majority and still hold the answer: compare what people say with what they expected others to say
+   PICTURE a glass tube that fills with Yes from below and No from above, beside a rail of everyone's guesses; the gap between the interface and the guessed line is the answer
+   COLOUR  his site: pink ground, navy stage; Yes = rose, No = periwinkle, the crowd's expectation = peach */
+:root{color-scheme:light;--bg:#fff7f9;--card:#ffffffb8;--ink:#0b1f4b;--soft:#42537e;--line:#0b1f4b1c;--b1:#ffd9e4;--b2:#ffe9d9;--b3:#dfe6ff;--rose:#e0527e;--indigo:#5b5bd6;--peach:#f0954a;--lav:#8a7cf0;--yes:#ff7ea6;--no:#93a5ff;--exp:#ffb46e}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9}
+.k1{width:55vw;height:55vw;background:var(--b1);top:-15vw;left:-10vw;animation:d1 22s ease-in-out infinite alternate}
+.k2{width:45vw;height:45vw;background:var(--b2);top:30vh;right:-12vw;animation:d2 28s ease-in-out infinite alternate}
+.k3{width:50vw;height:50vw;background:var(--b3);bottom:-18vw;left:20vw;animation:d3 26s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes d2{to{transform:translate(-20vw,-10vh) scale(.9)}}@keyframes d3{to{transform:translate(-16vw,-12vh) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{padding:44px 0 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:end}
+.eyebrow{font-size:.8rem;color:var(--soft);font-weight:500}
+h1{font-size:clamp(2.7rem,7.6vw,5.8rem);line-height:.98;margin:.16em 0 .18em;font-weight:200;letter-spacing:-.05em}
+h1 b{font-weight:700;background:linear-gradient(100deg,var(--rose),var(--lav) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.promise{color:var(--soft);font-size:1.1rem;margin:0;max-width:660px}
+.claim{justify-self:end;max-width:430px;border-left:3px solid var(--rose);padding:4px 0 4px 18px;color:var(--soft);font-size:.92rem}
+.claim strong{display:block;font-size:3.3rem;font-weight:200;letter-spacing:-.05em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:860px){header{grid-template-columns:1fr;padding-top:30px;gap:18px}.claim{justify-self:start}}
+
+.stage{position:relative;border-radius:32px;overflow:hidden;background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 45%,#071433 100%);box-shadow:0 30px 80px -30px #0b1f4b88,0 0 0 1px #ffffff14 inset;display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.scene{position:relative;min-height:540px;user-select:none;-webkit-user-select:none}
+.sbox{position:absolute;inset:0}
+#hero{display:block;width:100%;height:100%;touch-action:none}
+.q{position:absolute;left:24px;top:16px;right:24px;color:#fff;pointer-events:none}
+.q small{display:block;color:#c9d3f5;font-size:.76rem;font-weight:500}
+.q span{font-size:1.15rem;font-weight:300;letter-spacing:-.01em}
+.tip{position:absolute;left:24px;bottom:12px;pointer-events:none;color:#dfe6ffb8;font-size:.76rem;line-height:1.45;max-width:46%}
+.panel{padding:18px;color:#fff;border-left:1px solid #ffffff14;display:flex;flex-direction:column;gap:10px}
+.plbl{font-size:.76rem;color:#ffc9da;font-weight:500;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.seg{display:inline-flex;background:#ffffff10;border-radius:99px;padding:2px}
+.seg button{border:0;background:transparent;color:#dfe6ff;font:inherit;font-size:.72rem;padding:4px 11px;border-radius:99px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink)}
+.pil{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#ffffff0c;border:1px solid #ffffff1a;border-radius:16px;padding:9px 12px}
+.pil b{font-weight:600;font-size:.82rem;display:block}
+.pil small{display:block;color:#c9d3f5;font-size:.7rem;line-height:1.35}
+.pil strong{font-weight:200;font-size:1.45rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.pil strong em{font-style:normal;font-size:.7rem;color:#c9d3f5;margin-left:3px;letter-spacing:0}
+.verdict{display:inline-flex;align-items:center;gap:6px}
+.verdict i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mark{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:4px;vertical-align:middle;letter-spacing:0}
+.mark.r{background:#3ccf9233;color:#8ff0c4}.mark.w{background:#ff7ea633;color:#ffb3c9}.mark.h{background:#ffffff1a;color:#dfe6ff}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:.72rem;color:#c9d3f5;margin-top:6px}
+.bars .t{height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bars span:last-child,.bars .v{font-variant-numeric:tabular-nums;color:#fff}
+@media(max-width:1020px){.stage{grid-template-columns:1fr;border-radius:24px}.panel{border-left:0;border-top:1px solid #ffffff14;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.panel .wide{grid-column:1/-1}}
+@media(max-width:1020px){.scene{min-height:0}.sbox{position:relative;aspect-ratio:1.55/1}}
+@media(max-width:620px){.sbox{aspect-ratio:1/1.18}.tip{position:static;max-width:none;padding:10px 16px 12px;border-top:1px solid #ffffff14}.claim{display:none}.promise{font-size:1rem}.panel{grid-template-columns:1fr}.pil strong{font-size:1.25rem}.q{left:16px;top:12px}.q span{font-size:.98rem}}
+
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:1100px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.controls{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:28px;padding:18px 20px}
+.lbl{font-size:.8rem;color:var(--soft);font-weight:500;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
+.lbl:first-child{margin-top:2px}
+.lbl b{font-size:1.08rem;color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--rose),var(--lav),var(--indigo));outline:none;margin:12px 0 6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 14px #0b1f4b44;cursor:grab}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:grab}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--rose);outline-offset:2px}
+.hint{font-size:.78rem;color:var(--soft);margin:4px 0 0}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{border:1px solid var(--line);background:#ffffffa8;color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:.82rem;cursor:pointer;transition:background .25s,color .25s,border-color .25s;min-height:36px}
+.pill:hover{border-color:var(--ink)}
+.pill:focus-visible,button:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.presets .pills{margin-top:0}
+.presets>span{font-size:.82rem;color:var(--soft);font-weight:500}
+.pdesc{grid-column:1/-1;font-size:.88rem;color:var(--soft);margin:-2px 0 0;min-height:1.4em}
+
+section{padding:64px 0 0}
+h2{font-size:clamp(1.8rem,4vw,2.75rem);font-weight:200;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}
+h2 b{font-weight:700}
+.sub{color:var(--soft);max-width:760px;margin:0 0 20px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.g21{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g21,.g3{grid-template-columns:1fr}}
+.card h3{margin:0 0 6px;font-size:1.06rem;font-weight:600}
+.card p{margin:0 0 8px;color:var(--soft);font-size:.95rem}
+.big{font-size:2.8rem;font-weight:200;letter-spacing:-.04em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;margin:6px 0 8px}
+.dark{background:radial-gradient(120% 140% at 15% 0%,#1a3576 0%,#0b1f4b 55%,#071433 100%);border:1px solid #ffffff14;color:#fff}
+.dark p,.dark .hint{color:#c9d3f5}
+.dark h3{color:#fff}
+canvas.chart{display:block;width:100%;border-radius:18px}
+#line{height:300px}#phase{height:420px;cursor:crosshair}#ncurve{height:340px}#bts{height:300px}#utube{height:200px}
+@media(max-width:620px){#line{height:330px}#phase{height:340px}#ncurve{height:280px}#bts{height:260px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--soft);margin-top:8px}
+.dark .key{color:#c9d3f5}
+.key i{display:inline-block;width:14px;height:3px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.key i.sq{width:12px;height:12px;border-radius:3px}
+.quote{font-size:1.25rem;font-weight:300;letter-spacing:-.01em;line-height:1.45;color:var(--ink);margin:0}
+textarea{width:100%;min-height:200px;border-radius:18px;border:1px solid var(--line);background:#ffffffd0;padding:12px 14px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);resize:vertical}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:9px 18px;font:inherit;font-size:.86rem;cursor:pointer;min-height:38px}
+.btn.ghost{background:#ffffffa8;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.msg{font-size:.85rem;color:var(--soft);margin-top:8px}
+.ulist{margin:8px 0 0;padding:0;list-style:none;font-size:.86rem;color:#dfe6ff}
+.ulist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff12;padding:4px 0}
+.ulist li span:last-child{font-variant-numeric:tabular-nums;color:#fff}
+.eq{background:#0b1f4b08;border-radius:16px;padding:12px 14px;font-size:.95rem;overflow-x:auto;margin:8px 0}
+.eq var{font-style:italic}
+ul.ver{margin:6px 0 0;padding-left:18px;color:var(--soft);font-size:.92rem}
+ul.ver li{margin:6px 0}
+ul.ver b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.tablebox{overflow-x:auto}
+footer{padding:60px 0 40px;color:var(--soft);font-size:.85rem}
+.ok{color:#1f8a5b;font-weight:600}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob k1"></div><div class="blob k2"></div><div class="blob k3"></div></div>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">AI developed tools · Crowds and judgement</div>
+    <h1>Surprise <b>vote</b></h1>
+    <p class="promise">Most people say Philadelphia is the capital of Pennsylvania. It is not. Ask the same crowd one extra question, “what share will say Yes?”, and the right answer falls out even when only a third of them know it. Watch a crowd vote, see the line it expected, and learn to read the gap.</p>
+  </div>
+  <div class="claim"><strong>21%</strong>fewer errors than a majority vote across the surveys in the 2017 Nature study that introduced the method (Prelec, Seung and McCoy).</div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="scene">
+    <div class="sbox"><canvas id="hero" tabindex="0" aria-label="A crowd votes: Yes fills the tube from below, No from above, and every guess of the Yes share lands on the rail beside it"></canvas></div>
+    <div class="q"><small id="qTag">The question</small><span id="qTxt">Is Philadelphia the capital of Pennsylvania?</span></div>
+    <div class="tip">Drag the tube up or down to change how many say Yes · tap the crowd to ask a new one</div>
+  </div>
+  <div class="panel">
+    <div class="plbl wide"><span>Hidden truth</span><span class="seg" role="group" aria-label="Which answer is right"><button data-w="A">Yes is right</button><button data-w="B" class="on">No is right</button></span></div>
+    <div class="pil"><div><b>Majority vote says</b><small>more than half said it</small></div><strong id="vMaj">–</strong></div>
+    <div class="pil"><div><b>Surprise vote says</b><small>more said it than expected</small></div><strong id="vSp">–</strong></div>
+    <div class="pil wide"><div><b>The surprise</b><small>Yes share minus the Yes share the crowd expected</small></div><strong id="vGap">–</strong></div>
+    <div class="pil wide" style="display:block"><b>Chance of the right answer with a crowd this size</b>
+      <div class="bars"><span>Majority</span><span class="t"><i id="bMaj" style="background:#ffffffaa;width:0"></i></span><span class="v" id="tMaj">–</span>
+      <span>Surprise</span><span class="t"><i id="bSp" style="background:linear-gradient(90deg,var(--yes),var(--exp));width:0"></i></span><span class="v" id="tSp">–</span></div></div>
+    <div class="pil wide"><div><b>People to ask for 90% reliability</b><small>surprise vote · majority vote</small></div><strong id="vNeed">–</strong></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="card">
+    <div class="lbl">How plausible Yes sounds beforehand <b id="vPi">38%</b></div><input type="range" id="iPi" min="2" max="98" step="1" value="38" aria-label="Prior plausibility of Yes">
+    <div class="lbl">People asked <b id="vN">100</b></div><input type="range" id="iN" min="5" max="400" step="1" value="100" aria-label="Crowd size">
+  </div>
+  <div class="card">
+    <div class="lbl">If Yes is right, share who say Yes <b id="vA">95%</b></div><input type="range" id="iA" min="5" max="99" step="1" value="95" aria-label="Yes share when Yes is right">
+    <div class="lbl">If No is right, share who still say Yes <b id="vB">65%</b></div><input type="range" id="iB" min="1" max="95" step="1" value="65" aria-label="Yes share when No is right">
+  </div>
+  <div class="card">
+    <div class="lbl">Sloppiness of the guesses <b id="vS">±5 pts</b></div><input type="range" id="iS" min="0" max="25" step="1" value="5" aria-label="Noise on predictions">
+    <div class="lbl">Crowd misjudges how many are misled <b id="vD">0 pts</b></div><input type="range" id="iD" min="-50" max="25" step="1" value="0" aria-label="Error in the crowd's picture">
+  </div>
+  <div class="card">
+    <div class="lbl">Ask again</div>
+    <div class="pills"><button class="pill" id="bNew">New crowd, same question</button></div>
+    <p class="hint">Each crowd is a fresh random draw from the model. The numbers on the right of the stage are exact probabilities, not this one crowd.</p>
+  </div>
+  <div class="presets"><span>Try a case</span><div class="pills" id="presets"></div></div>
+  <p class="pdesc" id="pdesc"></p>
+</div>
+
+<section>
+  <h2>What you <b>just saw</b></h2>
+  <p class="sub">Every person in the crowd gave two answers: their own, and their guess of the share of everyone else who would say Yes. Nobody knew the truth for certain, and the computer never saw it either.</p>
+  <div class="g3">
+    <div class="card"><h3>The majority can be confidently wrong</h3><p>Most people only have the common impression: a big, famous city sounds like a capital. Counting heads simply counts that impression.</p><div class="big" id="wMaj">–</div><p>of this crowd said Yes</p></div>
+    <div class="card"><h3>But fewer said Yes than expected</h3><p>Everyone, including the few who know Harrisburg is the capital, expected most people to say Yes. The people who know are aware that they are a minority. That awareness leaves a fingerprint: the real Yes share lands below the expected one.</p><div class="big" id="wGap">–</div><p>Yes share minus expected Yes share</p></div>
+    <div class="card"><h3>And the crowd marks its own experts</h3><p>Score each person by how surprisingly common their answer was and how well they guessed the others (Prelec's Bayesian Truth Serum). The people who knew rise to the top without anyone checking an answer key.</p><div class="big" id="wBts">–</div><p>of the top-scoring fifth gave the right answer</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The idea <b>behind it</b></h2>
+  <div class="g21">
+    <div class="card dark">
+      <h3>Everyone's guess is a blend of two worlds</h3>
+      <p>The share that says Yes is high in a world where Yes is right and lower in a world where No is right. Nobody knows which world they are in, so every guess about the crowd lands somewhere between those two values. The real share sits at one end. Which side of the guessed line it falls on tells you which world you are in.</p>
+      <canvas class="chart" id="line" aria-label="Number line of Yes shares: the two possible worlds, the guesses of each group, and the three decision lines"></canvas>
+      <div class="key"><span><i style="background:#ff7ea6"></i>guess of the Yes-sayers</span><span><i style="background:#93a5ff"></i>guess of the No-sayers</span><span><i style="background:#ffb46e"></i>surprise line</span><span><i style="background:#ffffff"></i>majority line (50%)</span><span><i style="background:#8ff0c4"></i>confidence-weighted line</span></div>
+    </div>
+    <div class="card">
+      <p class="quote">Don't ask whether most people say Yes. Ask whether more people say Yes than the crowd itself expected.</p>
+      <p style="margin-top:14px">All three common ways of pooling a crowd turn out to be the same machine: Yes wins if the Yes share passes a line. A majority vote puts the line at 50% for every question. Weighting by confidence moves it a little. The surprise vote lets the crowd draw the line itself, from its own guesses, so it always sits between the two possible worlds.</p>
+      <p>That is why it can overrule a 65% majority: the line was at 76%. And it is why it cannot be fooled by a prior that makes the wrong answer sound plausible. That prior pushes the votes and the guesses up together.</p>
+      <p class="hint">The new habit: whenever you poll people, ask the second question. It costs ten seconds per person and turns a headcount into a measurement of who knows something the others do not.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Where crowds <b>fail</b></h2>
+  <p class="sub">Every point is a different question. Across: how many people say Yes even when No is right. Up: how wrong the crowd's own picture of that is; on the dashed line people judge it correctly, below it they think fewer are fooled than really are. Colours show which rule gets it right for your crowd size and guessing noise, as exact probabilities. Tap anywhere to load that question into the stage.</p>
+  <div class="g21">
+    <div class="card dark"><canvas class="chart" id="phase" tabindex="0" aria-label="Map of which rule is right across many questions"></canvas>
+      <div class="key"><span><i class="sq" style="background:#8a7cf0"></i>both right</span><span><i class="sq" style="background:#e0527e"></i>only the surprise vote</span><span><i class="sq" style="background:#f0954a"></i>only the majority</span><span><i class="sq" style="background:#24305f"></i>both wrong</span><span><i class="sq" style="background:#ffffff22"></i>impossible (more say Yes when it is wrong)</span></div></div>
+    <div class="card"><h3>Reading the map</h3><p id="phText">Computing…</p>
+      <div class="big" id="phBig">–</div><p>of the possible questions on this map where the majority is wrong and the surprise vote is right</p>
+      <p class="hint">The truth is set to the answer chosen on the stage. Shading fades where a rule is right less than 90% of the time.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How many people <b>to ask</b></h2>
+  <p class="sub">A real decision before any poll, panel or expert round. With your current question, how likely is each rule to give the right answer as the crowd grows? A majority that leans the wrong way only gets more certain of the wrong answer as you add people.</p>
+  <div class="g21">
+    <div class="card"><canvas class="chart" id="ncurve" aria-label="Probability of the right answer against crowd size"></canvas>
+      <div class="key"><span><i style="background:#e0527e"></i>surprise vote</span><span><i style="background:#0b1f4b"></i>majority vote</span><span><i style="background:#1f8a5b"></i>confidence-weighted</span><span><i style="background:#f0954a"></i>your crowd size</span></div></div>
+    <div class="card"><h3>The decision</h3><p id="nText">Computing…</p><p class="hint">Exact binomial probabilities at odd crowd sizes, so the majority never ties. The other two curves are averaged over three neighbouring sizes to smooth the steps a whole-number count makes. With sloppy guesses the surprise line itself wobbles, and that is integrated numerically.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Who <b>knew?</b></h2>
+  <p class="sub">The same crowd, ranked by Bayesian Truth Serum score, highest on the right. Nobody is checked against the answer. Insiders score well because their answer is more common than people expected, and because they guessed the crowd well.</p>
+  <div class="card dark"><canvas class="chart" id="bts" aria-label="Respondents ranked by truth-serum score"></canvas>
+    <div class="key"><span><i class="sq" style="background:#ff7ea6"></i>said Yes</span><span><i class="sq" style="background:#93a5ff"></i>said No</span><span><i style="background:#ffb46e"></i>top fifth</span></div></div>
+</section>
+
+<section>
+  <h2>Use it on <b>your own panel</b></h2>
+  <p class="sub">One line per person: an optional name, their answer (Yes or No) and the share of others they expect to say Yes (in %). Comma, semicolon or tab separated. Everything runs in this page.</p>
+  <div class="g2">
+    <div class="card">
+      <textarea id="ta" spellcheck="false" aria-label="Your panel answers"></textarea>
+      <div class="row"><button class="btn" id="bRun">Find the surprise</button><button class="btn ghost" id="bEx">Load example</button><button class="btn ghost" id="bCopy">Copy result</button></div>
+      <div class="msg" id="tmsg"></div>
+    </div>
+    <div class="card dark">
+      <h3 id="uHead">Your panel</h3>
+      <canvas class="chart" id="utube" aria-label="Your panel's Yes share against the expected Yes share"></canvas>
+      <p id="uText" style="margin-top:10px"></p>
+      <ul class="ulist" id="uList"></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Where it <b>travels</b></h2>
+  <p class="sub">The method came from cognitive science and needs nothing but two questions. It fits wherever a decision rests on a group of people who each know a little.</p>
+  <div class="g3">
+    <div class="card"><h3>Go or no-go calls</h3><p>“Will this project hit its deadline?” A team that publicly agrees can privately expect the opposite. If fewer say Yes than expected, someone close to the work knows something. Find them before the deadline does.</p></div>
+    <div class="card"><h3>Reviews and selection rounds</h3><p>For an editorial board or a programme committee: “Will this paper hold up?” plus “what share of the panel will say Yes?”. A surprisingly popular No is a cheap flag that one reviewer saw a flaw the others missed.</p></div>
+    <div class="card"><h3>Troubleshooting with a team</h3><p>When a recurring problem has two suspected causes, poll everyone who has handled it, with the second question. A cause that is more popular than expected points to first-hand experience, not to the story everyone repeats.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it <b>works</b></h2>
+  <div class="g2">
+    <div class="card">
+      <h3>The model on this page</h3>
+      <p>Two possible worlds: <var>A</var> (Yes is right) with prior <var>π</var>, and <var>B</var>. Each person privately ends up believing Yes with probability <var>α</var> in world <var>A</var> and <var>β</var> in world <var>B</var> (<var>α</var> &gt; <var>β</var>), and answers accordingly. As a Bayesian, someone who says Yes then believes</p>
+      <div class="eq">P(<var>A</var> | Yes) = <var>πα</var> / (<var>πα</var> + (1 − <var>π</var>)<var>β</var>), &nbsp; P(<var>A</var> | No) = <var>π</var>(1 − <var>α</var>) / (<var>π</var>(1 − <var>α</var>) + (1 − <var>π</var>)(1 − <var>β</var>))</div>
+      <p>and guesses the Yes share of others as a blend of the two worlds, plus noise of size <var>σ</var>:</p>
+      <div class="eq"><var>p</var><sub>Yes</sub> = <var>α</var>·P(<var>A</var>|Yes) + <var>β</var>·(1 − P(<var>A</var>|Yes)), &nbsp; <var>p</var><sub>No</sub> likewise</div>
+      <p>With Yes share <var>x</var>, the crowd's expected Yes share is <var>x p</var><sub>Yes</sub> + (1 − <var>x</var>)<var>p</var><sub>No</sub>. The surprise vote picks Yes when <var>x</var> is larger, which rearranges to a threshold:</p>
+      <div class="eq">Yes wins ⇔ <var>x</var> &gt; <var>T</var> = <var>p</var><sub>No</sub> / (1 − <var>p</var><sub>Yes</sub> + <var>p</var><sub>No</sub>), &nbsp; with <var>β</var> &lt; <var>T</var> &lt; <var>α</var> always</div>
+      <p>Majority uses <var>T</var> = ½; confidence weighting uses <var>T</var> = P(<var>B</var>|No) / (P(<var>A</var>|Yes) + P(<var>B</var>|No)). For <var>N</var> people the Yes count is binomial, so each rule's chance of being right is an exact binomial tail; prediction noise shifts <var>T</var> by <var>σ z</var> / (√<var>N</var> (1 − <var>p</var><sub>Yes</sub> + <var>p</var><sub>No</sub>)), integrated over <var>z</var> with 41-point Simpson. “Misjudges how many are misled” makes the crowd compute with <var>β</var> + <var>δ</var> while the real share stays <var>β</var>.</p>
+      <p>Truth serum score of person <var>i</var> with answer <var>k</var> and guesses <var>y</var><sub><var>i</var></sub>: log(<var>x̄<sub>k</sub></var> / <var>ȳ<sub>k</sub></var>) + Σ<sub><var>j</var></sub> <var>x̄<sub>j</sub></var> log(<var>y<sub>ij</sub></var> / <var>x̄<sub>j</sub></var>), where <var>ȳ<sub>k</sub></var> is the geometric mean of everyone's guess for answer <var>k</var>.</p>
+    </div>
+    <div class="card">
+      <h3>Verification, run in Node before publishing</h3>
+      <ul class="ver">
+        <li><b>The theorem.</b> 20,000 random questions (any prior, any <var>α</var> &gt; <var>β</var>), both worlds: the surprise vote is right in 39,918 of 39,918 for an unlimited crowd, and <var>T</var> lies strictly between <var>β</var> and <var>α</var> every time. Majority is wrong in 24.9% of the same cases, confidence weighting in 26.9%. <span class="ok">Pass</span></li>
+        <li><b>Philadelphia, reproduced.</b> With 65% saying Yes and 95% saying Yes if it were the capital, a prior of 0.378 gives an expected Yes share of exactly 75.0%, the illustration in the literature. Surprise line <var>T</var> = 76.3%, verdict No. <span class="ok">Pass</span></li>
+        <li><b>Exact maths vs simulation.</b> Six settings, 20,000 simulated crowds each (5 to 200 people, noise 0 to 0.15): largest difference between the exact probability and the simulated share 0.0020, within Monte Carlo error. <span class="ok">Pass</span></li>
+        <li><b>Simulated guesses match the formula.</b> 5,000 people: average guess 0.74995 against 0.74995 predicted. <span class="ok">Pass</span></li>
+        <li><b>Truth serum finds the insiders.</b> Philadelphia, 400 people, noise 0.08: all 80 of the top fifth said No (base rate 41%); mean score +0.53 for No-sayers, −0.36 for Yes-sayers. <span class="ok">Pass</span></li>
+        <li><b>The method can be fooled.</b> If the crowd believes far fewer people are misled than really are (<var>β</var> = 0.6 believed as 0.2), the surprise line drops to 58.5%, below the real 60%, and the verdict flips to the wrong answer. Believed as 0.1 (the “Planted belief” case), the line sits at 54.0% and with 300 people the surprise vote is right only 1.9% of the time.</li>
+        <li><b>Your-panel check.</b> 65 Yes guessing 80% and 35 No guessing 65%: expected 74.75%, verdict No, bootstrap support for Yes 0.6%.</li>
+        <li><b>Speed.</b> A 60 × 60 map of exact probabilities at 200 people: about 40 ms, run in a background worker.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Milestones and references</h3>
+    <div class="tablebox"><table>
+      <tr><th>Year</th><th>Who</th><th>What</th><th>Reference</th></tr>
+      <tr><td>1785</td><td>Marquis de Condorcet</td><td>Jury theorem: majorities of independent, better-than-chance voters become reliable, and of worse-than-chance voters reliably wrong</td><td>Essai sur l'application de l'analyse à la probabilité des décisions rendues à la pluralité des voix</td></tr>
+      <tr><td>1907</td><td>Francis Galton</td><td>Vox populi: the median of 787 guesses of an ox's weight lands within 1% of the truth</td><td>Nature 75, 450–451</td></tr>
+      <tr><td>2004</td><td>Dražen Prelec</td><td>Bayesian Truth Serum: rewarding answers that are more common than predicted</td><td>Science 306, 462–466</td></tr>
+      <tr><td>2017</td><td>D. Prelec, H. S. Seung, J. McCoy</td><td>The surprisingly popular answer; 21.3% fewer errors than majority vote across the surveys reported by MIT News</td><td>Nature 541, 532–535</td></tr>
+      <tr><td>2021</td><td>H. Hosseini, D. Mandal, N. Shah, K. Shi</td><td>Surprisingly popular voting extended to recover full rankings</td><td>Proc. IJCAI-21, 245–251</td></tr>
+    </table></div>
+    <p class="hint" style="margin-top:10px">All crowds on this page are synthetic and simulated in your browser. Philadelphia's 65% / 75% shares are the illustrative figures used to explain the method, not a survey run here. Harrisburg is the capital of Pennsylvania; Columbia is the capital of South Carolina.</p>
+  </div>
+</section>
+
+<footer>Anupam Giri, PhD · AI developed tools</footer>
+</div>
+
+<script id="coresrc">// Surprise Vote – numerical core
+// Binary question, answers Yes (a) / No (b). Hidden world A (Yes is right) or B (No is right).
+// Each respondent gets a private signal and answers with it; predicts the Yes share of everyone else as a Bayesian.
+var SV = (function () {
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function gauss(R) { var u = 0, v = 0; while (u === 0) u = R(); v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+  // m = {pi, alpha, beta, delta}: prior P(A); P(Yes|A); P(Yes|B); delta = error in the crowd's belief about beta
+  function beliefs(m) {
+    var pi = m.pi, aB = m.alpha, bB = clamp(m.beta + (m.delta || 0), 0.001, Math.min(0.999, m.alpha - 0.001));
+    var postA_a = pi * aB / (pi * aB + (1 - pi) * bB);                 // P(A | said Yes)
+    var postA_b = pi * (1 - aB) / (pi * (1 - aB) + (1 - pi) * (1 - bB)); // P(A | said No)
+    var pa = postA_a * aB + (1 - postA_a) * bB;   // Yes-sayer's predicted Yes share
+    var pb = postA_b * aB + (1 - postA_b) * bB;   // No-sayer's predicted Yes share
+    return { aB: aB, bB: bB, postA_a: postA_a, postA_b: postA_b, pa: pa, pb: pb };
+  }
+  // Every rule here is "Yes wins if the Yes share x exceeds a threshold"
+  function thresholds(m) {
+    var b = beliefs(m);
+    return {
+      majority: 0.5,
+      sp: b.pb / (1 - b.pa + b.pb),
+      conf: (1 - b.postA_b) / (b.postA_a + (1 - b.postA_b)),
+      b: b
+    };
+  }
+  function trueShare(m, world) { return world === 'A' ? m.alpha : m.beta; }
+  // infinite crowd verdicts
+  function limit(m, world) {
+    var t = thresholds(m), x = trueShare(m, world), b = t.b;
+    var expected = x * b.pa + (1 - x) * b.pb;
+    return { x: x, expected: expected, gap: x - expected, T: t.sp, spSays: x > t.sp ? 'A' : 'B', majSays: x > 0.5 ? 'A' : 'B', confSays: x > t.conf ? 'A' : 'B', t: t };
+  }
+
+  // log binomial pmf table and cumulative for N, f
+  function binomCdf(N, f) {
+    f = clamp(f, 1e-12, 1 - 1e-12);
+    var lf = Math.log(f), lq = Math.log(1 - f), pmf = new Float64Array(N + 1), lc = 0; // lc = log C(N,k)
+    for (var k = 0; k <= N; k++) { if (k > 0) lc += Math.log((N - k + 1) / k); pmf[k] = Math.exp(lc + k * lf + (N - k) * lq); }
+    var cdf = new Float64Array(N + 1), s = 0; for (k = 0; k <= N; k++) { s += pmf[k]; cdf[k] = s; }
+    return { pmf: pmf, cdf: cdf, N: N };
+  }
+  // P(rule picks correct world) for threshold T on Yes share; ties = coin flip
+  function pCorrectAt(bc, T, world) {
+    var N = bc.N, kt = T * N, pGreater, pEqual = 0;
+    var kFloor = Math.floor(kt + 1e-9);
+    if (Math.abs(kt - Math.round(kt)) < 1e-9 && Math.round(kt) >= 0 && Math.round(kt) <= N) { var ke = Math.round(kt); pEqual = bc.pmf[ke]; pGreater = 1 - bc.cdf[ke]; }
+    else if (kFloor < 0) pGreater = 1; else if (kFloor >= N) pGreater = 0; else pGreater = 1 - bc.cdf[kFloor];
+    pGreater = clamp(pGreater, 0, 1);
+    var pLess = clamp(1 - pGreater - pEqual, 0, 1);
+    return world === 'A' ? pGreater + 0.5 * pEqual : pLess + 0.5 * pEqual;
+  }
+  // 41-point Simpson over z in [-5,5] for the noisy SP threshold
+  var ZN = 41, ZS = [], ZW = [];
+  (function () { var h = 10 / (ZN - 1), tot = 0; for (var i = 0; i < ZN; i++) { var z = -5 + i * h, w = (i === 0 || i === ZN - 1) ? 1 : (i % 2 ? 4 : 2); w *= h / 3 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); ZS.push(z); ZW.push(w); tot += w; } for (i = 0; i < ZN; i++) ZW[i] /= tot; })();
+  // accuracy of the three rules for crowd size N and prediction noise sigma (sd on the probability scale)
+  function accuracy(m, world, N, sigma) {
+    var t = thresholds(m), bc = binomCdf(N, trueShare(m, world)), b = t.b;
+    var maj = pCorrectAt(bc, 0.5, world), conf = pCorrectAt(bc, t.conf, world), sp;
+    if (!sigma) sp = pCorrectAt(bc, t.sp, world);
+    else { sp = 0; var s = sigma / Math.sqrt(N) / (1 - b.pa + b.pb); for (var i = 0; i < ZN; i++) sp += ZW[i] * pCorrectAt(bc, t.sp + s * ZS[i], world); }
+    return { maj: maj, sp: sp, conf: conf };
+  }
+  // smallest N (odd sizes ignored) reaching target accuracy, searching up to maxN
+  function needed(m, world, sigma, target, which, maxN) {
+    maxN = maxN || 2000; var lo = 1;
+    for (var N = 1; N <= maxN; N = N < 20 ? N + 1 : Math.ceil(N * 1.06)) { if (accuracy(m, world, N, sigma)[which] >= target) return N; }
+    return Infinity;
+  }
+
+  // simulate one finite crowd
+  function simulate(m, world, N, sigma, seed) {
+    var R = rng(seed || 1), b = beliefs(m), f = trueShare(m, world), people = [], nYes = 0, sumY = 0;
+    for (var i = 0; i < N; i++) {
+      var yes = R() < f; if (yes) nYes++;
+      var p = yes ? b.pa : b.pb, y = clamp(p + (sigma ? sigma * gauss(R) : 0), 0.01, 0.99);
+      sumY += y; people.push({ yes: yes, pred: y });
+    }
+    var x = nYes / N, exp = sumY / N;
+    var bts = btsScores(people);
+    return { people: people, x: x, expected: exp, gap: x - exp, sp: Math.abs(x - exp) < 1e-9 ? 'tie' : (x > exp ? 'A' : 'B'), maj: x > 0.5 ? 'A' : (x < 0.5 ? 'B' : 'tie'), bts: bts };
+  }
+
+  // Bayesian Truth Serum (Prelec 2004), binary: info score log(xbar_k / geo-mean prediction of k) + prediction score sum_k xbar_k log(y_ik / xbar_k)
+  function btsScores(people) {
+    var N = people.length, xY = 0, lgY = 0, lgN = 0;
+    people.forEach(function (p) { if (p.yes) xY++; lgY += Math.log(p.pred); lgN += Math.log(1 - p.pred); });
+    xY /= N; var xN = 1 - xY, gY = Math.exp(lgY / N), gN = Math.exp(lgN / N), e = 1e-9;
+    return people.map(function (p) {
+      var info = p.yes ? Math.log((xY + e) / gY) : Math.log((xN + e) / gN);
+      var pred = (xY > 0 ? xY * Math.log(p.pred / xY) : 0) + (xN > 0 ? xN * Math.log((1 - p.pred) / xN) : 0);
+      return { info: info, pred: pred, total: info + pred };
+    });
+  }
+
+  // user data: rows {yes:bool, pred:0..1}; returns verdict + bootstrap support
+  function analysePanel(rows, B, seed) {
+    var N = rows.length, nY = 0, s = 0; rows.forEach(function (r) { if (r.yes) nY++; s += r.pred; });
+    var x = nY / N, exp = s / N, R = rng(seed || 5), win = 0, gaps = [];
+    for (var b = 0; b < B; b++) { var ny = 0, sy = 0; for (var i = 0; i < N; i++) { var r = rows[Math.floor(R() * N)]; if (r.yes) ny++; sy += r.pred; } var g = ny / N - sy / N; gaps.push(g); if (g > 0) win++; else if (g === 0) win += 0.5; }
+    gaps.sort(function (a, c) { return a - c; });
+    return { N: N, x: x, expected: exp, gap: x - exp, sp: x > exp ? 'Yes' : (x < exp ? 'No' : 'tie'), maj: x > 0.5 ? 'Yes' : (x < 0.5 ? 'No' : 'tie'), supportYes: win / B, ci: [gaps[Math.floor(0.05 * (B - 1))], gaps[Math.ceil(0.95 * (B - 1))]], bts: btsScores(rows) };
+  }
+
+  return { rng: rng, gauss: gauss, beliefs: beliefs, thresholds: thresholds, limit: limit, binomCdf: binomCdf, pCorrectAt: pCorrectAt, accuracy: accuracy, needed: needed, simulate: simulate, btsScores: btsScores, analysePanel: analysePanel, trueShare: trueShare };
+})();
+if (typeof module !== 'undefined') module.exports = SV;
+</script>
+<script>
+(function(){
+const C = SV, $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const YES='#ff7ea6', NO='#93a5ff', EXP='#ffb46e';
+const ease = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+function fit(cv){ const r=cv.getBoundingClientRect(); const w=Math.max(10,Math.round(r.width)), h=Math.max(10,Math.round(r.height)); if(cv.width!==w*DPR||cv.height!==h*DPR){cv.width=w*DPR;cv.height=h*DPR;} const g=cv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); return {g,w,h}; }
+const pct = (v,d=0) => (100*v).toFixed(d)+'%';
+const pts = v => (v>=0?'+':'−')+Math.abs(100*v).toFixed(1)+' pts';
+
+// ---------- worker ----------
+const wsrc = $('coresrc').textContent + `
+self.onmessage = function(e){ var d=e.data;
+  if(d.type==='phase'){ var G=d.G, maj=new Float32Array(G*G), sp=new Float32Array(G*G);
+    for(var j=0;j<G;j++){ var dl=-0.5+0.8*j/(G-1);
+      for(var i=0;i<G;i++){ var b=0.01+0.98*i/(G-1), k=j*G+i;
+        if(b>=d.m.alpha-0.005){ maj[k]=-1; sp[k]=-1; continue; }
+        var r=SV.accuracy({pi:d.m.pi,alpha:d.m.alpha,beta:b,delta:dl},d.world,d.N,d.sigma); maj[k]=r.maj; sp[k]=r.sp; } }
+    self.postMessage({type:'phase',id:d.id,maj:maj,sp:sp,G:G}); }
+  if(d.type==='ncurve'){ var Ns=[], res=[]; for(var n=1;n<=1000;n=n<12?n+2:Math.ceil(n*1.08)) Ns.push(n%2?n:n+1);
+    Ns.forEach(function(n){ var r=SV.accuracy(d.m,d.world,n,d.sigma), r2=SV.accuracy(d.m,d.world,n+1,d.sigma), r3=SV.accuracy(d.m,d.world,n+2,d.sigma); res.push({n:n,maj:r.maj,sp:(r.sp+r2.sp+r3.sp)/3,conf:(r.conf+r2.conf+r3.conf)/3}); });
+    self.postMessage({type:'ncurve',id:d.id,res:res}); }
+};`;
+let worker=null;
+try{ worker=new Worker(URL.createObjectURL(new Blob([wsrc],{type:'text/javascript'}))); }catch(e){ worker=null; }
+
+// ---------- state ----------
+const P = { pi:.38, alpha:.95, beta:.65, delta:0, N:100, sigma:.05, world:'B', seed:11 };
+const PRESETS = [
+  {name:'Philadelphia', q:'Is Philadelphia the capital of Pennsylvania?', tag:'State capitals', p:{pi:.38,alpha:.95,beta:.65,delta:0,N:100,sigma:.05,world:'B'}, d:'The textbook case. 65% say Yes, everyone expects about 75%. The majority is wrong; the surprise vote is right.'},
+  {name:'Columbia', q:'Is Columbia the capital of South Carolina?', tag:'State capitals', p:{pi:.45,alpha:.62,beta:.25,delta:0,N:100,sigma:.05,world:'A'}, d:'A lesser-known capital. Many doubt it, yet more say Yes than anyone expected. Here both rules agree.'},
+  {name:'Lone insiders', q:'Will the flagship project ship on time?', tag:'Team forecast (synthetic)', p:{pi:.6,alpha:.97,beta:.82,delta:0,N:60,sigma:.05,world:'B'}, d:'82% say Yes. Only the few closest to the work say No, and they know they are outnumbered. The surprise vote hears them.'},
+  {name:'Toss-up', q:'Is the new supplier more reliable than the old one?', tag:'Weak evidence (synthetic)', p:{pi:.5,alpha:.58,beta:.42,delta:0,N:30,sigma:.05,world:'A'}, d:'Everyone has only a faint clue. Both rules are barely better than a coin with 30 people. Slide the crowd size and see which one improves faster.'},
+  {name:'Sloppy guessers', q:'Is Philadelphia the capital of Pennsylvania?', tag:'State capitals', p:{pi:.38,alpha:.95,beta:.65,delta:0,N:25,sigma:.22,world:'B'}, d:'Same question, but people guess the crowd carelessly (±22 points) and only 25 are asked. The surprise line wobbles; you need more people.'},
+  {name:'Planted belief', q:'Is the rumour about the merger true?', tag:'Where it fails (synthetic)', p:{pi:.55,alpha:.9,beta:.6,delta:-.5,N:300,sigma:.03,world:'B'}, d:'60% repeat a rumour, but everyone believes only 10% would be fooled by it. The crowd draws its line too low, and the surprise vote confidently picks the wrong answer.'}
+];
+let preset=0, sim=null, lim=null, acc=null, thr=null;
+
+function model(){ return {pi:P.pi,alpha:P.alpha,beta:P.beta,delta:P.delta}; }
+function recompute(newCrowd){
+  if(newCrowd) P.seed = (P.seed*16807)%2147483647;
+  sim = C.simulate(model(), P.world, P.N, P.sigma, P.seed);
+  lim = C.limit(model(), P.world); thr = C.thresholds(model());
+  acc = C.accuracy(model(), P.world, P.N, P.sigma);
+  updatePanel(); requestLine(); schedule();
+}
+
+// ---------- hero ----------
+const hero=$('hero');
+let crowd=[], flights=[], sparks=[], tState={yes:0,no:0,hist:new Float32Array(50),done:false,t0:0}, levels={x:0,e:0,xs:0,es:0};
+let showLines=0;
+function buildCrowd(animate){
+  const n=sim.people.length, R=C.rng(P.seed+11);
+  const old=crowd; crowd=[];
+  for(let i=0;i<n;i++){ const a=R()*Math.PI*2, r=Math.sqrt(R());
+    crowd.push({u:.5+.5*r*Math.cos(a), v:.5+.5*r*Math.sin(a), ph:R()*6.28, sp:.4+R()*.6, yes:sim.people[i].yes, pred:sim.people[i].pred, sz:1.6+R()*1.4, glow:0}); }
+  if(animate){ startAsk(); }
+  else { tState.done=true; tState.yes=sim.people.filter(p=>p.yes).length; tState.no=n-tState.yes; histFromSim(); flights=[]; sparks=[]; }
+}
+function histFromSim(){ const h=new Float32Array(50); sim.people.forEach(p=>h[Math.min(49,Math.floor(p.pred*50))]++); tState.hist=h; }
+function startAsk(){
+  const now=performance.now(), n=crowd.length, span=reduce?0:Math.min(2600, 900+n*9);
+  tState={yes:0,no:0,hist:new Float32Array(50),done:false,t0:now}; flights=[]; sparks=[]; showLines=0;
+  const order=crowd.map((_,i)=>i).sort(()=>Math.random()-.5);
+  order.forEach((i,k)=>{ const t=now+300+span*k/n; flights.push({i, t0:t, dur:reduce?1:650+Math.random()*250}); sparks.push({i, t0:t+120, dur:reduce?1:800}); });
+  if(reduce){ tState.done=true; }
+}
+let geo=null;
+function heroGeo(w,h){
+  const narrow=w<560;
+  const top=narrow?78:92, bot=h-(narrow?34:54);
+  const tw=narrow?54:Math.min(96,w*.09);
+  const tx=narrow?w*.50:w*.56;
+  const cx0=narrow?14:28, cx1=narrow?tx-tw/2-28:tx-tw/2-60;
+  const rail0=tx+tw/2+12, rail1=Math.min(w-(narrow?58:120), rail0+(narrow?90:170));
+  return {top,bot,tw,tx,cx0,cx1,cy0:top+10,cy1:bot-6,rail0,rail1,narrow,w,h};
+}
+function yOf(share){ return geo.bot-(geo.bot-geo.top)*share; }
+function crowdPos(p,now){ const t=now/1000*p.sp; const g=geo;
+  const x=g.cx0+(g.cx1-g.cx0)*(p.u+.035*Math.sin(t+p.ph)), y=g.cy0+(g.cy1-g.cy0)*(p.v+.035*Math.cos(t*.8+p.ph*1.3)); return [x,y]; }
+function drawHero(now){
+  const {g,w,h}=fit(hero); g.clearRect(0,0,w,h); geo=heroGeo(w,h);
+  const n=crowd.length, G=geo;
+  // progress of the ask
+  let landedY=0, landedN=0;
+  for(const f of flights){ if(now>=f.t0+f.dur){ if(crowd[f.i].yes) landedY++; else landedN++; } }
+  const hist=new Float32Array(50); let sparkCount=0;
+  for(const s of sparks){ if(now>=s.t0+s.dur){ hist[Math.min(49,Math.floor(crowd[s.i].pred*50))]++; sparkCount++; } }
+  const asking = flights.length && !tState.done;
+  if(asking && landedY+landedN>=n && sparkCount>=n){ tState.done=true; tState.doneAt=now; }
+  const H = tState.done ? (histFromSim(), tState.hist) : hist;
+  // target levels
+  const xs = tState.done ? sim.x : (n? landedY/n : 0), nsh = tState.done ? 1-sim.x : (n? landedN/n:0);
+  levels.xs += (xs-levels.xs)*(reduce?1:.12); levels.ns = (levels.ns||0) + (nsh-(levels.ns||0))*(reduce?1:.12);
+  levels.es += (sim.expected-levels.es)*(reduce?1:.08);
+  if(tState.done) showLines=Math.min(1,showLines+(reduce?1:.03));
+
+  // crowd
+  g.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){ const p=crowd[i], [x,y]=crowdPos(p,now); const c=p.yes?YES:NO;
+    const rad=p.sz*(G.narrow?.85:1);
+    g.globalAlpha=.16; g.fillStyle=c; g.beginPath(); g.arc(x,y,rad*3.2,0,7); g.fill();
+    g.globalAlpha=.95; g.beginPath(); g.arc(x,y,rad,0,7); g.fill(); }
+  g.globalAlpha=1;
+  // flights
+  for(const f of flights){ if(now<f.t0||now>f.t0+f.dur) continue; const u=ease((now-f.t0)/f.dur), p=crowd[f.i], [x0,y0]=crowdPos(p,now);
+    const x1=G.tx+(Math.random()-.5)*G.tw*.5, y1= p.yes ? yOf(levels.xs) : yOf(1-(levels.ns||0));
+    const mx=(x0+x1)/2, my=Math.min(y0,y1)-60; const x=(1-u)*(1-u)*x0+2*(1-u)*u*mx+u*u*x1, y=(1-u)*(1-u)*y0+2*(1-u)*u*my+u*u*y1;
+    g.fillStyle=p.yes?YES:NO; g.globalAlpha=.25; g.beginPath(); g.arc(x,y,7,0,7); g.fill(); g.globalAlpha=1; g.beginPath(); g.arc(x,y,2.4,0,7); g.fill(); }
+  // sparks (guesses) toward the rail
+  for(const s of sparks){ if(now<s.t0||now>s.t0+s.dur) continue; const u=ease((now-s.t0)/s.dur), p=crowd[s.i], [x0,y0]=crowdPos(p,now);
+    const x1=G.rail0+6, y1=yOf(p.pred); const x=x0+(x1-x0)*u, y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*40;
+    g.fillStyle=EXP; g.globalAlpha=.8*(1-u*.3); g.fillRect(x-1.5,y-1.5,3,3); }
+  g.globalAlpha=1; g.globalCompositeOperation='source-over';
+
+  // tube glass
+  const tl=G.tx-G.tw/2, tr=G.tx+G.tw/2, th=G.bot-G.top;
+  g.save(); roundRect(g,tl,G.top,G.tw,th,G.tw/2.4); g.clip();
+  g.fillStyle='#ffffff08'; g.fillRect(tl,G.top,G.tw,th);
+  // liquid Yes from bottom
+  const wob=t=>Math.sin(now/600+t)*1.6;
+  const yYes=yOf(levels.xs), yNo=yOf(1-(levels.ns||0));
+  let gr=g.createLinearGradient(0,G.bot,0,yYes); gr.addColorStop(0,'#e0527e'); gr.addColorStop(1,'#ff9cbc');
+  g.fillStyle=gr; g.beginPath(); g.moveTo(tl,G.bot); for(let x=tl;x<=tr+1;x+=4) g.lineTo(x,yYes+wob(x/14)); g.lineTo(tr,G.bot); g.closePath(); g.fill();
+  gr=g.createLinearGradient(0,G.top,0,yNo); gr.addColorStop(0,'#5b5bd6'); gr.addColorStop(1,'#a9b6ff');
+  g.fillStyle=gr; g.beginPath(); g.moveTo(tl,G.top); for(let x=tl;x<=tr+1;x+=4) g.lineTo(x,yNo-wob(x/14+2)); g.lineTo(tr,G.top); g.closePath(); g.fill();
+  // glass highlight
+  g.fillStyle='#ffffff1c'; g.fillRect(tl+G.tw*.16,G.top+8,G.tw*.08,th-16);
+  g.restore();
+  g.strokeStyle='#ffffff40'; g.lineWidth=1.2; roundRect(g,tl,G.top,G.tw,th,G.tw/2.4); g.stroke();
+  // scale ticks left of tube
+  g.fillStyle='#c9d3f5aa'; g.font='500 10px Inter,Arial'; g.textAlign='right'; g.textBaseline='middle';
+  for(let s=0;s<=10;s++){ const y=yOf(s/10); g.fillRect(tl-6,y,4,1); if(s%5===0) g.fillText((s*10)+'%',tl-10,y); }
+
+  // rail histogram of guesses
+  const maxH=Math.max(1,...H), rw=G.rail1-G.rail0;
+  g.fillStyle='#ffffff0a'; g.fillRect(G.rail0,G.top,1,th);
+  for(let b=0;b<50;b++){ if(!H[b]) continue; const y0=yOf((b+1)/50), y1=yOf(b/50); const len=rw*H[b]/maxH;
+    const lg=g.createLinearGradient(G.rail0,0,G.rail0+len,0); lg.addColorStop(0,'#ffb46ecc'); lg.addColorStop(1,'#ffb46e22');
+    g.fillStyle=lg; g.fillRect(G.rail0+2,y0+.6,len,Math.max(1,y1-y0-1.2)); }
+
+  // lines
+  if(showLines>0){ const a=ease(showLines);
+    const yM=yOf(.5), yE=yOf(levels.es), yX=yOf(levels.xs);
+    g.globalAlpha=.55*a; g.setLineDash([4,5]); g.strokeStyle='#fff'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(tl-4,yM); g.lineTo(G.rail1+8,yM); g.stroke(); g.setLineDash([]);
+    g.globalAlpha=a; g.strokeStyle=EXP; g.lineWidth=2.2; g.shadowColor=EXP; g.shadowBlur=14;
+    g.beginPath(); g.moveTo(tl-8,yE); g.lineTo(G.rail1+8,yE); g.stroke(); g.shadowBlur=0;
+    // surprise bracket
+    const bx=tr+5, up=yX<yE; const gapCol= sim.gap>0?YES:NO;
+    g.strokeStyle=gapCol; g.lineWidth=2.4; g.beginPath(); g.moveTo(bx,yX); g.lineTo(bx+6,yX); g.lineTo(bx+6,yE); g.lineTo(bx,yE); g.stroke();
+    // labels on right
+    g.textAlign='left'; g.textBaseline='middle';
+    const lx=G.rail1+12, small=G.narrow;
+    g.font=(small?'600 10px':'600 11.5px')+' Inter,Arial';
+    const labs=[{y:yE,c:EXP,t:'expected '+pct(levels.es)},{y:yX,c:YES,t:'said Yes '+pct(levels.xs)},{y:yM,c:'#ffffffaa',t:'majority 50%'}].sort((p,q)=>p.y-q.y);
+    for(let k=1;k<labs.length;k++) if(labs[k].y-labs[k-1].y<15) labs[k].y=labs[k-1].y+15;
+    if(!small) labs.forEach(L=>{ g.fillStyle=L.c; g.fillText(L.t,lx,L.y); });
+    else labs.forEach(L=>{ g.fillStyle=L.c; g.fillText(L.t.replace('expected','exp.').replace('majority ','maj. ').replace('said Yes ','Yes '),lx-4,L.y); });
+    g.globalAlpha=1;
+  }
+  // answers legend near tube
+  g.font='600 11px Inter,Arial'; g.textAlign='center'; g.textBaseline='alphabetic';
+  g.fillStyle=NO; g.fillText('No ↓',G.tx,G.top-8);
+  g.fillStyle=YES; g.textBaseline='top'; g.fillText('Yes ↑',G.tx,G.bot+6);
+  g.fillStyle='#c9d3f5'; g.font='500 10.5px Inter,Arial'; g.textAlign='left'; g.textBaseline='alphabetic';
+  if(!G.narrow) g.fillText('everyone’s guess of the Yes share',G.rail0+2,G.top-8);
+  // verdict banner on the crowd
+  if(showLines>.6){ const a=Math.min(1,(showLines-.6)/.4);
+    const verdict = sim.sp==='A'?'Yes':(sim.sp==='B'?'No':'tie'), right = sim.sp===P.world;
+    const t1='Surprisingly popular: '+verdict, t2=(sim.gap<0?'Yes fell short of the expected share by ':'Yes beat the expected share by ')+Math.abs(100*sim.gap).toFixed(1)+' pts';
+    g.globalAlpha=a; g.font=(G.narrow?'300 15px':'300 19px')+' Inter,Arial'; g.textAlign='left';
+    const bx=G.cx0, by=G.narrow?G.bot+4:G.bot-4, w1=Math.max(g.measureText(t1).width, (g.font='500 11px Inter,Arial', g.measureText(t2).width))+28;
+    if(!G.narrow){ g.fillStyle='#0b1f4bd9'; roundRect(g,bx,by-46,w1,48,16); g.fill(); g.strokeStyle='#ffffff2a'; g.lineWidth=1; g.stroke();
+      g.fillStyle='#fff'; g.font='300 19px Inter,Arial'; g.fillText(t1,bx+14,by-24); g.fillStyle=right?'#8ff0c4':'#ffb3c9'; g.font='500 11px Inter,Arial'; g.fillText(t2+(right?' · correct':' · wrong'),bx+14,by-8); }
+    g.globalAlpha=1; }
+}
+function roundRect(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+// drag on tube -> set the Yes share in the true world
+let dragging=false;
+function toShare(ev){ const r=hero.getBoundingClientRect(); const y=ev.clientY-r.top; return Math.max(.01,Math.min(.99,(geo.bot-y)/(geo.bot-geo.top))); }
+function nearTube(ev){ const r=hero.getBoundingClientRect(), x=ev.clientX-r.left; return geo && x>geo.tx-geo.tw*1.2 && x<geo.rail1+20; }
+hero.addEventListener('pointerdown',ev=>{ if(!geo) return; if(nearTube(ev)){ dragging=true; hero.setPointerCapture(ev.pointerId); applyDrag(ev); } else { recompute(true); buildCrowd(true); } });
+hero.addEventListener('pointermove',ev=>{ if(dragging) applyDrag(ev); hero.style.cursor = geo && nearTube(ev) ? 'ns-resize' : 'pointer'; });
+hero.addEventListener('pointerup',()=>{ dragging=false; });
+hero.addEventListener('keydown',ev=>{ if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ ev.preventDefault(); const k=P.world==='A'?'alpha':'beta'; setShare(P[k]+(ev.key==='ArrowUp'?.01:-.01)); } if(ev.key===' '||ev.key==='Enter'){ ev.preventDefault(); recompute(true); buildCrowd(true);} });
+function applyDrag(ev){ setShare(toShare(ev)); }
+function setShare(s){
+  if(P.world==='A'){ P.alpha=Math.max(P.beta+.02,Math.min(.99,s)); } else { P.beta=Math.min(P.alpha-.02,Math.max(.01,s)); }
+  syncSliders(); recompute(false); flights=[]; sparks=[]; tState.done=true; buildCrowd(false); clearPreset();
+}
+
+// ---------- panel ----------
+function verdictHTML(w){ if(w==='tie') return '<span class="verdict">tie<span class="mark h">coin</span></span>';
+  const right=w===P.world; return '<span class="verdict"><i style="background:'+(w==='A'?YES:NO)+'"></i>'+(w==='A'?'Yes':'No')+'<span class="mark '+(right?'r':'w')+'">'+(right?'right':'wrong')+'</span></span>'; }
+let shown={x:0,gap:0,maj:0,sp:0}, target={x:0,gap:0,maj:0,sp:0};
+function updatePanel(){
+  $('vMaj').innerHTML=verdictHTML(sim.maj); $('vSp').innerHTML=verdictHTML(sim.sp);
+  target={x:sim.x,gap:sim.gap,maj:acc.maj,sp:acc.sp};
+  $('bMaj').style.width=pct(acc.maj,1); $('bSp').style.width=pct(acc.sp,1);
+  const nS=C.needed(model(),P.world,P.sigma,.9,'sp',3000), nM=C.needed(model(),P.world,P.sigma,.9,'maj',3000);
+  const f=v=>v===Infinity?'never':(v>=3000?'>3000':v);
+  $('vNeed').innerHTML=f(nS)+'<em>·</em> '+f(nM);
+  // BTS headline
+  const sc=sim.people.map((p,i)=>({yes:p.yes,t:sim.bts[i].total})).sort((a,b)=>b.t-a.t), top=sc.slice(0,Math.max(1,Math.round(sc.length/5)));
+  const right=top.filter(p=>(p.yes?'A':'B')===P.world).length/top.length; target.bts=right;
+}
+function tickNums(){
+  for(const k in target){ if(shown[k]==null) shown[k]=0; shown[k]+=(target[k]-shown[k])*(reduce?1:.1); }
+  $('vGap').textContent=pts(shown.gap);
+  $('tMaj').textContent=pct(shown.maj); $('tSp').textContent=pct(shown.sp);
+  $('wMaj').textContent=pct(shown.x); $('wGap').textContent=pts(shown.gap); $('wBts').textContent=pct(shown.bts||0);
+}
+
+// ---------- controls ----------
+const S=[['iPi','pi',v=>v/100,v=>Math.round(v*100),'vPi',v=>pct(v)],['iN','N',v=>+v,v=>v,'vN',v=>v],['iA','alpha',v=>v/100,v=>Math.round(v*100),'vA',v=>pct(v)],['iB','beta',v=>v/100,v=>Math.round(v*100),'vB',v=>pct(v)],['iS','sigma',v=>v/100,v=>Math.round(v*100),'vS',v=>'±'+Math.round(v*100)+' pts'],['iD','delta',v=>v/100,v=>Math.round(v*100),'vD',v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+' pts']];
+function syncSliders(){ S.forEach(([id,k,,to,vid,fmt])=>{ $(id).value=to(P[k]); $(vid).textContent=fmt(P[k]); }); }
+S.forEach(([id,k,from])=>{ $(id).addEventListener('input',()=>{ P[k]=from($(id).value);
+  if(k==='alpha'&&P.alpha<=P.beta+.01){ P.beta=Math.max(.01,P.alpha-.02); }
+  if(k==='beta'&&P.beta>=P.alpha-.01){ P.alpha=Math.min(.99,P.beta+.02); }
+  syncSliders(); recompute(false); buildCrowd(false); clearPreset(); }); });
+document.querySelectorAll('.seg button[data-w]').forEach(b=>b.addEventListener('click',()=>{ P.world=b.dataset.w; document.querySelectorAll('.seg button[data-w]').forEach(x=>x.classList.toggle('on',x===b)); recompute(false); buildCrowd(true); }));
+$('bNew').addEventListener('click',()=>{ recompute(true); buildCrowd(true); });
+function clearPreset(){ document.querySelectorAll('#presets .pill').forEach(x=>x.classList.remove('on')); }
+PRESETS.forEach((pr,i)=>{ const b=document.createElement('button'); b.className='pill'+(i===0?' on':''); b.textContent=pr.name; b.addEventListener('click',()=>loadPreset(i)); $('presets').appendChild(b); });
+function loadPreset(i){ preset=i; const pr=PRESETS[i]; Object.assign(P,pr.p); P.seed=11; $('qTxt').textContent=pr.q; $('qTag').textContent=pr.tag; $('pdesc').textContent=pr.d;
+  document.querySelectorAll('#presets .pill').forEach((x,k)=>x.classList.toggle('on',k===i));
+  document.querySelectorAll('.seg button[data-w]').forEach(x=>x.classList.toggle('on',x.dataset.w===P.world));
+  syncSliders(); recompute(false); buildCrowd(true); }
+
+// ---------- number line ----------
+const lineCv=$('line'); let lineAnim={};
+function requestLine(){ const b=thr.b; const L={beta:P.beta,alpha:P.alpha,pa:b.pa,pb:b.pb,T:thr.sp,conf:thr.conf,x:lim.x}; for(const k in L){ if(lineAnim[k]==null) lineAnim[k]=L[k]; } lineAnim._t=L; }
+function drawLine(){
+  if(!lineAnim._t) return; for(const k in lineAnim._t) lineAnim[k]+=(lineAnim._t[k]-lineAnim[k])*(reduce?1:.1);
+  const {g,w,h}=fit(lineCv); g.clearRect(0,0,w,h); const A=lineAnim, narrow=w<520;
+  const x0=24, x1=w-24, X=v=>x0+(x1-x0)*v, yAx=h*.56;
+  // axis
+  g.strokeStyle='#ffffff33'; g.lineWidth=1; g.beginPath(); g.moveTo(x0,yAx); g.lineTo(x1,yAx); g.stroke();
+  g.fillStyle='#c9d3f5'; g.font='500 10px Inter,Arial'; g.textAlign='center'; g.textBaseline='top';
+  for(let s=0;s<=10;s++){ g.fillRect(X(s/10),yAx-3,1,6); if(s%(narrow?5:2)===0) g.fillText(s*10+'%',X(s/10),yAx+8); }
+  // world span
+  const gr=g.createLinearGradient(X(A.beta),0,X(A.alpha),0); gr.addColorStop(0,'#93a5ff55'); gr.addColorStop(1,'#ff7ea655');
+  g.fillStyle=gr; g.fillRect(X(A.beta),yAx-10,X(A.alpha)-X(A.beta),20);
+  // world markers
+  function world(v,label,col,up){ g.fillStyle=col; g.beginPath(); g.arc(X(v),yAx,7,0,7); g.fill(); g.strokeStyle='#0b1f4b'; g.lineWidth=2; g.stroke();
+    g.textAlign='center'; g.font='600 11px Inter,Arial'; g.textBaseline=up?'bottom':'top'; g.fillText(label,X(v),up?yAx-16:yAx+26); }
+  // guess markers above
+  function tri(v,col,label,row){ const y=yAx-52-row*30; g.strokeStyle=col; g.lineWidth=1.2; g.setLineDash([2,3]); g.beginPath(); g.moveTo(X(v),y+8); g.lineTo(X(v),yAx-10); g.stroke(); g.setLineDash([]);
+    g.fillStyle=col; g.beginPath(); g.moveTo(X(v),y+8); g.lineTo(X(v)-6,y-2); g.lineTo(X(v)+6,y-2); g.closePath(); g.fill();
+    g.font='500 10.5px Inter,Arial'; g.textBaseline='bottom'; const tw=g.measureText(label).width; const lx=Math.max(x0+tw/2,Math.min(x1-tw/2,X(v))); g.textAlign='center'; g.fillText(label,lx,y-4); }
+  tri(A.pb,'#93a5ff',narrow?'No-sayers guess':'No-sayers guess '+pct(A.pb),1);
+  tri(A.pa,'#ff7ea6',narrow?'Yes-sayers guess':'Yes-sayers guess '+pct(A.pa),0);
+  // threshold lines
+  function vline(v,col,label,dash,yy){ g.strokeStyle=col; g.lineWidth=dash?1:2.4; g.setLineDash(dash?[4,4]:[]); g.beginPath(); g.moveTo(X(v),yAx-22); g.lineTo(X(v),h-30); g.stroke(); g.setLineDash([]);
+    g.fillStyle=col; g.font='500 10.5px Inter,Arial'; g.textBaseline='top'; const tw=g.measureText(label).width; g.textAlign='center'; g.fillText(label,Math.max(x0+tw/2,Math.min(x1-tw/2,X(v))),yy); }
+  vline(.5,'#ffffffaa','majority',true,h-26);
+  vline(A.conf,'#8ff0c4','confidence',true,h-44+ (Math.abs(A.conf-.5)<.12?-14:0)+(narrow?-12:0));
+  g.shadowColor=EXP; g.shadowBlur=12; vline(A.T,EXP,'surprise line '+pct(A.T),false,h-26+(Math.abs(A.T-.5)<.14?-30:0)); g.shadowBlur=0;
+  world(A.beta,(narrow?'':'if No is right: ')+pct(A.beta),'#93a5ff',false);
+  world(A.alpha,(narrow?'':'if Yes is right: ')+pct(A.alpha),'#ff7ea6',false);
+  // actual share ring
+  g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.arc(X(A.x),yAx,12+2*Math.sin(performance.now()/300),0,7); g.stroke();
+}
+
+// ---------- phase map ----------
+const phase=$('phase'); let phaseData=null, phaseImg=null, pid=0, ptimer=null;
+function schedule(){ clearTimeout(ptimer); ptimer=setTimeout(()=>{ if(worker){ pid++; worker.postMessage({type:'phase',id:pid,G:72,m:model(),world:P.world,N:P.N,sigma:P.sigma}); worker.postMessage({type:'ncurve',id:pid,m:model(),world:P.world,sigma:P.sigma}); } else fallback(); },120); }
+function fallback(){ const G=40, maj=new Float32Array(G*G), sp=new Float32Array(G*G);
+  for(let j=0;j<G;j++){ const dl=-.5+.8*j/(G-1); for(let i=0;i<G;i++){ const b=.01+.98*i/(G-1), k=j*G+i; if(b>=P.alpha-.005){maj[k]=sp[k]=-1;continue;} const r=C.accuracy({pi:P.pi,alpha:P.alpha,beta:b,delta:dl},P.world,P.N,P.sigma); maj[k]=r.maj; sp[k]=r.sp; } }
+  onPhase({maj,sp,G}); const res=[]; for(let n=1;n<=1000;n=n<12?n+2:Math.ceil(n*1.08)){ n=n%2?n:n+1; const r=C.accuracy(model(),P.world,n,P.sigma); res.push({n,...r}); } onN(res); }
+if(worker) worker.onmessage=e=>{ if(e.data.id!==pid) return; if(e.data.type==='phase') onPhase(e.data); else onN(e.data.res); };
+function onPhase(d){ phaseData=d; const G=d.G, img=new ImageData(G,G);
+  const cols={both:[138,124,240],sp:[224,82,126],maj:[240,149,74],none:[36,48,95]};
+  let cnt=0, valid=0;
+  for(let j=0;j<G;j++) for(let i=0;i<G;i++){ const k=j*G+i, o=((G-1-j)*G+i)*4;
+    if(d.maj[k]<0){ img.data[o]=255;img.data[o+1]=255;img.data[o+2]=255;img.data[o+3]=22; continue; } valid++;
+    const m=d.maj[k]>.5, s=d.sp[k]>.5; if(!m&&s) cnt++;
+    const c= m&&s?cols.both: s?cols.sp: m?cols.maj: cols.none;
+    const conf = m&&s?Math.min(d.maj[k],d.sp[k]): s?d.sp[k]: m?d.maj[k]: 1-Math.max(d.maj[k],d.sp[k]);
+    const a = .35+.65*Math.max(0,Math.min(1,(conf-.5)/.4));
+    img.data[o]=c[0]; img.data[o+1]=c[1]; img.data[o+2]=c[2]; img.data[o+3]=Math.round(255*a); }
+  const oc=document.createElement('canvas'); oc.width=G; oc.height=G; oc.getContext('2d').putImageData(img,0,0); phaseImg=oc;
+  const share=cnt/Math.max(1,valid); $('phBig').textContent=pct(share);
+  $('phText').textContent = P.world==='B'
+    ? 'Truth set to No. Right of 50% the majority is always wrong. Along the dashed line, where the crowd judges itself correctly, the surprise vote rescues almost all of it with '+P.N+' people. Below the line people underestimate how many are fooled, the surprise line drops, and a navy region opens where both rules fail. Above it the method is safe even when the crowd is too pessimistic.'
+    : 'Truth set to Yes. When the right answer is also the common impression, the majority works. Look below the dashed line: if the crowd thinks far fewer would wrongly say Yes than really would, the surprise vote can be talked out of a correct Yes. Switch the truth to No on the stage to see where majorities fail.';
+}
+function drawPhase(){ const {g,w,h}=fit(phase); g.clearRect(0,0,w,h); const m={l:50,r:14,t:14,b:40}, pw=w-m.l-m.r, ph=h-m.t-m.b;
+  if(phaseImg){ g.imageSmoothingEnabled=true; g.drawImage(phaseImg,m.l,m.t,pw,ph); }
+  g.strokeStyle='#ffffff22'; g.strokeRect(m.l,m.t,pw,ph);
+  g.fillStyle='#c9d3f5'; g.font='500 10.5px Inter,Arial'; g.textAlign='center'; g.textBaseline='top';
+  for(let s=0;s<=4;s++){ const v=s/4; g.fillText(Math.round(100*(.01+.98*v))+'%',m.l+pw*v,m.t+ph+6); }
+  g.fillText('share who say Yes even when No is right',m.l+pw/2,m.t+ph+22);
+  g.textAlign='right'; g.textBaseline='middle'; for(let s=0;s<=4;s++){ const v=s/4, dv=Math.round(100*(-.5+.8*v)); g.fillText((dv>0?'+':dv<0?'−':'')+Math.abs(dv),m.l-6,m.t+ph*(1-v)); }
+  const yz=m.t+ph*(1-.5/.8); g.strokeStyle='#ffffff55'; g.setLineDash([3,4]); g.beginPath(); g.moveTo(m.l,yz); g.lineTo(m.l+pw,yz); g.stroke(); g.setLineDash([]);
+  g.save(); g.translate(12,m.t+ph/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText(w<560?'crowd’s misjudgment (pts)':'crowd misjudges how many are misled (pts)',0,0); g.restore();
+  // current point
+  const cx=m.l+pw*(P.beta-.01)/.98, cy=m.t+ph*(1-(P.delta+.5)/.8), r=7+2*Math.sin(performance.now()/260);
+  g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.arc(cx,cy,r,0,7); g.stroke(); g.fillStyle='#fff'; g.beginPath(); g.arc(cx,cy,2.5,0,7); g.fill();
+  phase._m=m; phase._pw=pw; phase._ph=ph;
+}
+phase.addEventListener('click',ev=>{ const r=phase.getBoundingClientRect(), m=phase._m; if(!m) return; const u=(ev.clientX-r.left-m.l)/phase._pw, v=1-(ev.clientY-r.top-m.t)/phase._ph; if(u<0||u>1||v<0||v>1) return;
+  P.beta=Math.min(P.alpha-.02,Math.max(.01,.01+.98*u)); P.delta=Math.round(100*(-.5+.8*v))/100; syncSliders(); recompute(false); buildCrowd(true); clearPreset();
+  $('stage').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'}); });
+
+// ---------- N curve ----------
+const ncv=$('ncurve'); let nres=null, nshow=0;
+function onN(res){ nres=res; nshow=0;
+  const f=k=>{ const r=res.find(r=>r[k]>=.9); return r? r.n : null; }, s=f('sp'), mj=f('maj');
+  const last=res[res.length-1];
+  let t='With your current question, the surprise vote reaches 90% reliability '+(s?'at about '+s+' people':'not within 1000 people')+'. ';
+  t+= mj? 'A majority vote needs about '+mj+'.' : (last.maj<.5? 'A majority vote never does: it is pointed at the wrong answer, and at 1000 people it is right only '+pct(last.maj,1)+' of the time.' : 'A majority vote does not reach 90% within 1000 people.');
+  if(s&&mj&&mj<s) t+=' Here counting heads is the cheaper rule: the guesses add noise but no new information.';
+  $('nText').textContent=t; }
+function drawN(){ const {g,w,h}=fit(ncv); g.clearRect(0,0,w,h); if(!nres) return; nshow=Math.min(1,nshow+(reduce?1:.04)); const a=ease(nshow);
+  const m={l:44,r:14,t:14,b:36}, pw=w-m.l-m.r, ph=h-m.t-m.b, X=n=>m.l+pw*Math.log(n)/Math.log(1000), Y=p=>m.t+ph*(1-p);
+  g.strokeStyle='#0b1f4b14'; g.fillStyle='#42537e'; g.font='500 10.5px Inter,Arial'; g.lineWidth=1;
+  [0,.25,.5,.75,.9,1].forEach(p=>{ g.beginPath(); g.moveTo(m.l,Y(p)); g.lineTo(m.l+pw,Y(p)); g.stroke(); g.textAlign='right'; g.textBaseline='middle'; g.fillText(pct(p),m.l-6,Y(p)); });
+  [1,3,10,30,100,300,1000].forEach(n=>{ g.textAlign='center'; g.textBaseline='top'; g.fillText(n,X(n),m.t+ph+6); });
+  g.fillText('people asked',m.l+pw/2,m.t+ph+20);
+  const cut=Math.max(2,Math.round(nres.length*a));
+  [['conf','#1f8a5b',1.6],['maj','#0b1f4b',2],['sp','#e0527e',3]].forEach(([k,c,lw])=>{ g.strokeStyle=c; g.lineWidth=lw; g.beginPath(); nres.slice(0,cut).forEach((r,i)=>{ const x=X(r.n), y=Y(r[k]); i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); });
+  g.strokeStyle='#f0954a'; g.setLineDash([4,4]); g.lineWidth=1.4; g.beginPath(); g.moveTo(X(P.N),m.t); g.lineTo(X(P.N),m.t+ph); g.stroke(); g.setLineDash([]);
+}
+
+// ---------- BTS strip ----------
+const bcv=$('bts');
+function drawBts(){ const {g,w,h}=fit(bcv); g.clearRect(0,0,w,h); if(!sim) return;
+  const sc=sim.people.map((p,i)=>({yes:p.yes,t:sim.bts[i].total,i})).sort((a,b)=>a.t-b.t), n=sc.length;
+  const m={l:20,r:20,t:30,b:34}, pw=w-m.l-m.r, ph=h-m.t-m.b;
+  const lo=sc[0].t, hi=sc[n-1].t, Y=t=>m.t+ph*(1-(t-lo)/((hi-lo)||1));
+  const topStart=Math.floor(n*.8);
+  g.fillStyle='#ffb46e14'; g.fillRect(m.l+pw*topStart/n,m.t-8,pw*(n-topStart)/n,ph+16);
+  g.strokeStyle='#ffb46e'; g.lineWidth=1.5; g.beginPath(); g.moveTo(m.l+pw*topStart/n,m.t-8); g.lineTo(m.l+pw,m.t-8); g.stroke();
+  g.fillStyle='#ffb46e'; g.font='600 11px Inter,Arial'; g.textAlign='right'; g.textBaseline='bottom'; g.fillText('top fifth',m.l+pw,m.t-12);
+  g.fillStyle='#c9d3f5'; g.textAlign='left'; g.font='500 10.5px Inter,Arial'; g.fillText('lowest score',m.l,m.t-12);
+  const y0=Y(0); g.strokeStyle='#ffffff22'; g.setLineDash([3,4]); g.beginPath(); g.moveTo(m.l,y0); g.lineTo(m.l+pw,y0); g.stroke(); g.setLineDash([]);
+  g.textBaseline='top'; g.fillText('score 0',m.l,y0+3);
+  g.globalCompositeOperation='lighter';
+  const wob=performance.now()/900;
+  sc.forEach((p,k)=>{ const x=m.l+pw*(k+.5)/n, y=Y(p.t)+Math.sin(wob+k)*1.2, c=p.yes?YES:NO; const bw=Math.max(1.2,pw/n*.62);
+    g.globalAlpha=.25; g.fillStyle=c; g.fillRect(x-bw/2,y,bw,m.t+ph-y); g.globalAlpha=.95; g.beginPath(); g.arc(x,y,Math.min(4,1.2+pw/n*.4),0,7); g.fill(); });
+  g.globalAlpha=1; g.globalCompositeOperation='source-over';
+  g.fillStyle='#c9d3f5'; g.textAlign='center'; g.textBaseline='top'; g.fillText('each bar is one person, ranked by score',m.l+pw/2,m.t+ph+12);
+}
+
+// ---------- user panel ----------
+const EX=`name, answer, expected % saying Yes
+Ana, Yes, 88
+Ben, Yes, 85
+Chen, Yes, 90
+Dita, No, 75
+Emre, Yes, 86
+Femke, Yes, 92
+Gita, No, 70
+Hugo, Yes, 84
+Ines, Yes, 88
+Joost, No, 78
+Kofi, Yes, 90
+Lena, Yes, 85
+Marc, Yes, 82
+Nora, No, 72
+Omar, Yes, 87
+Pia, No, 74
+Quinn, Yes, 89
+Rosa, Yes, 86`;
+$('ta').value=EX;
+let ures=null, unames=[];
+function parse(txt){ const rows=[], names=[]; let bad=0;
+  txt.split(/\r?\n/).forEach(l=>{ l=l.trim(); if(!l) return; const f=l.split(/[,;\t]+/).map(s=>s.trim()).filter(s=>s.length);
+    let ans=null, pred=null, name='';
+    f.forEach(s=>{ const lo=s.toLowerCase(); if(ans===null && /^(y|yes|ja|j|true|no|n|nee|false)$/.test(lo)) ans=/^(y|yes|ja|j|true)$/.test(lo); else if(pred===null && /^-?\d+([.,]\d+)?%?$/.test(s)) { let v=parseFloat(s.replace(',','.').replace('%','')); if(v>1) v/=100; pred=v; } else if(!name) name=s; });
+    if(ans===null||pred===null){ bad++; return; } rows.push({yes:ans,pred:Math.max(.01,Math.min(.99,pred))}); names.push(name||('Person '+(rows.length))); });
+  return {rows,names,bad}; }
+function runUser(){ const {rows,names,bad}=parse($('ta').value);
+  if(rows.length<3){ $('tmsg').textContent='Add at least three people, each with an answer (Yes or No) and a number for the expected Yes share.'; return; }
+  ures=C.analysePanel(rows,4000,3); unames=names; ures.rows=rows;
+  $('tmsg').textContent=rows.length+' people read'+(bad?', '+bad+(bad===1?' line':' lines')+' skipped (header or missing answer or number)':'')+'.';
+  const sp=ures.sp, sup=ures.sp==='Yes'?ures.supportYes:1-ures.supportYes;
+  $('uHead').textContent='Surprisingly popular: '+sp;
+  $('uText').innerHTML='Yes share '+pct(ures.x,1)+', expected '+pct(ures.expected,1)+' (surprise '+pts(ures.gap)+'). Majority says '+ures.maj+'. In 4000 resamples of your panel the surprise vote kept its verdict '+pct(sup)+' of the time'+(ures.N<20?'; with fewer than 20 people, treat it as a hint.':'.');
+  const order=ures.bts.map((b,i)=>({i,t:b.total})).sort((a,b)=>b.t-a.t).slice(0,5);
+  $('uList').innerHTML='<li><span><b>Highest truth-serum scores</b></span><span>score</span></li>'+order.map(o=>'<li><span>'+esc(names[o.i])+' · '+(rows[o.i].yes?'Yes':'No')+'</span><span>'+o.t.toFixed(2)+'</span></li>').join('');
+  uAnim=0; }
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+let uAnim=0;
+function drawU(){ const cv=$('utube'), {g,w,h}=fit(cv); g.clearRect(0,0,w,h); if(!ures) return; uAnim=Math.min(1,uAnim+(reduce?1:.03)); const a=ease(uAnim);
+  const m={l:40,r:20,t:24,b:28}, pw=w-m.l-m.r, X=v=>m.l+pw*v, y=h/2;
+  g.fillStyle='#ffffff10'; roundRect(g,m.l,y-16,pw,32,16); g.fill();
+  g.save(); roundRect(g,m.l,y-16,pw,32,16); g.clip();
+  g.fillStyle=YES; g.fillRect(m.l,y-16,pw*ures.x*a,32); g.fillStyle=NO; g.fillRect(X(1-(1-ures.x)*a),y-16,pw*(1-ures.x)*a,32); g.restore();
+  g.strokeStyle=EXP; g.lineWidth=3; g.shadowColor=EXP; g.shadowBlur=12; g.beginPath(); g.moveTo(X(ures.expected),y-28); g.lineTo(X(ures.expected),y+28); g.stroke(); g.shadowBlur=0;
+  g.strokeStyle='#ffffffaa'; g.setLineDash([3,4]); g.lineWidth=1; g.beginPath(); g.moveTo(X(.5),y-24); g.lineTo(X(.5),y+24); g.stroke(); g.setLineDash([]);
+  g.font='600 11px Inter,Arial'; g.textAlign='center'; g.fillStyle=EXP; g.textBaseline='bottom'; g.fillText('expected '+pct(ures.expected),Math.max(m.l+40,Math.min(m.l+pw-40,X(ures.expected))),y-46);
+  g.fillStyle='#fff'; g.textBaseline='top'; g.fillText('said Yes '+pct(ures.x),Math.max(m.l+40,Math.min(m.l+pw-40,X(ures.x))),y+30);
+  g.fillStyle=YES; g.textAlign='left'; g.textBaseline='middle'; g.fillText('Yes',m.l-34,y); g.fillStyle=NO; g.textAlign='right'; g.fillText('No',w-2,y);
+  // individual guesses
+  ures.rows.forEach((r,i)=>{ g.fillStyle=r.yes?YES:NO; g.globalAlpha=.8*a; g.beginPath(); g.arc(X(r.pred),y-26-(i%3)*5,2.5,0,7); g.fill(); }); g.globalAlpha=1;
+  g.fillStyle='#c9d3f5'; g.font='500 10px Inter,Arial'; g.textAlign='left'; g.textBaseline='top'; g.fillText('dots above the bar: each person’s guess',m.l,h-14);
+}
+$('bRun').addEventListener('click',runUser); $('bEx').addEventListener('click',()=>{ $('ta').value=EX; runUser(); });
+$('bCopy').addEventListener('click',()=>{ if(!ures) runUser(); if(!ures) return; const t='Surprise vote: '+ures.sp+' | Yes share '+pct(ures.x,1)+' vs expected '+pct(ures.expected,1)+' ('+pts(ures.gap)+') | majority: '+ures.maj+' | n = '+ures.N;
+  const done=()=>{ $('tmsg').textContent='Result copied.'; };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); else fallbackCopy(t,done); });
+function fallbackCopy(t,done){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); done(); }catch(e){ $('tmsg').textContent=t; } a.remove(); }
+
+// ---------- loop ----------
+function frame(now){ drawHero(now); tickNums(); drawLine(); drawPhase(); drawN(); drawBts(); drawU(); requestAnimationFrame(frame); }
+loadPreset(0); runUser();
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
+
+</body></html>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<radialGradient id="bg" cx="0.3" cy="0.2" r="1"><stop offset="0" stop-color="#fff5fa"/><stop offset="1" stop-color="#f9c9de"/></radialGradient>
+<linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="12" y1="8" x2="52" y2="54"><stop offset="0" stop-color="#4a2aa8"/><stop offset="1" stop-color="#170f45"/></linearGradient>
+<linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="12" y1="53" x2="52" y2="12"><stop offset="0" stop-color="#ff3d8b"/><stop offset="0.5" stop-color="#ff7ad0"/><stop offset="1" stop-color="#9b6bff"/></linearGradient>
+<radialGradient id="gp"><stop offset="0" stop-color="#ff3d8b" stop-opacity="0.65"/><stop offset="1" stop-color="#ff3d8b" stop-opacity="0"/></radialGradient>
+<radialGradient id="gv"><stop offset="0" stop-color="#8a4dff" stop-opacity="0.6"/><stop offset="1" stop-color="#8a4dff" stop-opacity="0"/></radialGradient>
+<radialGradient id="orbP" cx="0.35" cy="0.35" r="0.7"><stop offset="0" stop-color="#ffd0e6"/><stop offset="0.45" stop-color="#ff3d8b"/><stop offset="1" stop-color="#c01868"/></radialGradient>
+<radialGradient id="orbV" cx="0.35" cy="0.35" r="0.7"><stop offset="0" stop-color="#e3d4ff"/><stop offset="0.45" stop-color="#8a4dff"/><stop offset="1" stop-color="#4a23b8"/></radialGradient>
+</defs>
+<rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)"/>
+<g fill="#f0a9c8" opacity="0.7"><circle cx="8" cy="8" r="0.55"/><circle cx="8" cy="16" r="0.55"/><circle cx="8" cy="24" r="0.55"/><circle cx="8" cy="32" r="0.55"/><circle cx="8" cy="40" r="0.55"/><circle cx="8" cy="48" r="0.55"/><circle cx="8" cy="56" r="0.55"/><circle cx="16" cy="8" r="0.55"/><circle cx="16" cy="16" r="0.55"/><circle cx="16" cy="24" r="0.55"/><circle cx="16" cy="32" r="0.55"/><circle cx="16" cy="40" r="0.55"/><circle cx="16" cy="48" r="0.55"/><circle cx="16" cy="56" r="0.55"/><circle cx="24" cy="8" r="0.55"/><circle cx="24" cy="16" r="0.55"/><circle cx="24" cy="24" r="0.55"/><circle cx="24" cy="32" r="0.55"/><circle cx="24" cy="40" r="0.55"/><circle cx="24" cy="48" r="0.55"/><circle cx="24" cy="56" r="0.55"/><circle cx="32" cy="8" r="0.55"/><circle cx="32" cy="16" r="0.55"/><circle cx="32" cy="24" r="0.55"/><circle cx="32" cy="32" r="0.55"/><circle cx="32" cy="40" r="0.55"/><circle cx="32" cy="48" r="0.55"/><circle cx="32" cy="56" r="0.55"/><circle cx="40" cy="8" r="0.55"/><circle cx="40" cy="16" r="0.55"/><circle cx="40" cy="24" r="0.55"/><circle cx="40" cy="32" r="0.55"/><circle cx="40" cy="40" r="0.55"/><circle cx="40" cy="48" r="0.55"/><circle cx="40" cy="56" r="0.55"/><circle cx="48" cy="8" r="0.55"/><circle cx="48" cy="16" r="0.55"/><circle cx="48" cy="24" r="0.55"/><circle cx="48" cy="32" r="0.55"/><circle cx="48" cy="40" r="0.55"/><circle cx="48" cy="48" r="0.55"/><circle cx="48" cy="56" r="0.55"/><circle cx="56" cy="8" r="0.55"/><circle cx="56" cy="16" r="0.55"/><circle cx="56" cy="24" r="0.55"/><circle cx="56" cy="32" r="0.55"/><circle cx="56" cy="40" r="0.55"/><circle cx="56" cy="48" r="0.55"/><circle cx="56" cy="56" r="0.55"/></g>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.2"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12.5 53 L28.6 14.5 Q32 7.5 35.4 14.5 L51.5 53" stroke="url(#ink)" stroke-width="8"/>
+<path d="M15 51 C18.5 42 23.5 38.5 31 38.5 H44.2" stroke="url(#ink)" stroke-width="7.2"/>
+<path d="M12.5 53 L28.6 14.5 Q32 7.5 35.4 14.5 L51.5 53" stroke="url(#neon)" stroke-width="2.6"/><path d="M15 51 C18.5 42 23.5 38.5 31 38.5 H44.2" stroke="url(#neon)" stroke-width="2.6"/>
+</g>
+<g stroke-linecap="round" fill="none" stroke-width="2.2">
+<line x1="43" y1="21" x2="52" y2="30.5" stroke="#c45cf0"/>
+<line x1="52" y1="30.5" x2="45" y2="38.5" stroke="#8a4dff"/>
+<line x1="43" y1="21" x2="38" y2="25.5" stroke="#ff3d8b"/>
+<line x1="43" y1="21" x2="53" y2="15" stroke="#ff7ad0" stroke-width="1.6"/>
+<line x1="53" y1="15" x2="52" y2="30.5" stroke="#c45cf0" stroke-width="1.2" opacity="0.7"/>
+</g>
+<circle cx="43" cy="21" r="8.5" fill="url(#gp)"/><circle cx="52" cy="30.5" r="7.5" fill="url(#gv)"/>
+<circle cx="43" cy="21" r="4.4" fill="url(#orbP)" stroke="#fff0f6" stroke-width="1.6"/>
+<circle cx="52" cy="30.5" r="3.7" fill="url(#orbV)" stroke="#fff0f6" stroke-width="1.6"/>
+<circle cx="53" cy="15" r="2.1" fill="#ff7ad0" stroke="#fff0f6" stroke-width="1.2"/>
+<path d="M12.5 53 L28.6 14.5 Q32 7.5 35.4 14.5 L51.5 53" pathLength="100" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8 92" opacity="0.95"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.4s" repeatCount="indefinite"/></path><path d="M15 51 C18.5 42 23.5 38.5 31 38.5 H44.2" pathLength="100" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="10 90"><animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></path><circle cx="43" cy="21" r="7" fill="url(#gp)"><animate attributeName="r" values="6;9;6" dur="2.4s" repeatCount="indefinite"/></circle>
+</svg>
